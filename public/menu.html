@@ -6,31 +6,34 @@
     <title>Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* --- DESIGN SYSTEM (Phase 1) --- */
+        /* --- DESIGN SYSTEM (Professional: Dark Navy / Black / Grey) --- */
         :root {
-            --color-primary: #2563eb;
-            --color-primary-hover: #1d4ed8;
-            --color-secondary: #64748b;
-            --color-success: #16a34a;
-            --color-danger: #dc2626;
-            --color-warning: #d97706;
-            --color-bg: #f1f5f9;
+            --color-primary: #1e3a5f;
+            --color-primary-hover: #16294a;
+            --color-secondary: #475569;
+            --color-success: #15803d;
+            --color-danger: #b91c1c;
+            --color-warning: #b45309;
+            --color-bg: #f4f6f8;
             --color-surface: #ffffff;
             --color-text: #0f172a;
-            --color-text-muted: #64748b;
+            --color-text-muted: #475569;
+            --color-text-light: #64748b;
+            --color-border: #cbd5e1;
+            --color-border-dark: #94a3b8;
             --spacing-sm: 0.5rem;
             --spacing-md: 1rem;
             --spacing-lg: 1.5rem;
             --spacing-xl: 2rem;
-            --radius-sm: 0.375rem;
-            --radius-md: 0.5rem;
-            --radius-lg: 0.75rem;
-            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius-sm: 0.25rem;
+            --radius-md: 0.375rem;
+            --radius-lg: 0.5rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08);
         }
 
-        /* --- UNIFIED COMPONENTS (Phase 2) --- */
+        /* --- UNIFIED COMPONENTS --- */
         /* Buttons */
         .btn-primary {
             display: inline-flex;
@@ -42,15 +45,16 @@
             border: none;
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            box-shadow: var(--shadow-sm);
         }
-        .btn-primary:hover { background: var(--color-primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
-        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-primary:hover { background: var(--color-primary-hover); box-shadow: var(--shadow-md); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .btn-secondary {
             display: inline-flex;
@@ -59,61 +63,61 @@
             gap: 0.5rem;
             background: var(--color-surface);
             color: var(--color-text);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-border);
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .btn-secondary:hover { background: #f8fafc; border-color: var(--color-border-dark); }
 
         .btn-danger {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            background: var(--color-danger);
-            color: #fff;
-            border: none;
+            background: var(--color-surface);
+            color: var(--color-danger);
+            border: 1px solid #fecaca;
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-danger:hover { background: #b91c1c; }
+        .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
         /* Inputs */
         .input, .form-control {
             width: 100%;
             padding: 0.625rem 0.75rem;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--color-border);
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-family: 'Inter', sans-serif;
             color: var(--color-text);
             background: var(--color-surface);
             transition: border-color 0.2s, box-shadow 0.2s;
         }
-        .input:focus, .form-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        .input:focus, .form-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1); }
 
-        /* Badges */
+        /* Badges (square-ish, not pill) */
         .badge {
             display: inline-flex;
             align-items: center;
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
             font-size: 0.75rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
         }
-        .badge-admin { background: #dbeafe; color: #1e40af; }
-        .badge-user { background: #e2e8f0; color: #334155; }
+        .badge-admin { background: var(--color-primary); color: #fff; }
+        .badge-user { background: var(--color-bg); color: var(--color-text-muted); border: 1px solid var(--color-border); }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -125,19 +129,19 @@
             color: var(--color-text);
             box-sizing: border-box;
         }
-        
+
         /* Unified Header */
         header {
             background: var(--color-surface);
             padding: var(--spacing-sm) var(--spacing-lg);
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--color-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-shrink: 0;
         }
         .header-title h1 { font-size: 1.25rem; margin: 0; font-weight: 700; color: var(--color-text); display:flex; align-items:center; gap:0.5rem; letter-spacing: -0.02em; }
-        .user-info { font-size: 0.9rem; color: var(--color-text-muted); font-weight: 500; }
+        .user-info { font-size: 0.875rem; color: var(--color-text-muted); font-weight: 500; }
 
         .main-content {
             flex: 1;
@@ -147,7 +151,7 @@
             padding: var(--spacing-xl);
             overflow-y: auto;
         }
-        
+
         /* CSS GRID MENU */
         .grid-menu {
             display: grid;
@@ -162,14 +166,14 @@
             background: var(--color-surface);
             padding: var(--spacing-lg);
             border-radius: var(--radius-lg);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-border);
             text-decoration: none;
             color: inherit;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            transition: all 0.2s;
             box-shadow: var(--shadow-sm);
             height: 100%;
             justify-content: center;
@@ -179,21 +183,15 @@
 
         .card:hover {
             transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
+            box-shadow: var(--shadow-md);
             border-color: var(--color-primary);
         }
-        
-        .icon {
-            font-size: 2.5rem;
+
+        /* Card labels instead of emoji icons */
+        .card-label {
+            font-size: 1.75rem;
             margin-bottom: var(--spacing-md);
-            width: 64px;
-            height: 64px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: var(--radius-md);
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            opacity: 0.6;
         }
         .card-title { font-size: 1.125rem; font-weight: 600; color: var(--color-text); margin-bottom: var(--spacing-sm); }
         .card-desc { font-size: 0.8125rem; color: var(--color-text-muted); margin-top: 0; line-height: 1.5; }
@@ -204,7 +202,7 @@
             gap: 0.5rem;
             background: var(--color-surface);
             color: var(--color-text);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-border);
             padding: 0.5rem 1rem;
             border-radius: var(--radius-md);
             font-size: 0.875rem;
@@ -214,13 +212,13 @@
             transition: all 0.2s;
             text-decoration: none;
         }
-        .btn-logout:hover { background: #f8fafc; border-color: #cbd5e1; color: #dc2626; }
+        .btn-logout:hover { background: #f8fafc; border-color: #cbd5e1; color: var(--color-danger); }
     </style>
 </head>
 <body>
     <header>
         <div class="header-title">
-            <h1>🏢 Dashboard</h1>
+            <h1>Dashboard</h1>
         </div>
         <div>
             <span class="user-info" id="username-display">Loading...</span>
@@ -232,42 +230,42 @@
         <div class="grid-menu">
             <!-- Invoice Card (Admin Only) -->
             <a href="invoice.html" id="invoice-card" class="card" style="display: none;">
-                <div class="icon">📄</div>
+                <div class="card-label">INVOICE</div>
                 <div class="card-title">Create Invoice</div>
                 <div class="card-desc">Generate new invoices, manage drafts, and print receipts.</div>
             </a>
 
             <!-- Vehicle Records Card -->
             <a href="vehicles.html" id="vehicle-card" class="card">
-                <div class="icon">🚙</div>
+                <div class="card-label">VEHICLES</div>
                 <div class="card-title">Vehicle Records</div>
                 <div class="card-desc">Log vehicle details, service concerns, and history.</div>
             </a>
 
-            <!-- NEW: Standard Pricing Card (Visible to All) -->
+            <!-- Standard Pricing Card (Visible to All) -->
             <a href="pricing.html" id="pricing-card" class="card">
-                <div class="icon">💲</div>
+                <div class="card-label">PRICING</div>
                 <div class="card-title">Standard Pricing</div>
                 <div class="card-desc">Service list reference for mechanics.</div>
             </a>
 
             <!-- Stock Card -->
             <a href="stock.html" id="stock-card" class="card">
-                <div class="icon">📦</div>
+                <div class="card-label">STOCK</div>
                 <div class="card-title">Stock Inventory</div>
                 <div class="card-desc">Manage parts, products, and inventory levels.</div>
             </a>
 
             <!-- Finance Card (Admin Only) -->
             <a href="finance.html" id="finance-card" class="card" style="display: none;">
-                <div class="icon">💰</div>
+                <div class="card-label">FINANCE</div>
                 <div class="card-title">Finance Manager</div>
                 <div class="card-desc">Track income, expenses, and profit margins.</div>
             </a>
 
             <!-- Admin Panel Card (Admin Only) -->
             <a href="admin.html" id="admin-card" class="card" style="display: none;">
-                <div class="icon">🛡️</div>
+                <div class="card-label">ADMIN</div>
                 <div class="card-title">Admin Panel</div>
                 <div class="card-desc">Manage system users, roles, and access controls.</div>
             </a>

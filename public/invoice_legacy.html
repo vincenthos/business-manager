@@ -18,15 +18,42 @@
     </script>
     
     <style>
+        /* --- DESIGN SYSTEM (Professional: Dark Navy / Black / Grey) --- */
+        :root {
+            --color-primary: #1e3a5f;
+            --color-primary-hover: #16294a;
+            --color-secondary: #475569;
+            --color-success: #15803d;
+            --color-danger: #b91c1c;
+            --color-warning: #b45309;
+            --color-bg: #f4f6f8;
+            --color-surface: #ffffff;
+            --color-text: #0f172a;
+            --color-text-muted: #475569;
+            --color-text-light: #64748b;
+            --color-border: #cbd5e1;
+            --color-border-dark: #94a3b8;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --radius-sm: 0.25rem;
+            --radius-md: 0.375rem;
+            --radius-lg: 0.5rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08);
+        }
+
         /* --- RESET & BASE (UNIFIED) --- */
         *, *::before, *::after { box-sizing: border-box; }
 
         body {
             font-family: 'Inter', sans-serif;
-            background: #f1f5f9;
+            background: var(--color-bg);
             margin: 0;
-            padding: 1rem;
-            color: #1e293b;
+            padding: var(--spacing-md);
+            color: var(--color-text);
             -webkit-font-smoothing: antialiased;
         }
         .container { max-width: 1200px; margin: 0 auto; }
@@ -34,21 +61,21 @@
         /* --- HEADER (UNIFIED) --- */
         header {
             display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;
-            flex-wrap: wrap; gap: 1rem;
+            margin-bottom: var(--spacing-lg); padding-bottom: var(--spacing-md); border-bottom: 1px solid var(--color-border);
+            flex-wrap: wrap; gap: var(--spacing-md);
         }
-        .header-title h2 { margin: 0; font-size: 1.5rem; color: #0f172a; }
-        .header-title span { color: #64748b; font-size: 0.9rem; }
+        .header-title h2 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--color-text); letter-spacing: -0.01em; }
+        .header-title span { color: var(--color-text-muted); font-size: 0.875rem; }
         
-        .header-actions { display: flex; gap: 0.75rem; }
+        .header-actions { display: flex; gap: var(--spacing-md); }
 
         .back-btn { 
-            color: #475569; background: white; border: 1px solid #e2e8f0;
-            text-decoration: none; font-weight: 600; font-size: 0.9rem;
-            padding: 0.5rem 1.25rem; border-radius: 0.5rem;
-            transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem;
+            color: var(--color-text-muted); background: var(--color-surface); border: 1px solid var(--color-border);
+            text-decoration: none; font-weight: 600; font-size: 0.875rem;
+            padding: 0.5rem 1rem; border-radius: var(--radius-md);
+            transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem;
         }
-        .back-btn:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+        .back-btn:hover { background: #f8fafc; border-color: var(--color-border-dark); color: var(--color-primary); }
 
         /* --- GRID LAYOUT --- */
         .top-grid {
@@ -70,7 +97,7 @@
 
         /* Color Themes (Screen Only) */
         .panel.cust { background: #eff6ff; border-color: #bfdbfe; }
-        .panel.cust h4 { color: #1d4ed8; border-color: #1d4ed8; }
+        .panel.cust h4 { color: var(--color-primary-hover); border-color: var(--color-primary-hover); }
         .panel.veh { background: #fef2f2; border-color: #fecaca; }
         .panel.veh h4 { color: #b91c1c; border-color: #b91c1c; }
         .panel.inv { background: #fff7ed; border-color: #fed7aa; }
@@ -85,8 +112,8 @@
             flex: 1; padding: 0.45rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 0.85rem; background: white; 
             min-width: 0; transition: border-color 0.2s;
         }
-        .input-row input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
-        .input-row input[readonly] { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+        .input-row input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
+        .input-row input[readonly] { background: var(--color-bg); color: #64748b; cursor: not-allowed; }
 
         /* --- ITEMS SECTION --- */
         .items-wrapper {
@@ -127,7 +154,7 @@
             transition: border-color 0.2s;
         }
         .add-item-form.is-editing {
-            border-color: #3b82f6;
+            border-color: var(--color-primary);
             background: #eff6ff;
         }
         .form-field { flex: 1; min-width: 140px; display: flex; flex-direction: column; }
@@ -137,11 +164,11 @@
             width: 100%; box-sizing: border-box; min-width: 0;
         }
         .btn-add-item {
-            background: #16a34a; color: white; border: none; padding: 0.6rem 1.25rem; border-radius: 0.375rem;
+            background: var(--color-success); color: white; border: none; padding: 0.6rem 1.25rem; border-radius: 0.375rem;
             font-weight: 600; cursor: pointer; height: 42px; flex-shrink: 0; transition: transform 0.1s;
         }
         .btn-add-item:active { transform: scale(0.98); }
-        .btn-add-item.edit-mode { background: #2563eb; } /* Blue for Update */
+        .btn-add-item.edit-mode { background: var(--color-primary); } /* Blue for Update */
         .btn-cancel-edit {
             background: #94a3b8; color: white; border: none; padding: 0.6rem 1rem; border-radius: 0.375rem;
             font-weight: 600; cursor: pointer; height: 42px; flex-shrink: 0; margin-right: 0.5rem; display: none;
@@ -151,7 +178,7 @@
         .table-scroll { overflow-x: auto; margin-bottom: 1.5rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 800px; }
         th { background: #f8fafc; text-align: left; padding: 0.85rem 1rem; color: #475569; font-weight: 600; font-size: 0.8rem; border-bottom: 1px solid #e2e8f0; }
-        td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-bg); color: #334155; vertical-align: middle; }
         
         /* Row Interaction Styles */
         tbody tr { cursor: pointer; transition: background 0.1s; }
@@ -160,7 +187,7 @@
         /* Active Edit Row Style */
         tbody tr.editing-row {
             background: #eff6ff;
-            border-left: 4px solid #3b82f6;
+            border-left: 4px solid var(--color-primary);
         }
         tbody tr.editing-row td {
             color: #0f172a;
@@ -186,7 +213,7 @@
         }
         .total-label { font-weight: 700; color: #b45309; letter-spacing: 0.5px; }
         .total-val {
-            font-size: 1.5rem; font-weight: 800; color: #dc2626; background: white;
+            font-size: 1.5rem; font-weight: 800; color: var(--color-danger); background: white;
             padding: 0.25rem 1.5rem; border: 1px solid #fcd34d; border-radius: 0.375rem; min-width: 120px; text-align: right;
             box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
@@ -197,11 +224,11 @@
             padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; font-size: 0.9rem;
             box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem;
         }
-        .btn-red { background: #ef4444; color: white; }
-        .btn-red:hover { background: #dc2626; }
-        .btn-blue { background: #3b82f6; color: white; }
-        .btn-blue:hover { background: #2563eb; }
-        .btn-green { background: #16a34a; color: white; }
+        .btn-red { background: var(--color-danger); color: white; }
+        .btn-red:hover { background: var(--color-danger); }
+        .btn-blue { background: var(--color-primary); color: white; }
+        .btn-blue:hover { background: var(--color-primary); }
+        .btn-green { background: var(--color-success); color: white; }
         .btn-green:hover { background: #15803d; }
 
         /* --- TOAST NOTIFICATIONS (UNIFIED) --- */
@@ -212,7 +239,7 @@
             animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between;
         }
         .toast.success { border-color: #22c55e; }
-        .toast.error { border-color: #ef4444; }
+        .toast.error { border-color: var(--color-danger); }
         .toast-content { font-size: 0.9rem; font-weight: 500; color: #334155; }
         
         @keyframes slideIn {
@@ -276,12 +303,12 @@
         </div>
         
         <div class="draft-bar">
-            <strong style="display:block; margin-bottom:0.5rem; font-size:0.8rem; color:#64748b;">💾 Recent Drafts (Top 3)</strong>
+            <strong style="display:block; margin-bottom:0.5rem; font-size:0.8rem; color:#64748b;">Save Recent Drafts (Top 3)</strong>
             <ul id="draft-list" style="list-style:none; padding:0; margin:0;"></ul>
         </div>
 
         <div class="rec-box">
-            <label>💡 Work Recommendation / Notes</label>
+            <label>Notes Work Recommendation / Notes</label>
             <textarea id="recommendation" placeholder="Describe work done or recommendations for customer..."></textarea>
         </div>
 
@@ -320,10 +347,10 @@
     </div>
 
     <div class="actions">
-        <button class="btn btn-red" onclick="deleteSelected()">🗑️ Delete Selected</button>
+        <button class="btn btn-red" onclick="deleteSelected()">Delete Selected</button>
         <button class="btn btn-red" onclick="clearAll()">🧹 Clear Form</button>
-        <button class="btn btn-blue" onclick="saveDraft()">💾 Save Draft</button>
-        <button class="btn btn-green" onclick="generatePDFs()">📤 Generate PDFs</button>
+        <button class="btn btn-blue" onclick="saveDraft()">Save Draft</button>
+        <button class="btn btn-green" onclick="generatePDFs()">Export Generate PDFs</button>
     </div>
 </div>
 
@@ -564,8 +591,8 @@
                     <td class="num">${i.price.toLocaleString()}</td>
                     <td class="num" style="font-weight:700; color:#0f172a;">${i.total.toLocaleString()}</td>
                     <td>
-                        <button class="action-btn" onclick="moveItem(${idx}, -1, event)" ${idx === 0 ? 'disabled' : ''}>⬆️</button>
-                        <button class="action-btn" onclick="moveItem(${idx}, 1, event)" ${idx === items.length - 1 ? 'disabled' : ''}>⬇️</button>
+                        <button class="action-btn" onclick="moveItem(${idx}, -1, event)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+                        <button class="action-btn" onclick="moveItem(${idx}, 1, event)" ${idx === items.length - 1 ? 'disabled' : ''}>▼</button>
                     </td>
                 </tr>`;
         });
@@ -578,7 +605,7 @@
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
         toast.innerHTML = `
-            <div class="toast-content">${type === 'success' ? '✅ ' : '⚠️ '}${message}</div>
+            <div class="toast-content">${type === 'success' ? 'OK ' : 'Warning '}${message}</div>
             <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:#94a3b8;">&times;</button>
         `;
         container.appendChild(toast);

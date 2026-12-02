@@ -6,32 +6,35 @@
     <title>Stock Management</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* --- DESIGN SYSTEM (Phase 1) --- */
+        /* --- DESIGN SYSTEM (Professional: Dark Navy / Black / Grey) --- */
         :root {
-            --color-primary: #2563eb;
-            --color-primary-hover: #1d4ed8;
-            --color-secondary: #64748b;
-            --color-success: #16a34a;
-            --color-danger: #dc2626;
-            --color-warning: #d97706;
-            --color-bg: #f1f5f9;
+            --color-primary: #1e3a5f;
+            --color-primary-hover: #16294a;
+            --color-secondary: #475569;
+            --color-success: #15803d;
+            --color-danger: #b91c1c;
+            --color-warning: #b45309;
+            --color-bg: #f4f6f8;
             --color-surface: #ffffff;
             --color-text: #0f172a;
-            --color-text-muted: #64748b;
+            --color-text-muted: #475569;
+            --color-text-light: #64748b;
+            --color-border: #cbd5e1;
+            --color-border-dark: #94a3b8;
             --spacing-sm: 0.5rem;
             --spacing-md: 1rem;
             --spacing-lg: 1.5rem;
             --spacing-xl: 2rem;
-            --radius-sm: 0.375rem;
-            --radius-md: 0.5rem;
-            --radius-lg: 0.75rem;
-            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius-sm: 0.25rem;
+            --radius-md: 0.375rem;
+            --radius-lg: 0.5rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08);
         }
 
 
-        /* --- UNIFIED COMPONENTS (Phase 2) --- */
+        /* --- UNIFIED COMPONENTS --- */
         /* Buttons */
         .btn-primary {
             display: inline-flex;
@@ -43,15 +46,16 @@
             border: none;
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            box-shadow: var(--shadow-sm);
         }
-        .btn-primary:hover { background: var(--color-primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
-        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-primary:hover { background: var(--color-primary-hover); box-shadow: var(--shadow-md); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .btn-secondary {
             display: inline-flex;
@@ -60,61 +64,61 @@
             gap: 0.5rem;
             background: var(--color-surface);
             color: var(--color-text);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-border);
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .btn-secondary:hover { background: #f8fafc; border-color: var(--color-border-dark); }
 
         .btn-danger {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            background: var(--color-danger);
-            color: #fff;
-            border: none;
+            background: var(--color-surface);
+            color: var(--color-danger);
+            border: 1px solid #fecaca;
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-danger:hover { background: #b91c1c; }
+        .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
         /* Inputs */
         .input, .form-control {
             width: 100%;
             padding: 0.625rem 0.75rem;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--color-border);
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-family: 'Inter', sans-serif;
             color: var(--color-text);
             background: var(--color-surface);
             transition: border-color 0.2s, box-shadow 0.2s;
         }
-        .input:focus, .form-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        .input:focus, .form-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1); }
 
-        /* Badges */
+        /* Badges (square-ish, not pill) */
         .badge {
             display: inline-flex;
             align-items: center;
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
             font-size: 0.75rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
         }
-        .badge-admin { background: #dbeafe; color: #1e40af; }
-        .badge-user { background: #e2e8f0; color: #334155; }
+        .badge-admin { background: var(--color-primary); color: #fff; }
+        .badge-user { background: var(--color-bg); color: var(--color-text-muted); border: 1px solid var(--color-border); }
 
 
         /* --- RESET & BASE --- */
@@ -165,7 +169,7 @@
         
         .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; transition: transform 0.1s; }
         .btn:active { transform: scale(0.98); }
-        .btn-green { background: #16a34a; color: white; }
+        .btn-green { background: var(--color-success); color: white; }
         .btn-green:hover { background: #15803d; }
         .btn-blue { background: #7c3aed; color: white; }
         .btn-blue:hover { background: #6d28d9; }
@@ -173,15 +177,15 @@
         .btn-gray:hover { background: #64748b; }
         .btn-purple { background: #9333ea; color: white; }
         .btn-purple:hover { background: #805ad5; }
-        .btn-red { background: #ef4444; color: white; }
-        .btn-red:hover { background: #dc2626; }
+        .btn-red { background: var(--color-danger); color: white; }
+        .btn-red:hover { background: var(--color-danger); }
         .btn-cancel { display: none; }
 
         /* Table */
         .table-scroll { overflow-x: auto; margin-bottom: 1.5rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white; }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 800px; }
         th { background: #f8fafc; text-align: left; padding: 0.85rem 1rem; color: #475569; font-weight: 600; font-size: 0.8rem; border-bottom: 1px solid #e2e8f0; }
-        td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-bg); color: #334155; vertical-align: middle; }
         tbody tr { cursor: pointer; transition: background 0.1s; }
         tbody tr:hover { background: #f8fafc; }
         tbody tr.editing-row { background: #f5f3ff; border-left: 4px solid #7c3aed; }
@@ -191,7 +195,7 @@
         #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
         .toast { background: white; border-left: 4px solid; padding: 1rem; border-radius: 0.375rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); min-width: 300px; animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between; }
         .toast.success { border-color: #22c55e; }
-        .toast.error { border-color: #ef4444; }
+        .toast.error { border-color: var(--color-danger); }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
         @keyframes fadeOut { to { transform: translateX(100%); opacity: 0; } }
     </style>
@@ -200,7 +204,7 @@
 <div class="container">
     <header>
         <div class="header-title">
-            <h2>📦 Stock Management</h2>
+            <h2>Part Stock Management</h2>
             <span>Centralized Inventory System</span>
         </div>
         <div class="header-actions">
@@ -210,8 +214,8 @@
     </header>
 
     <div class="tabs-nav">
-        <button id="tab-entry" class="tab-btn active" onclick="switchTab('entry')">📝 Entry Form</button>
-        <button id="tab-list" class="tab-btn" onclick="switchTab('list')">📋 Stock List</button>
+        <button id="tab-entry" class="tab-btn active" onclick="switchTab('entry')">Entry Form</button>
+        <button id="tab-list" class="tab-btn" onclick="switchTab('list')">Board Stock List</button>
     </div>
 
     <!-- TAB 1: ENTRY FORM -->
@@ -242,7 +246,7 @@
         <div id="form-actions-container" class="form-actions">
             <div style="margin-right:auto; font-size:0.85rem; color:#64748b;" id="edit-hint"></div>
             <button id="btn-cancel" class="btn btn-gray btn-cancel" onclick="cancelEdit()">Cancel</button>
-            <button id="btn-save" class="btn btn-green" onclick="saveItem()">💾 Save Item</button>
+            <button id="btn-save" class="btn btn-green" onclick="saveItem()">Save Item</button>
         </div>
     </div>
 
@@ -266,7 +270,7 @@
             </table>
         </div>
         <div style="display:flex; justify-content:flex-end;">
-            <button class="btn btn-red" onclick="deleteSelected()">🗑️ Delete Selected</button>
+            <button class="btn btn-red" onclick="deleteSelected()">Delete Selected</button>
         </div>
     </div>
 </div>
@@ -398,7 +402,7 @@
         document.getElementById('s_qty').value = '';
         document.getElementById('s_desc').value = '';
 
-        document.getElementById('btn-save').innerText = "💾 Save Item";
+        document.getElementById('btn-save').innerText = "Save Item";
         document.getElementById('btn-save').className = "btn btn-green";
         document.getElementById('btn-cancel').style.display = 'none';
         document.getElementById('form-actions-container').classList.remove('is-editing');

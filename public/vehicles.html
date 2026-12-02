@@ -6,32 +6,35 @@
     <title>Vehicle Service Manager</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* --- DESIGN SYSTEM (Phase 1) --- */
+        /* --- DESIGN SYSTEM (Professional: Dark Navy / Black / Grey) --- */
         :root {
-            --color-primary: #2563eb;
-            --color-primary-hover: #1d4ed8;
-            --color-secondary: #64748b;
-            --color-success: #16a34a;
-            --color-danger: #dc2626;
-            --color-warning: #d97706;
-            --color-bg: #f1f5f9;
+            --color-primary: #1e3a5f;
+            --color-primary-hover: #16294a;
+            --color-secondary: #475569;
+            --color-success: #15803d;
+            --color-danger: #b91c1c;
+            --color-warning: #b45309;
+            --color-bg: #f4f6f8;
             --color-surface: #ffffff;
             --color-text: #0f172a;
-            --color-text-muted: #64748b;
+            --color-text-muted: #475569;
+            --color-text-light: #64748b;
+            --color-border: #cbd5e1;
+            --color-border-dark: #94a3b8;
             --spacing-sm: 0.5rem;
             --spacing-md: 1rem;
             --spacing-lg: 1.5rem;
             --spacing-xl: 2rem;
-            --radius-sm: 0.375rem;
-            --radius-md: 0.5rem;
-            --radius-lg: 0.75rem;
-            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius-sm: 0.25rem;
+            --radius-md: 0.375rem;
+            --radius-lg: 0.5rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08);
         }
 
 
-        /* --- UNIFIED COMPONENTS (Phase 2) --- */
+        /* --- UNIFIED COMPONENTS --- */
         /* Buttons */
         .btn-primary {
             display: inline-flex;
@@ -43,15 +46,16 @@
             border: none;
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            box-shadow: var(--shadow-sm);
         }
-        .btn-primary:hover { background: var(--color-primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
-        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-primary:hover { background: var(--color-primary-hover); box-shadow: var(--shadow-md); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .btn-secondary {
             display: inline-flex;
@@ -60,61 +64,61 @@
             gap: 0.5rem;
             background: var(--color-surface);
             color: var(--color-text);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--color-border);
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+        .btn-secondary:hover { background: #f8fafc; border-color: var(--color-border-dark); }
 
         .btn-danger {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            background: var(--color-danger);
-            color: #fff;
-            border: none;
+            background: var(--color-surface);
+            color: var(--color-danger);
+            border: 1px solid #fecaca;
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-danger:hover { background: #b91c1c; }
+        .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
         /* Inputs */
         .input, .form-control {
             width: 100%;
             padding: 0.625rem 0.75rem;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--color-border);
             border-radius: var(--radius-md);
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-family: 'Inter', sans-serif;
             color: var(--color-text);
             background: var(--color-surface);
             transition: border-color 0.2s, box-shadow 0.2s;
         }
-        .input:focus, .form-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        .input:focus, .form-control:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1); }
 
-        /* Badges */
+        /* Badges (square-ish, not pill) */
         .badge {
             display: inline-flex;
             align-items: center;
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
             font-size: 0.75rem;
             font-weight: 600;
             font-family: 'Inter', sans-serif;
         }
-        .badge-admin { background: #dbeafe; color: #1e40af; }
-        .badge-user { background: #e2e8f0; color: #334155; }
+        .badge-admin { background: var(--color-primary); color: #fff; }
+        .badge-user { background: var(--color-bg); color: var(--color-text-muted); border: 1px solid var(--color-border); }
 
 
         /* --- RESET & BASE --- */
@@ -154,14 +158,14 @@
         .btn { padding: 0.6rem 1.25rem; border: none; border-radius: 0.375rem; font-weight: 600; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
         .btn-orange { background: #ea580c; color: white; } .btn-orange:hover { background: #c2410c; }
         .btn-gray { background: #e2e8f0; color: #475569; } .btn-gray:hover { background: #cbd5e1; }
-        .btn-blue { background: #3b82f6; color: white; } .btn-blue:hover { background: #2563eb; }
-        .btn-red { background: #ef4444; color: white; } .btn-red:hover { background: #dc2626; }
-        .btn-green { background: #16a34a; color: white; } .btn-green:hover { background: #15803d; }
+        .btn-blue { background: var(--color-primary); color: white; } .btn-blue:hover { background: var(--color-primary); }
+        .btn-red { background: var(--color-danger); color: white; } .btn-red:hover { background: var(--color-danger); }
+        .btn-green { background: var(--color-success); color: white; } .btn-green:hover { background: #15803d; }
         
         /* Status Buttons */
         .btn-status { border: 1px solid; background: white; }
-        .btn-oq { border-color: #94a3b8; color: #475569; } .btn-oq:hover, .btn-oq.active { background: #f1f5f9; border-color: #475569; }
-        .btn-op { border-color: #3b82f6; color: #1d4ed8; } .btn-op:hover, .btn-op.active { background: #eff6ff; border-color: #1d4ed8; }
+        .btn-oq { border-color: #94a3b8; color: #475569; } .btn-oq:hover, .btn-oq.active { background: var(--color-bg); border-color: #475569; }
+        .btn-op { border-color: var(--color-primary); color: var(--color-primary-hover); } .btn-op:hover, .btn-op.active { background: #eff6ff; border-color: var(--color-primary-hover); }
         .btn-oh { border-color: #f59e0b; color: #b45309; } .btn-oh:hover, .btn-oh.active { background: #fffbeb; border-color: #b45309; }
         .btn-dn { border-color: #22c55e; color: #15803d; } .btn-dn:hover, .btn-dn.active { background: #f0fdf4; border-color: #15803d; }
         /* NEW: Pickup Button Style */
@@ -175,7 +179,7 @@
             display: flex; flex-direction: column; position: relative; overflow: hidden;
         }
         .vehicle-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-color: #cbd5e1; }
-        .vehicle-card.selected { border: 2px solid #3b82f6; background: #eff6ff; }
+        .vehicle-card.selected { border: 2px solid var(--color-primary); background: #eff6ff; }
         
         /* Card Header */
         .vc-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
@@ -189,12 +193,12 @@
         .vc-val { font-weight: 600; color: #334155; }
 
         /* Card Footer */
-        .vc-footer { padding: 0.75rem 1.5rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+        .vc-footer { padding: 0.75rem 1.5rem; border-top: 1px solid var(--color-bg); display: flex; justify-content: space-between; align-items: center; }
         .vc-status-badge { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em; }
         
         /* Status Badge Styles */
-        .status-OQ { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-        .status-OP { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .status-OQ { background: var(--color-bg); color: #475569; border: 1px solid #cbd5e1; }
+        .status-OP { background: #eff6ff; color: var(--color-primary-hover); border: 1px solid #bfdbfe; }
         .status-OH { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; }
         .status-DN { background: #f0fdf4; color: #15803d; border: 1px solid #86efac; }
         /* NEW: Pickup Status Badge */
@@ -267,7 +271,7 @@
         
         .history-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
         .history-table th { text-align: left; padding: 0.75rem; background: #f8fafc; font-size: 0.8rem; color: #64748b; border-bottom: 1px solid #e2e8f0; }
-        .history-table td { padding: 0.75rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; }
+        .history-table td { padding: 0.75rem; border-bottom: 1px solid var(--color-bg); font-size: 0.85rem; }
         .history-table tr:hover { background: #f8fafc; }
 
         /* Form Grid */
@@ -281,7 +285,7 @@
         .input-group textarea { height: 80px; resize: vertical; }
 
         /* Toggle Switch for Timeline Entry */
-        .type-toggle { display: flex; background: #f1f5f9; padding: 4px; border-radius: 6px; margin-bottom: 1rem; }
+        .type-toggle { display: flex; background: var(--color-bg); padding: 4px; border-radius: 6px; margin-bottom: 1rem; }
         .type-option { flex: 1; text-align: center; padding: 8px; font-size: 0.85rem; font-weight: 600; color: #64748b; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
         .type-option.active { background: white; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
         .type-option.active.lab { color: #0284c7; }
@@ -290,7 +294,7 @@
         /* Toast */
         #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
         .toast { background: white; border-left: 4px solid; padding: 1rem; border-radius: 0.375rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); min-width: 300px; animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between; }
-        .toast.success { border-color: #22c55e; } .toast.error { border-color: #ef4444; }
+        .toast.success { border-color: #22c55e; } .toast.error { border-color: var(--color-danger); }
         
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     </style>
@@ -300,7 +304,7 @@
 <div class="container">
     <header>
         <div class="header-title">
-            <h2>🚙 Service Manager</h2>
+            <h2>Service Manager</h2>
             <span>Bulk status updates and detailed history</span>
         </div>
         <div class="header-actions">
@@ -311,8 +315,8 @@
 
     <!-- TABS NAVIGATION -->
     <div class="tabs-nav">
-        <button id="tab-board" class="tab-btn active" onclick="switchTab('board')">📋 Service Board</button>
-        <button id="tab-timeline" class="tab-btn" onclick="switchTab('timeline')">⏱️ Workshop Timeline</button>
+        <button id="tab-board" class="tab-btn active" onclick="switchTab('board')">Board Service Board</button>
+        <button id="tab-timeline" class="tab-btn" onclick="switchTab('timeline')">Time Workshop Timeline</button>
     </div>
 
     <!-- TAB 1: SERVICE BOARD -->
@@ -330,7 +334,7 @@
             </div>
             <div class="toolbar-group" style="border:none;">
                  <span id="selection-count" style="font-size: 0.85rem; color: #64748b;">0 vehicles selected</span>
-                 <button class="btn btn-red" onclick="bulkDelete()" style="margin-left: 1rem;">🗑️ Delete Selected</button>
+                 <button class="btn btn-red" onclick="bulkDelete()" style="margin-left: 1rem;">Delete Selected</button>
             </div>
         </div>
 
@@ -385,10 +389,10 @@
                 
                 <div class="type-toggle">
                     <div class="type-option lab active" id="opt-labor" onclick="setTimelineType('labor')">
-                        <span style="font-size:1.2rem;">⏱️</span> Labor
+                        <span style="font-size:1.2rem;">Time</span> Labor
                     </div>
                     <div class="type-option part" id="opt-part" onclick="setTimelineType('part')">
-                        <span style="font-size:1.2rem;">📦</span> Part
+                        <span style="font-size:1.2rem;">Part</span> Part
                     </div>
                 </div>
 
@@ -800,7 +804,7 @@
                     <div class="feed-dot"></div>
                     <div class="feed-time">
                         <span>${dateStr}</span>
-                        <span>⏱️ ${log.minutes} mins</span>
+                        <span>Time ${log.minutes} mins</span>
                     </div>
                     <div class="feed-title">Labor by ${log.tech}</div>
                     <div class="feed-desc">${log.desc}</div>
@@ -811,7 +815,7 @@
                     <div class="feed-dot"></div>
                     <div class="feed-time">
                         <span>${dateStr}</span>
-                        <span>📦 Part Used</span>
+                        <span>Part Used</span>
                     </div>
                     <div class="feed-title">Used: ${log.partName} (x${log.qty})</div>
                     <div class="feed-meta">${log.notes || 'No notes'}</div>
@@ -947,7 +951,7 @@
                             <div style="display:flex; gap:0.5rem;">
                                 <button class="btn btn-orange" style="padding:0.4rem 0.8rem; font-size:0.8rem;" onclick="editRecord(${current.id})">Edit</button>
                                 <button class="btn btn-red" style="padding:0.4rem 0.8rem; font-size:0.8rem;" onclick="deleteRecord(${current.id})">Delete</button>
-                                <button class="btn btn-blue" style="padding:0.4rem 0.8rem; font-size:0.8rem;" onclick="createInvoice('${plate}')">📄 Invoice</button>
+                                <button class="btn btn-blue" style="padding:0.4rem 0.8rem; font-size:0.8rem;" onclick="createInvoice('${plate}')">Invoice</button>
                             </div>
                         </div>
                         <div style="margin-bottom:0.5rem;"><strong>Concern:</strong><br>${current.concern || '-'}</div>
@@ -1079,7 +1083,7 @@
         const c = document.getElementById('toast-container');
         const t = document.createElement('div');
         t.className = `toast ${type}`;
-        t.innerHTML = `<div style="font-weight:600;">${type==='success'?'✅':'⚠️'} ${msg}</div><button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;">&times;</button>`;
+        t.innerHTML = `<div style="font-weight:600;">${type==='success'?'OK':'Warning'} ${msg}</div><button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;">&times;</button>`;
         c.appendChild(t);
         setTimeout(() => { t.style.opacity='0'; setTimeout(()=>t.remove(),300); }, 3000);
     }

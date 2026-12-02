@@ -6,71 +6,87 @@
     <title>Login</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* --- DESIGN SYSTEM (Phase 1) --- */
+        :root {
+            --color-primary: #2563eb;
+            --color-primary-hover: #1d4ed8;
+            --color-secondary: #64748b;
+            --color-success: #16a34a;
+            --color-danger: #dc2626;
+            --color-warning: #d97706;
+            --color-bg: #f1f5f9;
+            --color-surface: #ffffff;
+            --color-text: #0f172a;
+            --color-text-muted: #64748b;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
         body {
             font-family: 'Inter', sans-serif;
-            background: #f1f5f9; /* Unified background */
             height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0;
-            color: #1e293b;
+            color: var(--color-text);
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
         }
+
         .login-card {
-            background: white;
+            background: var(--color-surface);
             width: 90%;
             max-width: 400px;
-            padding: 2.5rem;
-            border-radius: 0.75rem; /* Unified radius */
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: var(--spacing-xl);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
             text-align: center;
             border: 1px solid #e2e8f0;
         }
-        h1 { color: #0f172a; margin-bottom: 0.5rem; font-size: 1.5rem; font-weight: 700; }
-        p.subtitle { color: #64748b; margin-bottom: 2rem; font-size: 0.9rem; }
-        
-        .input-group { margin-bottom: 1.25rem; text-align: left; }
-        .input-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.875rem; color: #475569; }
-        
-        /* Unified Input Style */
-        .input-group input {
-            width: 100%;
-            padding: 0.6rem 0.75rem;
-            border: 1px solid #cbd5e1;
-            border-radius: 0.375rem;
-            font-size: 0.9rem;
-            transition: all 0.2s;
-            box-sizing: border-box;
-            background: white;
-        }
-        .input-group input:focus {
-            outline: none;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+
+        h1 {
+            color: var(--color-text);
+            margin: 0 0 0.5rem 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
         }
 
-        /* Unified Button Style */
-        .btn-login {
-            width: 100%;
-            padding: 0.75rem;
-            background: #3b82f6; /* Unified Primary Blue */
-            color: white;
-            border: none;
-            border-radius: 0.5rem;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: background 0.2s;
+        p.subtitle {
+            color: var(--color-text-muted);
+            margin-bottom: var(--spacing-lg);
+            font-size: 0.875rem;
+            line-height: 1.5;
         }
-        .btn-login:hover { background: #2563eb; }
+
+        .input-group {
+            margin-bottom: var(--spacing-md);
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
 
         .error-msg {
             background: #fef2f2;
             color: #b91c1c;
             border: 1px solid #fecaca;
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-            margin-bottom: 1.5rem;
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
             font-size: 0.875rem;
             display: none;
         }
@@ -86,13 +102,13 @@
         <form action="/login" method="POST">
             <div class="input-group">
                 <label>Username</label>
-                <input type="text" name="username" placeholder="e.g. admin" required autofocus>
+                <input type="text" name="username" class="input" placeholder="e.g. admin" required autofocus>
             </div>
             <div class="input-group">
                 <label>Password</label>
-                <input type="password" name="password" placeholder="•••••••" required>
+                <input type="password" name="password" class="input" placeholder="•••••••" required>
             </div>
-            <button type="submit" class="btn-login">Sign In</button>
+            <button type="submit" class="btn-primary btn-login">Sign In</button>
         </form>
     </div>
     <script>

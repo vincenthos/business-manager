@@ -118,10 +118,23 @@ app.use(session({
 }));
 
 // Middleware: Check if user is logged in
+// Security event logging
+const fs = require('fs');
+const LOG_FILE = path.join(__dirname, 'security.log');
+
+function logSecurityEvent(event, details = {}) {
+    const timestamp = new Date().toISOString();
+    const entry = JSON.stringify({ timestamp, event, ...details }) + '\n';
+    fs.appendFile(LOG_FILE, entry, (err) => {
+        if (err) console.error('Failed to write security log:', err.message);
+    });
+}
+
 const isAuthenticated = (req, res, next) => {
     if (req.session.user) {
         next();
     } else {
+        logSecurityEvent('UNAUTHORIZED_ACCESS', { ip: req.ip, path: req.path, method: req.method });
         res.redirect('/login.html');
     }
 };
@@ -144,10 +157,12 @@ app.get('/api/login', (req, res) => {
     const { username, password } = req.body;
     db.get(`SELECT * FROM users WHERE username = ?`, [username], (err, user) => {
         if (err || !user) {
+            logSecurityEvent('FAILED_LOGIN', { ip: req.ip, username: username || 'unknown', reason: 'user_not_found' });
             return res.status(401).json({ error: 'User not found' });
         }
         const valid = bcrypt.compareSync(password, user.password);
         if (!valid) {
+            logSecurityEvent('FAILED_LOGIN', { ip: req.ip, username, reason: 'invalid_password' });
             return res.status(401).json({ error: 'Invalid password' });
         }
         req.session.user = { username: user.username, role: user.role };
@@ -159,10 +174,12 @@ app.post('/api/login', loginLimiter, (req, res) => {
     const { username, password } = req.body;
     db.get(`SELECT * FROM users WHERE username = ?`, [username], (err, user) => {
         if (err || !user) {
+            logSecurityEvent('FAILED_LOGIN', { ip: req.ip, username: username || 'unknown', reason: 'user_not_found' });
             return res.status(401).json({ error: 'User not found' });
         }
         const valid = bcrypt.compareSync(password, user.password);
         if (!valid) {
+            logSecurityEvent('FAILED_LOGIN', { ip: req.ip, username, reason: 'invalid_password' });
             return res.status(401).json({ error: 'Invalid password' });
         }
         req.session.user = { username: user.username, role: user.role };
@@ -174,10 +191,12 @@ app.post('/login', loginLimiter, (req, res) => {
     const { username, password } = req.body;
     db.get(`SELECT * FROM users WHERE username = ?`, [username], (err, user) => {
         if (err || !user) {
+            logSecurityEvent('FAILED_LOGIN', { ip: req.ip, username: username || 'unknown', reason: 'user_not_found' });
             return res.status(401).json({ error: 'User not found' });
         }
         const valid = bcrypt.compareSync(password, user.password);
         if (!valid) {
+            logSecurityEvent('FAILED_LOGIN', { ip: req.ip, username, reason: 'invalid_password' });
             return res.status(401).json({ error: 'Invalid password' });
         }
         req.session.user = { username: user.username, role: user.role };
@@ -255,32 +274,30 @@ app.delete('/api/vehicles/:id', isAuthenticated, (req, res) => {
     });
 });
 
-app.patch('/api/vehicles/bulk-status', isAuthenticated, (req, res) => {
+app.patch('/api/vehicles/bulk-status', isAuthenticated, async (req, res) => {
     const { plates, status } = req.body;
 
     if (!plates || plates.length === 0 || !status) {
         return res.status(400).json({ error: 'plates array and status are required' });
     }
 
-    let completed = 0;
-    let errors = 0;
-
-    plates.forEach(plate => {
-        db.get(`SELECT id FROM vehicles WHERE plate = ? ORDER BY created_at DESC LIMIT 1`, [plate], (err, row) => {
-            if (err) {
-                errors++;
-                return;
-            }
-            if (row) {
-                db.run(`UPDATE vehicles SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [status, row.id], (err) => {
-                    if (err) errors++;
-                    else completed++;
+    try {
+        await Promise.all(plates.map((plate) => {
+            return new Promise((resolve, reject) => {
+                db.get(`SELECT id FROM vehicles WHERE plate = ? ORDER BY created_at DESC LIMIT 1`, [plate], (err, row) => {
+                    if (err) return reject(err);
+                    if (!row) return resolve(); // plate not found, skip
+                    db.run(`UPDATE vehicles SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [status, row.id], (err) => {
+                        if (err) return reject(err);
+                        resolve();
+                    });
                 });
-            }
-        });
-    });
-
-    res.json({ message: `Processing bulk update for ${plates.length} plates.` });
+            });
+        }));
+        res.json({ message: `Bulk status updated for ${plates.length} plates.` });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
 });
 
 // STOCK ROUTES
@@ -404,11 +421,42 @@ app.post('/api/users', isAuthenticated, isAdmin, (req, res) => {
 
 app.delete('/api/users/:id', isAuthenticated, isAdmin, (req, res) => {
     const id = req.params.id;
-    db.run(`DELETE FROM users WHERE id = ?`, [id], function(err) {
+
+    // Prevent deleting yourself
+    if (id == req.session.user.id) {
+        return res.status(400).json({ error: "You cannot delete your own account" });
+    }
+
+    // Prevent deleting the last admin account
+    db.get(`SELECT COUNT(*) as cnt FROM users WHERE role = 'admin'`, [], (err, countRow) => {
         if (err) {
-            return res.status(500).json({ error: err.message });
+            return res.status(500).json({ error: "Database error checking admin count" });
         }
-        res.json({ success: true });
+
+        const adminCount = countRow.cnt;
+
+        db.get(`SELECT role FROM users WHERE id = ?`, [id], (err, userRow) => {
+            if (err) {
+                return res.status(500).json({ error: "Database error checking user role" });
+            }
+
+            if (!userRow) {
+                return res.status(404).json({ error: "User not found" });
+            }
+
+            const isDeletingAdmin = (userRow.role === 'admin');
+
+            if (isDeletingAdmin && adminCount <= 1) {
+                return res.status(403).json({ error: "Cannot delete the last admin account. At least one admin must remain." });
+            }
+
+            db.run(`DELETE FROM users WHERE id = ?`, [id], function(err) {
+                if (err) {
+                    return res.status(500).json({ error: err.message });
+                }
+                res.json({ message: "User deleted" });
+            });
+        });
     });
 });
 

@@ -1,0 +1,7 @@
+node_modules/
+npm-debug.log
+.DS_Store
+*.log
+fix_admin_password.js
+start_server.js
+invoices.db

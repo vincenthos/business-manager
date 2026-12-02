@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance & Profit Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASE --- */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; margin: 0; padding: 1rem; color: #1e293b; -webkit-font-smoothing: antialiased; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* --- HEADER --- */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 1rem; }
+        .header-title h2 { margin: 0; font-size: 1.5rem; color: #0f172a; }
+        
+        .back-btn { 
+            text-decoration: none; color: #475569; background: white; border: 1px solid #e2e8f0; 
+            font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1.25rem; border-radius: 0.5rem; 
+            transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; 
+        }
+        .back-btn:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+
+        /* --- TABS --- */
+        .tabs-nav { display: flex; background: #e2e8f0; padding: 0.25rem; border-radius: 0.5rem; margin-bottom: 1.5rem; gap: 0.5rem; width: fit-content; }
+        .tab-btn { background: transparent; border: none; padding: 0.6rem 1.5rem; font-size: 0.9rem; font-weight: 600; color: #64748b; border-radius: 0.375rem; cursor: pointer; transition: all 0.2s; }
+        .tab-btn:hover { color: #334155; }
+        .tab-btn.active { background: white; color: #059669; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- KPI CARDS --- */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .kpi-card { background: white; padding: 1.5rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .kpi-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; }
+        .kpi-value { font-size: 2rem; font-weight: 800; color: #0f172a; margin: 0.5rem 0; }
+        .kpi-sub { font-size: 0.85rem; color: #64748b; }
+        
+        .text-green { color: #16a34a; }
+        .text-red { color: #dc2626; }
+        .text-blue { color: #2563eb; }
+
+        /* --- PANELS & FORMS --- */
+        .panel { background: white; padding: 1.5rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; margin-bottom: 1.5rem; }
+        .panel h3 { margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem; color: #334155; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem; }
+        
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .input-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .input-group label { font-size: 0.8rem; font-weight: 600; color: #475569; text-transform: uppercase; }
+        
+        /* Unified Input Style */
+        .input-group input, .input-group select {
+            width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 0.9rem; box-sizing: border-box; background: white;
+        }
+        .input-group input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
+
+        /* Period Selector Styles */
+        .period-selector { 
+            background: #f8fafc; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; 
+            border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 1rem;
+        }
+        .period-label { font-size: 0.85rem; font-weight: 700; color: #475569; white-space: nowrap; }
+
+        .btn { padding: 0.6rem 1.25rem; border: none; border-radius: 0.375rem; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
+        .btn-green { background: #16a34a; color: white; } .btn-green:hover { background: #15803d; }
+        .btn-red { background: #ef4444; color: white; } .btn-red:hover { background: #dc2626; }
+        .btn-gray { background: #94a3b8; color: white; } .btn-gray:hover { background: #64748b; }
+
+        /* --- TABLES --- */
+        .table-container { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th { background: #f8fafc; text-align: left; padding: 0.85rem 1rem; color: #475569; font-weight: 600; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #334155; }
+        tr:last-child td { border-bottom: none; }
+        .num { text-align: right; }
+
+        /* --- BAR CHART VISUALIZATION (CSS Only) --- */
+        .bar-chart-row { margin-bottom: 1.5rem; }
+        .bar-label { display: flex; justify-content: space-between; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 600; }
+        .bar-track { background: #e2e8f0; height: 12px; border-radius: 6px; overflow: hidden; position: relative; }
+        .bar-fill { height: 100%; border-radius: 6px; transition: width 1s ease-out; }
+        .bar-fill.income { background: #16a34a; }
+        .bar-fill.expense { background: #ef4444; }
+        
+        /* --- TOAST --- */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; border-left: 4px solid; padding: 1rem; border-radius: 0.375rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); min-width: 300px; animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between; }
+        .toast.success { border-color: #22c55e; } .toast.error { border-color: #ef4444; }
+        .toast-content { font-size: 0.9rem; font-weight: 500; color: #334155; }
+        
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        @keyframes fadeOut { to { transform: translateX(100%); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-title">
+            <h2>💰 Finance Manager</h2>
+            <span>Track income, spending, and profit margins</span>
+        </div>
+        <div class="header-actions">
+            <a href="menu.html" class="back-btn">← Back to Menu</a>
+        </div>
+    </header>
+
+    <!-- TABS -->
+    <div class="tabs-nav">
+        <button id="tab-overview" class="tab-btn active" onclick="switchTab('overview')">📊 Overview</button>
+        <button id="tab-expenses" class="tab-btn" onclick="switchTab('expenses')">🧾 Expenses Log</button>
+        <button id="tab-settings" class="tab-btn" onclick="switchTab('settings')">⚙️ Margin Settings</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <div id="tab-overview-content" class="tab-content active">
+        
+        <!-- KPI CARDS -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Income</div>
+                <div class="kpi-value text-green" id="kpi-income">Rp 0</div>
+                <div class="kpi-sub" id="kpi-period-income">(Selected Period)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total Expenses</div>
+                <div class="kpi-value text-red" id="kpi-expense">Rp 0</div>
+                <div class="kpi-sub" id="kpi-period-expense">(Selected Period)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Net Profit</div>
+                <div class="kpi-value text-blue" id="kpi-profit">Rp 0</div>
+                <div class="kpi-sub" id="kpi-margin">0% Margin</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <!-- NEW: PERIOD SELECTOR -->
+            <div class="form-grid" style="margin-bottom: 1.5rem; border-bottom: 1px dashed #cbd5e1; padding-bottom: 1.5rem;">
+                <div class="input-group">
+                    <label>Year</label>
+                    <select id="f_year" onchange="updatePeriod()">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Month</label>
+                    <select id="f_month" onchange="updatePeriod()">
+                        <option value="all">Full Year Summary</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+            </div>
+
+            <h3 id="analysis-title">Financial Analysis</h3>
+            
+            <!-- Bar Chart -->
+            <div class="bar-chart-row">
+                <div class="bar-label">
+                    <span>Income vs Expenses</span>
+                    <span id="ratio-text">0% Ratio</span>
+                </div>
+                <div class="bar-track">
+                    <!-- We use a dual bar visualization logic in JS -->
+                    <div id="bar-income" class="bar-fill income" style="width: 50%;"></div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th class="num">Amount</th>
+                            <th>% of Income</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analysis-table">
+                        <!-- Injected JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Income Breakdown (Invoices)</h3>
+            <div class="table-container" style="max-height: 300px; overflow-y: auto;">
+                <table id="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Plate</th>
+                            <th class="num">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Loaded from invoice.html data -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: EXPENSES LOG -->
+    <div id="tab-expenses-content" class="tab-content">
+        <div class="panel">
+            <h3>Add New Expense</h3>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Date</label>
+                    <input type="date" id="e_date">
+                </div>
+                <div class="input-group">
+                    <label>Category</label>
+                    <select id="e_category">
+                        <option value="Stock Purchase">Stock Purchase</option>
+                        <option value="Utilities">Utilities (Electric/Water)</option>
+                        <option value="Rent">Rent</option>
+                        <option value="Payroll">Mechanic Payroll</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Description</label>
+                    <input type="text" id="e_desc" placeholder="e.g. Bought 10L Oil">
+                </div>
+                <div class="input-group">
+                    <label>Amount (Rp)</label>
+                    <input type="number" id="e_amount" placeholder="0">
+                </div>
+            </div>
+            <button class="btn btn-green" onclick="addExpense()">💾 Save Expense</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="num">Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="expense-table-body">
+                    <!-- Expenses go here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TAB 3: SETTINGS -->
+    <div id="tab-settings-content" class="tab-content">
+        <div class="panel">
+            <h3>Labor & Margin Configuration</h3>
+            <p style="font-size:0.9rem; color:#64748b; margin-bottom:1rem;">
+                These settings are used to calculate <strong>Estimated Profit</strong> on Overview tab.
+            </p>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Labor Cost Rate (per minute)</label>
+                    <input type="number" id="s_labor_cost" placeholder="e.g. 500">
+                    <small style="color:#94a3b8;">How much do you pay your mechanic per minute?</small>
+                </div>
+                <div class="input-group">
+                    <label>Default Item Markup (%)</label>
+                    <input type="number" id="s_item_markup" placeholder="e.g. 20">
+                    <small style="color:#94a3b8;">Assumed cost of parts (e.g., 20% markup means 80% cost).</small>
+                </div>
+            </div>
+            <button class="btn btn-blue" onclick="saveSettings()">⚙️ Update Settings</button>
+        </div>
+
+        <div class="panel">
+            <h3>Calculation Logic</h3>
+            <ul style="font-size:0.9rem; color:#475569; line-height:1.6;">
+                <li><strong>Net Profit</strong> = Total Invoice Income - Total Manual Expenses.</li>
+                <li><strong>Labor Profit Estimate</strong> = (Total Income) - (Labor Minutes × Labor Cost Rate).</li>
+                <li><strong>Item Profit Estimate</strong> = (Total Income) - (Income / (1 + Markup%)).</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Toasts -->
+<div id="toast-container"></div>
+
+<script>
+    // --- STATE ---
+    let expenses = [];
+    let invoices = [];
+    let settings = {
+        laborCostPerMin: 0,
+        itemMarkup: 20 // Percentage
+    };
+    
+    // Storage key constants
+    const STORAGE_KEYS = {
+        FINANCE_EXPENSES: 'finance_expenses',
+        INVOICE_DB: 'invoice_db',
+        INVOICE_HISTORY_DB: 'invoice_history_db',
+        FINANCE_SETTINGS: 'finance_settings'
+    };
+    
+    // NEW: Filter State
+    let selectedYear = new Date().getFullYear();
+    let selectedMonth = (new Date().getMonth() + 1).toString().padStart(2, '0'); // "01" to "12"
+    
+    // NEW: Date normalization helper - handles YYYY, YYYY-MM, YYYY-MM-DD
+    function normalizeDateToMonth(dateStr) {
+        if (!dateStr) return null;
+        const parts = dateStr.split('-');
+        if (parts.length === 1) {
+            // Just year: "2024" -> "2024-00" (handled specially in filtering)
+            return parts[0] + '-00';
+        }
+        if (parts.length === 2) {
+            // Year-month: "2024-01" -> "2024-01"
+            return parts[0] + '-' + parts[1].padStart(2, '0');
+        }
+        if (parts.length >= 3) {
+            // Full date: "2024-01-15" -> "2024-01"
+            return parts[0] + '-' + parts[1];
+        }
+        return null;
+    }
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('e_date').valueAsDate = new Date();
+        loadData();
+        populatePeriodSelectors(); // NEW: Populate dropdowns
+        render();
+    });
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        document.getElementById(`tab-${tabName}-content`).classList.add('active');
+        if(tabName === 'overview') renderOverview();
+    }
+
+    // --- NEW: POPULATE SELECTORS ---
+    function populatePeriodSelectors() {
+        const yearSelect = document.getElementById('f_year');
+        const monthSelect = document.getElementById('f_month');
+
+        // 1. Populate Years (Current year down to 2020 or min year in data)
+        const minYear = 2020;
+        const currentYear = new Date().getFullYear();
+        
+        // Detect min year from existing data to be smarter
+        if(invoices.length > 0) {
+            const invMin = Math.min(...invoices.map(i => new Date(i.date).getFullYear()));
+            if(invMin < minYear) minYear = invMin;
+        }
+
+        yearSelect.innerHTML = '';
+        for(let y = currentYear; y >= minYear; y--) {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.text = y;
+            opt.selected = (y === selectedYear);
+            yearSelect.appendChild(opt);
+        }
+
+        // 2. Populate Months
+        const months = [
+            { val: '01', label: 'January' }, { val: '02', label: 'February' }, { val: '03', label: 'March' },
+            { val: '04', label: 'April' }, { val: '05', label: 'May' }, { val: '06', label: 'June' },
+            { val: '07', label: 'July' }, { val: '08', label: 'August' }, { val: '09', label: 'September' },
+            { val: '10', label: 'October' }, { val: '11', label: 'November' }, { val: '12', label: 'December' }
+        ];
+
+        monthSelect.innerHTML = '<option value="all">Full Year Summary</option>';
+        months.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.val;
+            opt.text = m.label;
+            if(m.val === selectedMonth) opt.selected = true;
+            monthSelect.appendChild(opt);
+        });
+    }
+
+    function updatePeriod() {
+        selectedYear = parseInt(document.getElementById('f_year').value);
+        selectedMonth = document.getElementById('f_month').value; // 'all' or '01'-'12'
+        renderOverview();
+    }
+
+    // --- DATA LOADING ---
+
+    function loadData() {
+        // 1. Load Expenses
+        const eData = localStorage.getItem(STORAGE_KEYS.FINANCE_EXPENSES);
+        if (eData) expenses = JSON.parse(eData);
+
+        // 2. Load Invoices
+        const invData = localStorage.getItem(STORAGE_KEYS.INVOICE_DB) || localStorage.getItem(STORAGE_KEYS.INVOICE_HISTORY_DB);
+        if (invData) {
+            invoices = JSON.parse(invData);
+        } else {
+            invoices = [];
+        }
+
+        // 3. Load Settings
+        const sData = localStorage.getItem(STORAGE_KEYS.FINANCE_SETTINGS);
+        if (sData) settings = JSON.parse(sData);
+
+        // Populate Inputs
+        document.getElementById('s_labor_cost').value = settings.laborCostPerMin;
+        document.getElementById('s_item_markup').value = settings.itemMarkup;
+    }
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEYS.FINANCE_EXPENSES, JSON.stringify(expenses));
+        localStorage.setItem(STORAGE_KEYS.FINANCE_SETTINGS, JSON.stringify(settings));
+        renderOverview();
+    }
+
+    // --- EXPENSE LOGIC ---
+
+    function addExpense() {
+        const date = document.getElementById('e_date').value;
+        const cat = document.getElementById('e_category').value;
+        const desc = document.getElementById('e_desc').value;
+        const amt = parseFloat(document.getElementById('e_amount').value);
+
+        if (!date || !amt) return showToast("Date and Amount are required", "error");
+
+        expenses.unshift({
+            id: Date.now(),
+            date: date,
+            category: cat,
+            description: desc,
+            amount: amt
+        });
+
+        saveData();
+        showToast("Expense added", "success");
+        
+        // Clear inputs
+        document.getElementById('e_desc').value = '';
+        document.getElementById('e_amount').value = '';
+    }
+
+    function deleteExpense(id) {
+        if (!confirm("Delete this expense?")) return;
+        expenses = expenses.filter(e => e.id !== id);
+        saveData();
+        showToast("Expense deleted");
+    }
+
+    // --- SETTINGS LOGIC ---
+
+    function saveSettings() {
+        settings.laborCostPerMin = parseFloat(document.getElementById('s_labor_cost').value) || 0;
+        settings.itemMarkup = parseFloat(document.getElementById('s_item_markup').value) || 0;
+        saveData();
+        showToast("Settings updated", "success");
+    }
+
+    // --- RENDERING & CALCULATION ---
+
+    function render() {
+        renderOverview();
+        renderExpensesTable();
+    }
+
+    function renderOverview() {
+        // NEW: Dynamic Title based on selection
+        const titleEl = document.getElementById('analysis-title');
+        // NEW: Determine period filter state
+    const filterMonth = selectedMonth === 'all' ? null : selectedMonth;
+    
+    // NEW: Date normalization function
+    function normalizeDateToMonth(dateStr) {
+        if (!dateStr) return null;
+        const parts = dateStr.split('-');
+        if (parts.length === 1) return parts[0] + '-00';
+        if (parts.length === 2) return parts[0] + '-' + parts[1].padStart(2, '0');
+        if (parts.length >= 3) return parts[0] + '-' + parts[1];
+        return null;
+    }
+    
+    // NEW: Filter invoices and expenses by selected period using normalized date comparison
+    const filteredInvoices = invoices.filter(inv => {
+        if (!inv.date) return false;
+        const invMonth = normalizeDateToMonth(inv.date);
+        if (filterMonth === null) return true; // 'all' = show all months for this year
+        return invMonth === filterMonth; // Exact month match
+    });
+    
+    const filteredExpenses = expenses.filter(exp => {
+        if (!exp.date) return false;
+        const expMonth = normalizeDateToMonth(exp.date);
+        if (filterMonth === null) return true;
+        return expMonth === filterMonth;
+    });
+        
+        // NEW: KPI Title based on actual filtered period
+    const periodText = filterMonth === null 
+        ? `Year ${selectedYear} (Full Summary)` 
+        : `${new Date(selectedYear, parseInt(filterMonth) - 1).toLocaleString('default', { month: 'long' })} ${selectedYear}`;
+
+    // 2. Calculate Income from FILTERED invoices only
+    let monthlyIncome = 0;
+    filteredInvoices.forEach(inv => {
+        monthlyIncome += (inv.total || 0);
+    });
+    
+    // 3. Calculate Expenses from FILTERED expenses only
+    let monthlyExpense = 0;
+    const expenseCats = {};
+    filteredExpenses.forEach(exp => {
+        monthlyExpense += exp.amount;
+        if(!expenseCats[exp.category]) expenseCats[exp.category] = 0;
+        expenseCats[exp.category] += exp.amount;
+    });
+
+    // 4. Net Profit and Margin
+    const netProfit = monthlyIncome - monthlyExpense;
+    const margin = monthlyIncome > 0 ? ((netProfit / monthlyIncome) * 100).toFixed(1) : 0;
+
+    // Update DOM
+    document.getElementById('kpi-income').innerText = formatRupiah(monthlyIncome);
+    document.getElementById('kpi-expense').innerText = formatRupiah(monthlyExpense);
+    
+    const profitEl = document.getElementById('kpi-profit');
+    profitEl.innerText = formatRupiah(netProfit);
+    profitEl.className = `kpi-value ${netProfit >= 0 ? 'text-green' : 'text-red'}`;
+    
+    document.getElementById('kpi-margin').innerText = `${margin}% Margin`;
+
+    function renderExpensesTable() {
+        const tbody = document.getElementById('expense-table-body');
+        tbody.innerHTML = '';
+        
+        if (expenses.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:2rem; color:#94a3b8;">No expenses logged.</td></tr>`;
+            return;
+        }
+
+        expenses.forEach(exp => {
+            const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.textContent = exp.date || '';
+            const td2 = document.createElement('td');
+            const span = document.createElement('span');
+            span.style.background = '#f1f5f9'; span.style.padding = '2px 6px'; span.style.borderRadius = '4px'; span.style.fontSize = '0.75rem'; span.style.fontWeight = '600';
+            span.textContent = exp.category || '';
+            td2.appendChild(span);
+            const td3 = document.createElement('td');
+            td3.textContent = exp.description || '-';
+            const td4 = document.createElement('td');
+            td4.className = 'num text-red'; td4.textContent = formatRupiah(exp.amount);
+            const td5 = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-red'; btn.style.padding = '0.25rem 0.5rem'; btn.style.fontSize = '0.75rem';
+            btn.textContent = 'Del'; btn.onclick = () => deleteExpense(exp.id);
+            td5.appendChild(btn);
+            tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
+            tbody.appendChild(tr);
+        });
+    }
+
+    // --- UTILS ---
+    function formatRupiah(num) {
+        return 'Rp ' + Math.floor(num).toLocaleString();
+    }
+
+    function showToast(msg, type = 'success') {
+        const c = document.getElementById('toast-container');
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.innerHTML = `
+            <div class="toast-content">${type === 'success' ? '✅ ' : '⚠️ '}${msg}</div>
+            <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:#94a3b8;">&times;</button>
+        `;
+        c.appendChild(t);
+        setTimeout(() => { 
+            t.style.animation = 'fadeOut 0.3s forwards';
+            setTimeout(() => t.remove(), 300); 
+        }, 3000);
+    }
+</script>
+</body>
+</html>

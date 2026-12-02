@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+    // Storage key constants
+    const STORAGE_KEYS = {
+        SHOP: 'shop',
+        INVOICE_DB: 'invoice_db',
+        INVOICE_HISTORY_DB: 'invoice_history_db',
+        INVOICE_TRANSFER_DATA: 'invoice_transfer_data'
+    };
+    </script>
+    
+    <style>
+        /* --- RESET & BASE (UNIFIED) --- */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 1rem;
+            color: #1e293b;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* --- HEADER (UNIFIED) --- */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0;
+            flex-wrap: wrap; gap: 1rem;
+        }
+        .header-title h2 { margin: 0; font-size: 1.5rem; color: #0f172a; }
+        .header-title span { color: #64748b; font-size: 0.9rem; }
+        
+        .header-actions { display: flex; gap: 0.75rem; }
+
+        .back-btn { 
+            color: #475569; background: white; border: 1px solid #e2e8f0;
+            text-decoration: none; font-weight: 600; font-size: 0.9rem;
+            padding: 0.5rem 1.25rem; border-radius: 0.5rem;
+            transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .back-btn:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+
+        /* --- GRID LAYOUT --- */
+        .top-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- PANELS --- */
+        .panel {
+            background: white; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+        }
+        .panel h4 {
+            margin: 0 0 1rem 0; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+            padding-bottom: 0.5rem; border-bottom: 2px solid transparent;
+        }
+
+        /* Color Themes (Screen Only) */
+        .panel.cust { background: #eff6ff; border-color: #bfdbfe; }
+        .panel.cust h4 { color: #1d4ed8; border-color: #1d4ed8; }
+        .panel.veh { background: #fef2f2; border-color: #fecaca; }
+        .panel.veh h4 { color: #b91c1c; border-color: #b91c1c; }
+        .panel.inv { background: #fff7ed; border-color: #fed7aa; }
+        .panel.inv h4 { color: #c2410c; border-color: #c2410c; }
+        .panel.shop { background: #ecfdf5; border-color: #a7f3d0; }
+        .panel.shop h4 { color: #047857; border-color: #047857; }
+
+        /* Inputs */
+        .input-row { display: flex; align-items: center; margin-bottom: 0.75rem; }
+        .input-row label { width: 60px; font-size: 0.8rem; font-weight: 600; color: #64748b; flex-shrink: 0; }
+        .input-row input {
+            flex: 1; padding: 0.45rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 0.85rem; background: white; 
+            min-width: 0; transition: border-color 0.2s;
+        }
+        .input-row input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
+        .input-row input[readonly] { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+
+        /* --- ITEMS SECTION --- */
+        .items-wrapper {
+            background: white; border-radius: 0.75rem; border: 1px solid #e2e8f0;
+            padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column;
+        }
+        .items-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+        .items-header h3 { margin: 0; color: #be185d; font-size: 1.25rem; font-weight: 700; }
+
+        /* Drafts List */
+        .draft-bar {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.5rem;
+            padding: 0.75rem; margin-bottom: 1.25rem; max-height: 120px; overflow-y: auto;
+        }
+        .draft-item {
+            display: flex; justify-content: space-between; padding: 0.5rem 0.75rem;
+            font-size: 0.85rem; color: #334155; cursor: pointer; border-radius: 0.375rem;
+            transition: background 0.1s;
+        }
+        .draft-item:hover { background: #e2e8f0; }
+
+        /* Recommendation Box */
+        .rec-box { background: #fff1f2; border: 1px solid #fecdd3; color: #881337; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; }
+        .rec-box label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.5rem; color: #9f1239; }
+        .rec-box textarea {
+            width: 100%; height: 60px; border: 1px solid #fda4af; background: #fff;
+            padding: 0.5rem; border-radius: 0.375rem; box-sizing: border-box; resize: vertical; font-family: inherit; font-size: 0.9rem;
+        }
+        .rec-box textarea:focus { outline: 2px solid #fb7185; border-color: transparent; }
+
+        /* Add Item Form */
+        .add-item-form {
+            display: flex; gap: 0.75rem; margin-bottom: 1.25rem; align-items: flex-end;
+            background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 1px dashed #cbd5e1;
+            flex-wrap: wrap; 
+            border: 2px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .add-item-form.is-editing {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        .form-field { flex: 1; min-width: 140px; display: flex; flex-direction: column; }
+        .form-field label { font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 0.4rem; text-transform: uppercase; }
+        .form-field input { 
+            padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; 
+            width: 100%; box-sizing: border-box; min-width: 0;
+        }
+        .btn-add-item {
+            background: #16a34a; color: white; border: none; padding: 0.6rem 1.25rem; border-radius: 0.375rem;
+            font-weight: 600; cursor: pointer; height: 42px; flex-shrink: 0; transition: transform 0.1s;
+        }
+        .btn-add-item:active { transform: scale(0.98); }
+        .btn-add-item.edit-mode { background: #2563eb; } /* Blue for Update */
+        .btn-cancel-edit {
+            background: #94a3b8; color: white; border: none; padding: 0.6rem 1rem; border-radius: 0.375rem;
+            font-weight: 600; cursor: pointer; height: 42px; flex-shrink: 0; margin-right: 0.5rem; display: none;
+        }
+
+        /* Table (Unified) */
+        .table-scroll { overflow-x: auto; margin-bottom: 1.5rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 800px; }
+        th { background: #f8fafc; text-align: left; padding: 0.85rem 1rem; color: #475569; font-weight: 600; font-size: 0.8rem; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
+        
+        /* Row Interaction Styles */
+        tbody tr { cursor: pointer; transition: background 0.1s; }
+        tbody tr:hover { background: #f8fafc; }
+        
+        /* Active Edit Row Style */
+        tbody tr.editing-row {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+        }
+        tbody tr.editing-row td {
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        tr:last-child td { border-bottom: none; }
+        .num { text-align: right; }
+        .text-sm { font-size: 0.8rem; }
+
+        /* Action Buttons in Table (Arrows) */
+        .action-btn {
+            background: none; border: 1px solid #e2e8f0; cursor: pointer; border-radius: 4px; padding: 4px;
+            font-size: 0.8rem; margin-right: 4px; color: #64748b; transition: all 0.2s;
+        }
+        .action-btn:hover { background: #e2e8f0; color: #0f172a; }
+        .action-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Total Bar */
+        .total-bar {
+            background: #fffbeb; border: 1px solid #fcd34d; padding: 1.25rem;
+            border-radius: 0.5rem; display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem;
+        }
+        .total-label { font-weight: 700; color: #b45309; letter-spacing: 0.5px; }
+        .total-val {
+            font-size: 1.5rem; font-weight: 800; color: #dc2626; background: white;
+            padding: 0.25rem 1.5rem; border: 1px solid #fcd34d; border-radius: 0.375rem; min-width: 120px; text-align: right;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* Actions */
+        .actions { display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap; }
+        .btn {
+            padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-red { background: #ef4444; color: white; }
+        .btn-red:hover { background: #dc2626; }
+        .btn-blue { background: #3b82f6; color: white; }
+        .btn-blue:hover { background: #2563eb; }
+        .btn-green { background: #16a34a; color: white; }
+        .btn-green:hover { background: #15803d; }
+
+        /* --- TOAST NOTIFICATIONS (UNIFIED) --- */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .toast {
+            background: white; border-left: 4px solid; padding: 1rem; border-radius: 0.375rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); min-width: 300px;
+            animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between;
+        }
+        .toast.success { border-color: #22c55e; }
+        .toast.error { border-color: #ef4444; }
+        .toast-content { font-size: 0.9rem; font-weight: 500; color: #334155; }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="header-title">
+            <h2>Invoice Generator</h2>
+            <span>Monochrome print-optimized invoices</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-blue" onclick="newInvoice()">🆕 Start New Invoice</button>
+            <a href="menu.html" class="back-btn">← Back to Menu</a>
+        </div>
+    </header>
+
+    <div class="top-grid">
+        <!-- Customer -->
+        <div class="panel cust">
+            <h4>Customer Details</h4>
+            <div class="input-row"><label>Name</label><input type="text" id="c_name" placeholder="Full Name"></div>
+            <div class="input-row"><label>Street</label><input type="text" id="c_street" placeholder="Address"></div>
+            <div class="input-row"><label>City</label><input type="text" id="c_city" placeholder="City/Zip"></div>
+            <div class="input-row"><label>Phone</label><input type="text" id="c_phone" placeholder="Phone Number"></div>
+        </div>
+        <!-- Vehicle -->
+        <div class="panel veh">
+            <h4>Vehicle Info</h4>
+            <div class="input-row"><label>Plate</label><input type="text" id="v_plate" placeholder="B 1234 ABC"></div>
+            <div class="input-row"><label>Brand</label><input type="text" id="v_brand" placeholder="Toyota"></div>
+            <div class="input-row"><label>Type</label><input type="text" id="v_type" placeholder="Avanza 1.3"></div>
+            <div class="input-row"><label>Color</label><input type="text" id="v_color" placeholder="Black"></div>
+        </div>
+        <!-- Invoice Meta -->
+        <div class="panel inv">
+            <h4>Invoice Meta</h4>
+            <div class="input-row"><label>Inv #</label><input type="text" id="inv_num" readonly placeholder="Auto-Generated"></div>
+            <div class="input-row"><label>Date</label><input type="date" id="inv_date"></div>
+        </div>
+        <!-- Shop Info -->
+        <div class="panel shop">
+            <h4>Shop Info</h4>
+            <div class="input-row"><label>Name</label><input type="text" id="s_name" placeholder="My Shop"></div>
+            <div class="input-row"><label>Street</label><input type="text" id="s_street" placeholder="Shop Address"></div>
+            <div class="input-row"><label>City</label><input type="text" id="s_city" placeholder="City"></div>
+            <div class="input-row"><label>Phone</label><input type="text" id="s_phone" placeholder="Shop Phone"></div>
+        </div>
+    </div>
+
+    <div class="items-wrapper">
+        <div class="items-header">
+            <h3>Items & Charges</h3>
+        </div>
+        
+        <div class="draft-bar">
+            <strong style="display:block; margin-bottom:0.5rem; font-size:0.8rem; color:#64748b;">💾 Recent Drafts (Top 3)</strong>
+            <ul id="draft-list" style="list-style:none; padding:0; margin:0;"></ul>
+        </div>
+
+        <div class="rec-box">
+            <label>💡 Work Recommendation / Notes</label>
+            <textarea id="recommendation" placeholder="Describe work done or recommendations for customer..."></textarea>
+        </div>
+
+        <div id="add-item-container" class="add-item-form">
+            <div class="form-field"><label>Item Name</label><input type="text" id="i_name" placeholder="Service Name"></div>
+            <div class="form-field"><label>Description</label><input type="text" id="i_desc" placeholder="Details (e.g., Oil 4L)"></div>
+            <div class="form-field" style="flex:0.2; min-width: 60px;"><label>Qty</label><input type="number" id="i_qty" placeholder="1" value="1"></div>
+            <div class="form-field" style="flex:0.3; min-width: 90px;"><label>Price</label><input type="number" id="i_price" placeholder="0"></div>
+            
+            <button id="btn-cancel" class="btn-cancel-edit" onclick="cancelEdit()">Cancel</button>
+            <button id="btn-save" class="btn-add-item" onclick="saveItem()">Add Item</button>
+        </div>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="num" style="width: 5%;"><input type="checkbox" id="select-all" onclick="toggleSelectAll()"></th>
+                        <th style="width: 5%;">#</th>
+                        <th style="width: 25%;">Item Name</th>
+                        <th style="width: 30%;">Description</th>
+                        <th class="num" style="width: 10%;">Qty</th>
+                        <th class="num" style="width: 12%;">Price</th>
+                        <th class="num" style="width: 13%;">Total</th>
+                        <th style="width: 10%;">Order</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="total-bar">
+            <span class="total-label">GRAND TOTAL:</span>
+            <span class="total-val" id="grand-total">Rp 0</span>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-red" onclick="deleteSelected()">🗑️ Delete Selected</button>
+        <button class="btn btn-red" onclick="clearAll()">🧹 Clear Form</button>
+        <button class="btn btn-blue" onclick="saveDraft()">💾 Save Draft</button>
+        <button class="btn btn-green" onclick="generatePDFs()">📤 Generate PDFs</button>
+    </div>
+</div>
+
+<!-- Container for Toasts -->
+<div id="toast-container"></div>
+
+<script>
+    // --- STATE & INIT ---
+    let items = [];
+    let editingId = null; // Tracks if we are editing an item
+    let selectedIds = new Set(); // Tracks checked items for deletion
+    
+    // Generate random Invoice Number on load
+    window.addEventListener('DOMContentLoaded', () => {
+        const today = new Date().toISOString().slice(0,10);
+        document.getElementById('inv_date').value = today;
+        generateInvoiceNum();
+        
+        // Load Shop from LS
+        const shop = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHOP) || '{"name":"AutoFix Shop","street":"123 Mechanic St","city":"Jakarta","phone":"0812-3456-7890"}');
+        fillInput('s_name', shop.name);
+        fillInput('s_street', shop.street);
+        fillInput('s_city', shop.city);
+        fillInput('s_phone', shop.phone);
+        
+        // --- NEW: CHECK FOR TRANSFER DATA ---
+        const transferData = sessionStorage.getItem('invoice_transfer_data');
+        if (transferData) {
+            try {
+                const data = JSON.parse(transferData);
+                
+                // Fill Customer Info
+                fillInput('c_name', data.customer.name);
+                fillInput('c_street', data.customer.address);
+                fillInput('c_phone', data.customer.phone);
+                
+                // Fill Vehicle Info
+                fillInput('v_plate', data.vehicle.plate);
+                fillInput('v_brand', data.vehicle.brand);
+                fillInput('v_type', data.vehicle.type);
+                fillInput('v_color', data.vehicle.color);
+
+                // Clear items for a fresh start
+                items = [];
+                render();
+
+                // Remove transfer data so it doesn't refill on refresh
+                sessionStorage.removeItem('invoice_transfer_data');
+                
+                showToast("Data imported from Service Manager", "success");
+            } catch (e) {
+                console.error("Error parsing transfer data", e);
+            }
+        }
+        
+        loadDrafts();
+    });
+
+    function fillInput(id, val) { if(document.getElementById(id)) document.getElementById(id).value = val; }
+
+    function generateInvoiceNum() {
+        document.getElementById('inv_num').value = 'INV-' + Date.now().toString().slice(-6);
+    }
+
+    // --- ITEM MANAGEMENT LOGIC ---
+
+    function saveItem() {
+        const idInput = document.getElementById('i_name');
+        const descInput = document.getElementById('i_desc');
+        const qtyInput = document.getElementById('i_qty');
+        const priceInput = document.getElementById('i_price');
+
+        const n = idInput.value;
+        const d = descInput.value;
+        const q = parseFloat(qtyInput.value) || 0;
+        const p = parseFloat(priceInput.value) || 0;
+
+        if(!n) return showToast("Item Name is required", "error");
+        if(q <= 0) return showToast("Quantity must be > 0", "error");
+        if(p < 0) return showToast("Price cannot be negative", "error");
+
+        if (editingId !== null) {
+            // Update existing item
+            const index = items.findIndex(i => i.id === editingId);
+            if (index !== -1) {
+                items[index] = { ...items[index], name: n, desc: d, qty: q, price: p, total: q*p };
+                showToast("Item updated!", "success");
+            }
+            cancelEdit(); // Reset UI
+        } else {
+            // Add new item
+            items.push({ 
+                id: Date.now(), // Unique ID
+                name: n, desc: d, qty: q, price: p, total: q*p 
+            });
+            // Reset fields for next add
+            idInput.value = ''; 
+            descInput.value = '';
+            qtyInput.value = '1';
+            priceInput.value = '';
+            idInput.focus();
+        }
+        render();
+    }
+
+    function editItem(id) {
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+
+        editingId = id;
+        document.getElementById('i_name').value = item.name;
+        document.getElementById('i_desc').value = item.desc;
+        document.getElementById('i_qty').value = item.qty;
+        document.getElementById('i_price').value = item.price;
+
+        // Change UI state
+        const btnSave = document.getElementById('btn-save');
+        const btnCancel = document.getElementById('btn-cancel');
+        const formContainer = document.getElementById('add-item-container');
+        
+        btnSave.innerText = "Update Item";
+        btnSave.classList.add('edit-mode');
+        btnCancel.style.display = 'block';
+        formContainer.classList.add('is-editing');
+
+        // Scroll to form
+        document.querySelector('.add-item-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById('i_name').focus();
+    }
+
+    function cancelEdit() {
+        editingId = null;
+        document.getElementById('i_name').value = '';
+        document.getElementById('i_desc').value = '';
+        document.getElementById('i_qty').value = '1';
+        document.getElementById('i_price').value = '';
+
+        const btnSave = document.getElementById('btn-save');
+        const btnCancel = document.getElementById('btn-cancel');
+        const formContainer = document.getElementById('add-item-container');
+        
+        btnSave.innerText = "Add Item";
+        btnSave.classList.remove('edit-mode');
+        btnCancel.style.display = 'none';
+        formContainer.classList.remove('is-editing');
+    }
+
+    function moveItem(index, direction) {
+        if (direction === -1 && index === 0) return; // Can't move up first item
+        if (direction === 1 && index === items.length - 1) return; // Can't move down last item
+
+        const temp = items[index];
+        items[index] = items[index + direction];
+        items[index + direction] = temp;
+        render();
+    }
+
+    function toggleSelectAll() {
+        const selectAll = document.getElementById('select-all');
+        if (selectAll.checked) {
+            selectedIds = new Set(items.map(i => i.id));
+        } else {
+            selectedIds.clear();
+        }
+        render();
+    }
+
+    function toggleSelect(id, event) {
+        // Prevent row click (edit) from firing when clicking checkbox
+        if(event) event.stopPropagation();
+
+        if (selectedIds.has(id)) {
+            selectedIds.delete(id);
+        } else {
+            selectedIds.add(id);
+        }
+        // Update "Select All" checkbox state
+        document.getElementById('select-all').checked = selectedIds.size === items.length;
+        render(); // Re-render to update row styles if needed
+    }
+
+    function deleteSelected() {
+        if (selectedIds.size === 0) return showToast("No items selected", "error");
+        if(!confirm(`Delete ${selectedIds.size} selected item(s)?`)) return;
+
+        items = items.filter(i => !selectedIds.has(i.id));
+        selectedIds.clear();
+        cancelEdit();
+        render();
+        showToast("Items deleted successfully", "success");
+    }
+
+    function newInvoice() {
+        if(!confirm("Start a new invoice? All unsaved data will be lost.")) return;
+        items = [];
+        editingId = null;
+        selectedIds.clear();
+        cancelEdit();
+        document.querySelectorAll('input:not([readonly])').forEach(i => i.value = '');
+        document.getElementById('recommendation').value = '';
+        document.getElementById('inv_date').value = new Date().toISOString().slice(0,10);
+        generateInvoiceNum();
+        render();
+        showToast("New Invoice Started");
+    }
+
+    function clearAll() {
+        if(confirm("Are you sure you want to clear all data? This does NOT reset Invoice Number.")) { 
+            items = []; 
+            cancelEdit();
+            selectedIds.clear();
+            render(); 
+            document.querySelectorAll('input:not([readonly])').forEach(i => i.value = '');
+            document.getElementById('recommendation').value = '';
+        }
+    }
+
+    function render() {
+        const tb = document.getElementById('table-body');
+        tb.innerHTML = '';
+        let tot = 0;
+
+        // Update "Select All" checkbox based on current selection
+        document.getElementById('select-all').checked = items.length > 0 && selectedIds.size === items.length;
+
+        items.forEach((i, idx) => {
+            tot += i.total;
+            const isChecked = selectedIds.has(i.id) ? 'checked' : '';
+            const isEditing = editingId === i.id ? 'editing-row' : '';
+            
+            tb.innerHTML += `
+                <tr class="${isEditing}" onclick="editItem(${i.id})">
+                    <td class="num"><input type="checkbox" onchange="toggleSelect(${i.id}, event)" ${isChecked}></td>
+                    <td style="color:#94a3b8;">${idx+1}</td>
+                    <td style="font-weight:600;">${i.name}</td>
+                    <td style="color:#64748b;">${i.desc || '-'}</td>
+                    <td class="num">${i.qty}</td>
+                    <td class="num">${i.price.toLocaleString()}</td>
+                    <td class="num" style="font-weight:700; color:#0f172a;">${i.total.toLocaleString()}</td>
+                    <td>
+                        <button class="action-btn" onclick="moveItem(${idx}, -1, event)" ${idx === 0 ? 'disabled' : ''}>⬆️</button>
+                        <button class="action-btn" onclick="moveItem(${idx}, 1, event)" ${idx === items.length - 1 ? 'disabled' : ''}>⬇️</button>
+                    </td>
+                </tr>`;
+        });
+        document.getElementById('grand-total').innerText = 'Rp ' + tot.toLocaleString();
+    }
+
+    // --- TOAST NOTIFICATION SYSTEM ---
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <div class="toast-content">${type === 'success' ? '✅ ' : '⚠️ '}${message}</div>
+            <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:#94a3b8;">&times;</button>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.animation = 'fadeOut 0.3s forwards';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // --- DRAFT LOGIC (Mocking API) ---
+    async function loadDrafts() {
+        const list = document.getElementById('draft-list');
+        list.innerHTML = '<li style="padding:0.5rem; color:#94a3b8;">Loading drafts...</li>';
+        
+        setTimeout(() => {
+            // Mock Data - Sorting by date descending and taking top 3
+            const mockDrafts = [
+                { id: 1, invoice_number: 'INV-9921', created_at: new Date() },
+                { id: 2, invoice_number: 'INV-1102', created_at: new Date(Date.now() - 86400000) },
+                { id: 3, invoice_number: 'INV-8842', created_at: new Date(Date.now() - 172800000) },
+                { id: 4, invoice_number: 'INV-7703', created_at: new Date(Date.now() - 259200000) } // This one shouldn't show
+            ];
+            
+            // Sort by date (newest first) and take top 3
+            const latestDrafts = mockDrafts.sort((a,b) => b.created_at - a.created_at).slice(0, 3);
+            
+            list.innerHTML = latestDrafts.length ? '' : '<li style="color:#94a3b8; padding:0.25rem;">No saved drafts</li>';
+            latestDrafts.forEach(d => {
+                const li = document.createElement('li');
+                li.className = 'draft-item';
+                li.textContent = '#' + d.invoice_number;
+
+                const draftDate = document.createElement('span');
+                draftDate.style.fontSize = '0.75rem';
+                draftDate.style.color = '#64748b';
+                draftDate.textContent = new Date(d.created_at).toLocaleDateString();
+                li.appendChild(draftDate);
+                li.onclick = () => loadDraftData(d.id);
+                list.appendChild(li);
+            });
+        }, 500);
+    }
+
+    async function saveDraft() {
+        if(items.length === 0 && !document.getElementById('c_name').value) return showToast("Nothing to save!", "error");
+        
+        // Mock Save
+        console.log("Saving draft...");
+        showToast("Draft saved successfully!");
+        loadDrafts(); // Refresh list
+    }
+
+    async function loadDraftData(id) {
+        // Mock Load
+        document.getElementById('c_name').value = "John Doe";
+        document.getElementById('v_plate').value = "B 4444 XX";
+        items = [{ id: Date.now(), name: "Oil Change", desc: "Synthetic 10W-40", qty: 1, price: 500000, total: 500000 }];
+        cancelEdit();
+        render();
+        showToast("Draft loaded!");
+    }
+
+    // --- PDF GENERATION (UNCHANGED) ---
+    function generatePDFs() {
+        if(items.length === 0) return showToast("Please add items before generating PDF", "error");
+        
+        if (!window.jspdf) {
+            showToast("PDF Library not ready. Please wait.", "error");
+            return;
+        }
+
+        showToast("Generating Monochrome PDFs...", "success");
+        
+        const { jsPDF } = window.jspdf;
+        
+        // Generate Customer Copy
+        const docCust = new jsPDF();
+        buildInvoiceDocument(docCust, "CUSTOMER COPY");
+        
+        // Generate Shop Copy
+        const docShop = new jsPDF();
+        buildInvoiceDocument(docShop, "SHOP COPY");
+
+        // Save
+        const plate = document.getElementById('v_plate').value || "NOSPEC";
+        docCust.save(`INV-${plate}-Customer.pdf`);
+        setTimeout(() => {
+            docShop.save(`INV-${plate}-Shop.pdf`);
+        }, 500);
+    }
+
+    function buildInvoiceDocument(doc, copyType) {
+        // --- CONFIGURATION ---
+        const pageWidth = 210;
+        const pageHeight = 297;
+        const margin = 15;
+        const colWidth = pageWidth - (margin * 2);
+        let y = margin; // Current Y position cursor
+
+        // --- MONOCHROME SETTINGS ---
+        // We only use Black (0) or Grayscale (integers)
+        const BLACK = 0;
+        const GRAY_DARK = 60;
+        const GRAY_MED = 120;
+        const GRAY_LIGHT = 200;
+        const BG_DARK = 220; // Darker grey background for high contrast headers
+        const BG_LIGHT = 245; // Very light grey for zebra striping
+
+        // --- 1. HEADER SECTION ---
+        // Title
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(26);
+        doc.setTextColor(BLACK);
+        doc.text("INVOICE", pageWidth / 2, y + 10, { align: "center" });
+
+        // Shop Info (Left)
+        y += 25;
+        doc.setFontSize(12);
+        doc.setTextColor(BLACK);
+        doc.setFont("helvetica", "bold");
+        doc.text(document.getElementById('s_name').value, margin, y);
+        
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(GRAY_DARK);
+        doc.text(document.getElementById('s_street').value, margin, y + 6);
+        doc.text(`${document.getElementById('s_city').value} | Telp: ${document.getElementById('s_phone').value}`, margin, y + 11);
+
+        // Invoice Meta (Right)
+        const invNum = document.getElementById('inv_num').value;
+        const invDate = document.getElementById('inv_date').value;
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.setTextColor(BLACK);
+        doc.text(`Invoice #: ${invNum}`, pageWidth - margin, y, { align: "right" });
+        
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(GRAY_DARK);
+        doc.text(`Date: ${invDate}`, pageWidth - margin, y + 6, { align: "right" });
+        
+        // COPY TYPE LABEL (Boxed for visibility without color)
+        const copyX = pageWidth - margin;
+        const copyW = 40; // width
+        const copyH = 8;
+        const copyY = y + 14;
+        
+        doc.setFillColor(BG_DARK);
+        doc.rect(copyX - copyW, copyY - 5, copyW, copyH, 'F'); // Background box
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(BLACK);
+        doc.text(copyType, copyX, copyY + 1, { align: "right" });
+
+        // --- 2. BOXED INFO (Customer & Vehicle) ---
+        y += 25;
+        
+        // Draw Box Border (Thick black border)
+        const boxTop = y;
+        const boxHeight = 35;
+        doc.setDrawColor(BLACK);
+        doc.setLineWidth(0.5);
+        doc.rect(margin, boxTop, colWidth, boxHeight);
+
+        // Customer (Inside Box Left)
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(BLACK);
+        doc.text("BILL TO:", margin + 5, y + 6);
+
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(GRAY_DARK);
+        doc.setFontSize(10);
+        doc.text(document.getElementById('c_name').value || "Guest", margin + 5, y + 13);
+        doc.setFontSize(9);
+        doc.setTextColor(GRAY_MED);
+        doc.text(`${document.getElementById('c_street').value || ''}, ${document.getElementById('c_city').value || ''}`, margin + 5, y + 19);
+        doc.text(`Ph: ${document.getElementById('c_phone').value || '-'}`, margin + 5, y + 25);
+
+        // Vertical Line in Box
+        const splitX = margin + (colWidth / 2);
+        doc.line(splitX, boxTop, splitX, boxTop + boxHeight);
+
+        // Vehicle (Inside Box Right)
+        const vehX = splitX + 5;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(BLACK);
+        doc.text("VEHICLE:", vehX, y + 6);
+
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(GRAY_DARK);
+        doc.setFontSize(10);
+        const vText = `${document.getElementById('v_brand').value} ${document.getElementById('v_type').value}`;
+        doc.text(vText, vehX, y + 13);
+        
+        doc.setFontSize(9);
+        doc.setTextColor(GRAY_MED);
+        const plateText = `Plate: ${document.getElementById('v_plate').value} (${document.getElementById('v_color').value})`;
+        doc.text(plateText, vehX, y + 19);
+
+        y += boxHeight + 10; // Move past box
+
+        // --- 3. RECOMMENDATION / NOTES ---
+        const recText = document.getElementById('recommendation').value.trim();
+        if(recText) {
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+            doc.setTextColor(BLACK);
+            doc.text("WORK NOTES / RECOMMENDATIONS:", margin, y);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(GRAY_DARK);
+            const lines = doc.splitTextToSize(recText, colWidth);
+            doc.text(lines, margin, y + 5);
+            
+            y += (lines.length * 4) + 10; // 4pt line height + padding
+        } else {
+            y += 5; // Small spacing even if empty
+        }
+
+        // --- 4. ITEMS TABLE ---
+        // Table Header
+        const tableTop = y;
+        const rowHeight = 8;
+        const colNumX = margin;
+        const colItemX = margin + 10;
+        const colDescX = margin + 60;
+        const colQtyX = pageWidth - margin - 55;
+        const colPriceX = pageWidth - margin - 30;
+        const colTotalX = pageWidth - margin;
+
+        // Fill Header Background (Darker Gray for High Contrast)
+        doc.setFillColor(BG_DARK); 
+        doc.rect(margin, tableTop, colWidth, rowHeight, 'F');
+        doc.setDrawColor(GRAY_LIGHT);
+        doc.line(margin, tableTop, pageWidth-margin, tableTop); // Top line
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(BLACK);
+        
+        doc.text("ITEM", colItemX, tableTop + 5);
+        doc.text("DESCRIPTION", colDescX, tableTop + 5);
+        doc.text("QTY", colQtyX, tableTop + 5, {align:"right"});
+        doc.text("PRICE", colPriceX, tableTop + 5, {align:"right"});
+        doc.text("TOTAL", colTotalX, tableTop + 5, {align:"right"});
+
+        y = tableTop + rowHeight;
+
+        // Table Rows
+        let grandTotal = 0;
+        
+        items.forEach((item, idx) => {
+            // Check Page Break (Need at least 20mm space)
+            if (y > pageHeight - 50) {
+                doc.addPage();
+                y = margin;
+            }
+
+            // Zebra striping (White vs Light Gray)
+            if (idx % 2 === 0) {
+                doc.setFillColor(255); // White
+            } else {
+                doc.setFillColor(BG_LIGHT); // Light Gray
+            }
+            doc.rect(margin, y, colWidth, rowHeight, 'F');
+
+            // Draw Text
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            doc.setTextColor(BLACK);
+
+            // Handle Description wrapping (multi-line rows)
+            const maxDescWidth = colQtyX - colDescX - 5;
+            const descLines = doc.splitTextToSize(item.desc || "-", maxDescWidth);
+            const rowH = Math.max(rowHeight, (descLines.length * 4) + 4);
+            
+            // Item Name
+            doc.text(item.name, colItemX, y + 5);
+            
+            // Description (Multi-line)
+            doc.setFontSize(8);
+            doc.setTextColor(GRAY_DARK);
+            doc.text(descLines, colDescX, y + 5);
+
+            // Numbers (Right aligned at top of calculated row height)
+            const numY = y + 5;
+            doc.setFontSize(9);
+            doc.setTextColor(BLACK);
+            doc.text(String(item.qty), colQtyX, numY, {align:"right"});
+            doc.text(item.price.toLocaleString(), colPriceX, numY, {align:"right"});
+            doc.text(item.total.toLocaleString(), colTotalX, numY, {align:"right"});
+
+            // Bottom border for this row
+            doc.setDrawColor(GRAY_LIGHT);
+            doc.line(margin, y + rowH, pageWidth-margin, y + rowH);
+
+            y += rowH;
+            grandTotal += item.total;
+        });
+
+        // --- 5. TOTALS & FOOTER ---
+        y += 10;
+        // Double line (Black for strong definition)
+        doc.setDrawColor(BLACK);
+        doc.setLineWidth(0.5);
+        doc.line(margin, y, pageWidth-margin, y);
+        doc.setLineWidth(1.5); // Thicker bottom line
+        doc.line(margin, y+1, pageWidth-margin, y+1);
+        
+        y += 10;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.setTextColor(BLACK); // Black instead of Red
+        doc.text(`TOTAL: Rp ${grandTotal.toLocaleString()}`, pageWidth - margin, y, { align: "right" });
+
+        // Footer Terms
+        y = pageHeight - 30;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(GRAY_DARK);
+        doc.text("TERMS & CONDITIONS:", margin, y);
+        
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7);
+        doc.setTextColor(GRAY_MED);
+        doc.text("1. Warranty valid for 7 days on labor only.", margin, y + 4);
+        doc.text("2. Parts installed are as-is unless specified.", margin, y + 8);
+        doc.text("3. Payment due upon receipt of invoice.", margin, y + 12);
+        doc.text("Thank you for your business!", pageWidth / 2, y + 12, { align: "center" });
+
+        // Signatures
+        doc.setDrawColor(GRAY_DARK);
+        doc.line(margin, pageHeight - 35, margin + 60, pageHeight - 35); // Cust Line
+        doc.line(pageWidth - margin - 60, pageHeight - 35, pageWidth - margin, pageHeight - 35); // Shop Line
+
+        doc.setFontSize(8);
+        doc.setTextColor(BLACK);
+        doc.text("Customer Signature", margin + 30, pageHeight - 38, { align: "center" });
+        doc.text("Authorized Signature", pageWidth - margin - 30, pageHeight - 38, { align: "center" });
+    }
+
+    // --- SHOP LOCALSTORAGE AUTO-SAVE ---
+    document.querySelectorAll('.shop input').forEach(input => {
+        input.addEventListener('change', () => {
+            localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify({
+                name: document.getElementById('s_name').value,
+                street: document.getElementById('s_street').value,
+                city: document.getElementById('s_city').value,
+                phone: document.getElementById('s_phone').value
+            }));
+        });
+    });
+</script>
+</body>
+</html>

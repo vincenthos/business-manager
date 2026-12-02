@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            color: #1e293b;
+            box-sizing: border-box;
+        }
+        
+        /* Unified Header */
+        header {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0; /* Prevent header from shrinking */
+        }
+        .header-title h1 { font-size: 1.25rem; margin: 0; font-weight: 600; color: #0f172a; display:flex; align-items:center; gap:0.5rem; }
+        .user-info { font-size: 0.9rem; color: #64748b; font-weight: 500; }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-y: auto; /* Allow scrolling on small screens */
+        }
+        
+        /* CSS GRID MENU */
+        .grid-menu {
+            display: grid;
+            
+            /* Define responsive columns: Auto-fit allows grid to fit as many as possible */
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            
+            /* The Magic Sauce: Gap handles BOTH horizontal and vertical spacing */
+            gap: 2rem; 
+            
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Unified Card Style */
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            height: 100%;
+            justify-content: center;
+
+            /* CRITICAL: Remove margins so Grid Gap controls spacing */
+            margin: 0; 
+            box-sizing: border-box;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: #bfdbfe;
+        }
+        
+        .icon { font-size: 3rem; margin-bottom: 1rem; background: #f1f5f9; width: 80px; height: 80px; display:flex; align-items:center; justify-content:center; border-radius:50%; }
+        .card-title { font-size: 1.25rem; font-weight: 600; color: #0f172a; margin-bottom: 0.5rem; }
+        .card-desc { font-size: 0.875rem; color: #64748b; margin-top: 0; line-height: 1.5; }
+
+        .btn-logout {
+            color: #ef4444;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid #e2e8f0;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover { background: #fef2f2; border-color: #fecaca; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">
+            <h1>🏢 Dashboard</h1>
+        </div>
+        <div>
+            <span class="user-info" id="username-display">Loading...</span>
+            <a href="/logout" class="btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="grid-menu">
+            <!-- Invoice Card (Admin Only) -->
+            <a href="invoice.html" id="invoice-card" class="card" style="display: none;">
+                <div class="icon">📄</div>
+                <div class="card-title">Create Invoice</div>
+                <div class="card-desc">Generate new invoices, manage drafts, and print receipts.</div>
+            </a>
+
+            <!-- Vehicle Records Card -->
+            <a href="vehicles.html" id="vehicle-card" class="card">
+                <div class="icon">🚙</div>
+                <div class="card-title">Vehicle Records</div>
+                <div class="card-desc">Log vehicle details, service concerns, and history.</div>
+            </a>
+
+            <!-- NEW: Standard Pricing Card (Visible to All) -->
+            <a href="pricing.html" id="pricing-card" class="card">
+                <div class="icon">💲</div>
+                <div class="card-title">Standard Pricing</div>
+                <div class="card-desc">Service list reference for mechanics.</div>
+            </a>
+
+            <!-- Stock Card -->
+            <a href="stock.html" id="stock-card" class="card">
+                <div class="icon">📦</div>
+                <div class="card-title">Stock Inventory</div>
+                <div class="card-desc">Manage parts, products, and inventory levels.</div>
+            </a>
+
+            <!-- Finance Card (Admin Only) -->
+            <a href="finance.html" id="finance-card" class="card" style="display: none;">
+                <div class="icon">💰</div>
+                <div class="card-title">Finance Manager</div>
+                <div class="card-desc">Track income, expenses, and profit margins.</div>
+            </a>
+
+            <!-- Admin Panel Card (Admin Only) -->
+            <a href="admin.html" id="admin-card" class="card" style="display: none;">
+                <div class="icon">🛡️</div>
+                <div class="card-title">Admin Panel</div>
+                <div class="card-desc">Manage system users, roles, and access controls.</div>
+            </a>
+        </div>
+    </main>
+
+    <script>
+    // User role state
+    let currentUserRole = null;
+    
+    // Show/hide menu cards based on user role
+    function showCardsByRole(role) {
+        // Hide all cards first
+        document.querySelectorAll('.card').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // Always show Vehicle Records card (visible to all logged-in users)
+        const vehicleCard = document.getElementById('vehicle-card');
+        if (vehicleCard) {
+            vehicleCard.style.display = 'flex';
+        }
+        
+        // Always show Pricing card (visible to all users)
+        const pricingCard = document.getElementById('pricing-card');
+        if (pricingCard) {
+            pricingCard.style.display = 'flex';
+        }
+        
+        // Always show Stock card (visible to all logged-in users)
+        const stockCard = document.getElementById('stock-card');
+        if (stockCard) {
+            stockCard.style.display = 'flex';
+        }
+        
+        if (role === 'admin') {
+            // Show admin-only cards
+            const invoiceCard = document.getElementById('invoice-card');
+            const financeCard = document.getElementById('finance-card');
+            const adminCard = document.getElementById('admin-card');
+            
+            if (invoiceCard) invoiceCard.style.display = 'flex';
+            if (financeCard) financeCard.style.display = 'flex';
+            if (adminCard) adminCard.style.display = 'flex';
+        }
+    }
+    
+    // Fetch current user info and set up dashboard
+    fetch('/api/me')
+        .then(r => {
+            if (!r.ok) throw new Error('Authentication check failed');
+            return r.json();
+        })
+        .then(data => {
+            if(data.user) {
+                currentUserRole = data.user.role;
+                document.getElementById('username-display').innerText = `Hello, ${data.user.username}`;
+                showCardsByRole(data.user.role);
+            } else {
+                // No user logged in, go back to login
+                window.location.href = '/login.html';
+            }
+        })
+        .catch(e => {
+            console.error("Could not load user info", e);
+            currentUserRole = null;
+            document.getElementById('username-display').innerText = 'Session expired';
+            window.location.href = '/login.html';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASE --- */
+        *, *::before, *::after { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; margin: 0; padding: 1rem; color: #1e293b; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* --- HEADER --- */
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 1rem; }
+        .header-title h2 { margin: 0; font-size: 1.5rem; color: #0f172a; }
+        .header-title span { color: #64748b; font-size: 0.9rem; }
+        .header-actions { display: flex; gap: 0.75rem; }
+
+        .back-btn { color: #475569; background: white; border: 1px solid #e2e8f0; text-decoration: none; font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1.25rem; border-radius: 0.5rem; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
+        .back-btn:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+
+        /* --- TABS --- */
+        .tabs-nav { display: flex; background: #e2e8f0; padding: 0.25rem; border-radius: 0.5rem; margin-bottom: 1.5rem; gap: 0.5rem; width: fit-content; }
+        .tab-btn { background: transparent; border: none; padding: 0.6rem 1.5rem; font-size: 0.9rem; font-weight: 600; color: #64748b; border-radius: 0.375rem; cursor: pointer; transition: all 0.2s; }
+        .tab-btn:hover { color: #334155; }
+        .tab-btn.active { background: white; color: #7c3aed; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- GRID & PANELS --- */
+        .top-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .panel { background: white; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .panel h4 { margin: 0 0 1rem 0; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding-bottom: 0.5rem; border-bottom: 2px solid transparent; }
+        
+        .panel.stock-gen { background: #f5f3ff; border-color: #ddd6fe; }
+        .panel.stock-gen h4 { color: #7c3aed; border-color: #7c3aed; }
+        .panel.stock-det { background: #f3e8ff; border-color: #e9d5ff; }
+        .panel.stock-det h4 { color: #9333ea; border-color: #9333ea; }
+
+        /* Inputs */
+        .input-row { display: flex; align-items: center; margin-bottom: 0.75rem; }
+        .input-row label { width: 80px; font-size: 0.8rem; font-weight: 600; color: #64748b; flex-shrink: 0; }
+        .input-row input, .input-row select { flex: 1; padding: 0.45rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 0.85rem; background: white; min-width: 0; }
+        .input-row input:focus, .input-row select:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.1); }
+        
+        textarea { width: 100%; height: 80px; border: 1px solid #cbd5e1; background: #fff; padding: 0.75rem; border-radius: 0.375rem; resize: vertical; font-family: inherit; }
+        textarea:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.1); }
+
+        /* Action Bar */
+        .form-actions { display: flex; gap: 0.75rem; justify-content: flex-end; align-items: center; background: #f5f3ff; padding: 1rem; border-radius: 0.5rem; border: 1px dashed #ddd6fe; margin-bottom: 1.5rem; border: 2px solid transparent; transition: border-color 0.2s; }
+        .form-actions.is-editing { border-color: #7c3aed; background: #ede9fe; }
+        
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; transition: transform 0.1s; }
+        .btn:active { transform: scale(0.98); }
+        .btn-green { background: #16a34a; color: white; }
+        .btn-green:hover { background: #15803d; }
+        .btn-blue { background: #7c3aed; color: white; }
+        .btn-blue:hover { background: #6d28d9; }
+        .btn-gray { background: #94a3b8; color: white; }
+        .btn-gray:hover { background: #64748b; }
+        .btn-purple { background: #9333ea; color: white; }
+        .btn-purple:hover { background: #805ad5; }
+        .btn-red { background: #ef4444; color: white; }
+        .btn-red:hover { background: #dc2626; }
+        .btn-cancel { display: none; }
+
+        /* Table */
+        .table-scroll { overflow-x: auto; margin-bottom: 1.5rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 800px; }
+        th { background: #f8fafc; text-align: left; padding: 0.85rem 1rem; color: #475569; font-weight: 600; font-size: 0.8rem; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
+        tbody tr { cursor: pointer; transition: background 0.1s; }
+        tbody tr:hover { background: #f8fafc; }
+        tbody tr.editing-row { background: #f5f3ff; border-left: 4px solid #7c3aed; }
+        .num { text-align: right; }
+
+        /* Toast */
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; border-left: 4px solid; padding: 1rem; border-radius: 0.375rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); min-width: 300px; animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between; }
+        .toast.success { border-color: #22c55e; }
+        .toast.error { border-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { to { transform: translateX(100%); opacity: 0; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="header-title">
+            <h2>📦 Stock Management</h2>
+            <span>Centralized Inventory System</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-purple" onclick="newRecord()">🆕 New Item</button>
+            <a href="menu.html" class="back-btn">← Back to Menu</a>
+        </div>
+    </header>
+
+    <div class="tabs-nav">
+        <button id="tab-entry" class="tab-btn active" onclick="switchTab('entry')">📝 Entry Form</button>
+        <button id="tab-list" class="tab-btn" onclick="switchTab('list')">📋 Stock List</button>
+    </div>
+
+    <!-- TAB 1: ENTRY FORM -->
+    <div id="tab-entry-content" class="tab-content active">
+        <div class="top-grid">
+            <div class="panel stock-gen">
+                <h4>General Info</h4>
+                <div class="input-row"><label>Name</label><input type="text" id="s_name" placeholder="Product Name"></div>
+                <div class="input-row"><label>Category</label><input type="text" id="s_category" placeholder="e.g. Brakes"></div>
+                <div class="input-row">
+                    <label>Quality</label>
+                    <select id="s_quality">
+                        <option value="New">New</option>
+                        <option value="Used">Used</option>
+                    </select>
+                </div>
+                <div class="input-row"><label>Price</label><input type="number" id="s_price" placeholder="0.00"></div>
+            </div>
+            <div class="panel stock-det">
+                <h4>Quantity & Details</h4>
+                <div class="input-row"><label>Quantity</label><input type="number" id="s_qty" placeholder="0"></div>
+                <div style="margin-top:0.75rem;">
+                    <label style="font-size:0.75rem; font-weight:700; color:#6b21a8; display:block; margin-bottom:0.4rem;">DESCRIPTION / NOTES</label>
+                    <textarea id="s_desc" placeholder="Details..."></textarea>
+                </div>
+            </div>
+        </div>
+        <div id="form-actions-container" class="form-actions">
+            <div style="margin-right:auto; font-size:0.85rem; color:#64748b;" id="edit-hint"></div>
+            <button id="btn-cancel" class="btn btn-gray btn-cancel" onclick="cancelEdit()">Cancel</button>
+            <button id="btn-save" class="btn btn-green" onclick="saveItem()">💾 Save Item</button>
+        </div>
+    </div>
+
+    <!-- TAB 2: STOCK LIST -->
+    <div id="tab-list-content" class="tab-content">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 5%;"><input type="checkbox" id="select-all" onclick="toggleSelectAll()"></th>
+                        <th style="width: 5%;">ID</th>
+                        <th style="width: 25%;">Name</th>
+                        <th style="width: 15%;">Category</th>
+                        <th style="width: 10%;">Quality</th>
+                        <th class="num" style="width: 10%;">Qty</th>
+                        <th class="num" style="width: 15%;">Price</th>
+                        <th class="num" style="width: 15%;">Total Val</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+            <button class="btn btn-red" onclick="deleteSelected()">🗑️ Delete Selected</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+    // --- UTILS ---
+    function escapeHtml(text) {
+        if (!text) return "";
+        return text.toString().replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+        }[m]));
+    }
+
+    function showToast(msg, type = 'success') {
+        const c = document.getElementById('toast-container');
+        const t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.innerHTML = `<div>${msg}</div><button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;">&times;</button>`;
+        c.appendChild(t);
+        setTimeout(() => { t.style.animation = 'fadeOut 0.3s forwards'; setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    // --- STATE ---
+    let stockItems = [];
+    let editingId = null;
+    let selectedIds = new Set();
+
+    // --- API CALLS ---
+    async function loadStock() {
+        try {
+            const res = await fetch('/api/stock');
+            if (!res.ok) throw new Error("Failed to load stock");
+            stockItems = await res.json();
+            render();
+        } catch (e) {
+            console.error(e);
+            showToast("Could not load stock from server", "error");
+        }
+    }
+
+    async function saveStockAPI(data) {
+        try {
+            const res = await fetch('/api/stock', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error("Save failed");
+            showToast(data.id ? "Item updated" : "Item saved", "success");
+            loadStock();
+        } catch (e) {
+            console.error(e);
+            showToast("Error saving to server", "error");
+        }
+    }
+
+    async function deleteStockAPI(id) {
+        try {
+            const res = await fetch(`/api/stock/${id}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error("Delete failed");
+            showToast("Item deleted");
+            loadStock();
+        } catch (e) {
+            console.error(e);
+            showToast("Error deleting", "error");
+        }
+    }
+
+    // --- LOGIC ---
+    window.addEventListener('DOMContentLoaded', loadStock);
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        document.getElementById(`tab-${tabName}-content`).classList.add('active');
+    }
+
+    function saveItem() {
+        const name = document.getElementById('s_name').value;
+        const qty = parseFloat(document.getElementById('s_qty').value);
+        const price = parseFloat(document.getElementById('s_price').value) || 0;
+
+        if(!name || isNaN(qty)) return showToast("Name and Quantity required", "error");
+
+        const data = {
+            id: editingId || null,
+            name: name,
+            category: document.getElementById('s_category').value,
+            quality: document.getElementById('s_quality').value,
+            quantity: qty,
+            price: price,
+            description: document.getElementById('s_desc').value
+        };
+
+        saveStockAPI(data);
+        if(!editingId) cancelEdit(); // Only clear if adding
+    }
+
+    function editItem(id) {
+        const item = stockItems.find(i => i.id === id);
+        if (!item) return;
+        editingId = id;
+        
+        document.getElementById('s_name').value = item.name;
+        document.getElementById('s_category').value = item.category;
+        document.getElementById('s_quality').value = item.quality;
+        document.getElementById('s_price').value = item.price;
+        document.getElementById('s_qty').value = item.quantity;
+        document.getElementById('s_desc').value = item.description;
+
+        document.getElementById('btn-save').innerText = "Update Item";
+        document.getElementById('btn-save').className = "btn btn-blue";
+        document.getElementById('btn-cancel').style.display = 'inline-flex';
+        document.getElementById('form-actions-container').classList.add('is-editing');
+        document.getElementById('edit-hint').innerText = `Editing: ${item.name}`;
+        
+        switchTab('entry');
+    }
+
+    function cancelEdit() {
+        editingId = null;
+        document.getElementById('s_name').value = '';
+        document.getElementById('s_category').value = '';
+        document.getElementById('s_quality').value = 'New';
+        document.getElementById('s_price').value = '';
+        document.getElementById('s_qty').value = '';
+        document.getElementById('s_desc').value = '';
+
+        document.getElementById('btn-save').innerText = "💾 Save Item";
+        document.getElementById('btn-save').className = "btn btn-green";
+        document.getElementById('btn-cancel').style.display = 'none';
+        document.getElementById('form-actions-container').classList.remove('is-editing');
+        document.getElementById('edit-hint').innerText = '';
+    }
+
+    function newRecord() {
+        if(!confirm("Clear form?")) return;
+        cancelEdit();
+        switchTab('entry');
+    }
+
+    function render() {
+        const tb = document.getElementById('table-body');
+        tb.innerHTML = '';
+        document.getElementById('select-all').checked = stockItems.length > 0 && selectedIds.size === stockItems.length;
+
+        stockItems.forEach((item) => {
+            const isEditing = editingId === item.id ? 'editing-row' : '';
+            const isChecked = selectedIds.has(item.id) ? 'checked' : '';
+            const totalVal = item.quantity * item.price;
+
+                        const tr = document.createElement('tr');
+            const td1 = document.createElement('td');
+            td1.textContent = item.name || '';
+            const td2 = document.createElement('td');
+            td2.textContent = item.category || '';
+            const td3 = document.createElement('td');
+            td3.textContent = item.description || '-';
+            const td4 = document.createElement('td');
+            td4.className = 'num text-red'; td4.textContent = formatRupiah(item.price || 0);
+            const td5 = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-red'; btn.textContent = 'Del'; btn.onclick = () => deleteStock(item.id);
+            td5.appendChild(btn);
+            tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
+            tbody.appendChild(tr);
+        });
+    }
+
+    function toggleSelectAll() {
+        const selectAll = document.getElementById('select-all');
+        if (selectAll.checked) selectedIds = new Set(stockItems.map(i => i.id));
+        else selectedIds.clear();
+        render();
+    }
+
+    function toggleSelect(id, event) {
+        if(event) event.stopPropagation();
+        if (selectedIds.has(id)) selectedIds.delete(id);
+        else selectedIds.add(id);
+        document.getElementById('select-all').checked = selectedIds.size === stockItems.length;
+        render();
+    }
+
+    async function deleteSelected() {
+        if (selectedIds.size === 0) return showToast("No items selected", "error");
+        if(!confirm(`Delete ${selectedIds.size} item(s)?`)) return;
+        
+        for (const id of selectedIds) {
+            await deleteStockAPI(id);
+        }
+        selectedIds.clear();
+    }
+</script>
+</body>
+</html>

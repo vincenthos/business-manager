@@ -10,15 +10,15 @@
         :root {
             --color-primary: #1e3a5f;
             --color-primary-hover: #16294a;
-            --color-secondary: #475569;
-            --color-success: #15803d;
-            --color-danger: #b91c1c;
+            --color-secondary: var(--color-text-muted);
+            --color-success: var(--color-success);
+            --color-danger: var(--color-danger);
             --color-warning: #b45309;
             --color-bg: #f4f6f8;
             --color-surface: #ffffff;
             --color-text: #0f172a;
-            --color-text-muted: #475569;
-            --color-text-light: #64748b;
+            --color-text-muted: var(--color-text-muted);
+            --color-text-light: var(--color-text-muted);
             --color-border: #cbd5e1;
             --color-border-dark: #94a3b8;
             --spacing-sm: 0.5rem;
@@ -72,7 +72,7 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-secondary:hover { background: #f8fafc; border-color: var(--color-border-dark); }
+        .btn-secondary:hover { background: var(--color-surface); border-color: var(--color-border-dark); }
 
         .btn-danger {
             display: inline-flex;
@@ -90,7 +90,7 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+        .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: var(--color-danger); }
 
         /* Inputs */
         .input, .form-control {
@@ -212,8 +212,63 @@
             transition: all 0.2s;
             text-decoration: none;
         }
-        .btn-logout:hover { background: #f8fafc; border-color: #cbd5e1; color: var(--color-danger); }
-    </style>
+        .btn-logout:hover { background: var(--color-surface); border-color: var(--color-border); color: var(--color-danger); }
+    
+        /* --- EMPTY STATES (Phase 4) --- */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--color-text-muted);
+        }
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        .empty-state h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+        .empty-state p {
+            margin: 0 0 1.5rem 0;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+        
+        /* --- LOADING STATES (Phase 4) --- */
+        .loading-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: var(--color-text-muted);
+        }
+        .loading-spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--color-border);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.75rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* --- RESPONSIVE (Phase 4) --- */
+        @media (max-width: 768px) {
+            body { padding: var(--spacing-sm); }
+            .container { max-width: 100%; }
+            header { flex-direction: column; align-items: flex-start; gap: var(--spacing-md); }
+            .header-actions { width: 100%; justify-content: flex-end; }
+            .grid-menu { grid-template-columns: 1fr; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .tabs-nav { width: 100%; overflow-x: auto; }
+            .tab-btn { white-space: nowrap; flex: none; }
+        }
+</style>
 </head>
 <body>
     <header>

@@ -463,103 +463,164 @@
 </style>
 </head>
 <body>
-    <header>
-        <div class="header-title">
-            <h1>Dashboard</h1>
+    <div class="main-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">Business Manager</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-item active">Dashboard</a>
+                <a href="vehicles.html" class="sidebar-item">Vehicle Records</a>
+                <a href="pricing.html" class="sidebar-item">Standard Pricing</a>
+                <a href="stock.html" class="sidebar-item">Stock Inventory</a>
+                <a href="invoice.html" id="sidebar-invoice-card" class="sidebar-item" style="display: none;">Create Invoice</a>
+                <a href="finance.html" id="sidebar-finance-card" class="sidebar-item" style="display: none;">Finance Manager</a>
+                <a href="admin.html" id="sidebar-admin-card" class="sidebar-item" style="display: none;">Admin Panel</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/logout" class="sidebar-item">Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content-wrapper">
+            <header class="page-header">
+                <div class="page-title">
+                    <h1>Dashboard</h1>
+                    <span>Overview of your business operations</span>
+                </div>
+                <div class="header-right">
+                    <span class="user-info" id="username-display">Loading...</span>
+                    <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+                </div>
+            </header>
+
+            <!-- KPI Cards -->
+            <div class="kpi-row">
+                <div class="kpi-card primary">
+                    <div class="kpi-label">Account Balance</div>
+                    <div class="kpi-value" id="kpi-balance">$0.00</div>
+                    <div class="kpi-sub">Total revenue</div>
+                </div>
+                <div class="kpi-card danger">
+                    <div class="kpi-label">Overdue</div>
+                    <div class="kpi-value" id="kpi-overdue">$0.00</div>
+                    <div class="kpi-sub">Unpaid invoices</div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-label">Net Profit</div>
+                    <div class="kpi-value" id="kpi-profit">$0.00</div>
+                    <div class="kpi-sub">After expenses</div>
+                </div>
+                <div class="kpi-card warning">
+                    <div class="kpi-label">Active Jobs</div>
+                    <div class="kpi-value" id="kpi-active-jobs">0</div>
+                    <div class="kpi-sub">In progress</div>
+                </div>
+            </div>
+
+            <!-- Quick Access Cards -->
+            <div class="grid-menu">
+                <!-- Invoice Card (Admin Only) -->
+                <a href="invoice.html" id="invoice-card" class="card" style="display: none;">
+                    <div class="card-label">INVOICE</div>
+                    <div class="card-title">Create Invoice</div>
+                    <div class="card-desc">Generate new invoices, manage drafts, and print receipts.</div>
+                </a>
+
+                <!-- Vehicle Records Card -->
+                <a href="vehicles.html" id="vehicle-card" class="card">
+                    <div class="card-label">VEHICLES</div>
+                    <div class="card-title">Vehicle Records</div>
+                    <div class="card-desc">Log vehicle details, service concerns, and history.</div>
+                </a>
+
+                <!-- Standard Pricing Card (Visible to All) -->
+                <a href="pricing.html" id="pricing-card" class="card">
+                    <div class="card-label">PRICING</div>
+                    <div class="card-title">Standard Pricing</div>
+                    <div class="card-desc">Service list reference for mechanics.</div>
+                </a>
+
+                <!-- Stock Card -->
+                <a href="stock.html" id="stock-card" class="card">
+                    <div class="card-label">STOCK</div>
+                    <div class="card-title">Stock Inventory</div>
+                    <div class="card-desc">Manage parts, products, and inventory levels.</div>
+                </a>
+
+                <!-- Finance Card (Admin Only) -->
+                <a href="finance.html" id="finance-card" class="card" style="display: none;">
+                    <div class="card-label">FINANCE</div>
+                    <div class="card-title">Finance Manager</div>
+                    <div class="card-desc">Track income, expenses, and profit margins.</div>
+                </a>
+
+                <!-- Admin Panel Card (Admin Only) -->
+                <a href="admin.html" id="admin-card" class="card" style="display: none;">
+                    <div class="card-label">ADMIN</div>
+                    <div class="card-title">Admin Panel</div>
+                    <div class="card-desc">Manage system users, roles, and access controls.</div>
+                </a>
+            </div>
         </div>
-        <div>
-            <span class="user-info" id="username-display">Loading...</span>
-            <a href="/logout" class="btn-logout">Logout</a>
-        </div>
-    </header>
-
-    <main class="main-content">
-        <div class="grid-menu">
-            <!-- Invoice Card (Admin Only) -->
-            <a href="invoice.html" id="invoice-card" class="card" style="display: none;">
-                <div class="card-label">INVOICE</div>
-                <div class="card-title">Create Invoice</div>
-                <div class="card-desc">Generate new invoices, manage drafts, and print receipts.</div>
-            </a>
-
-            <!-- Vehicle Records Card -->
-            <a href="vehicles.html" id="vehicle-card" class="card">
-                <div class="card-label">VEHICLES</div>
-                <div class="card-title">Vehicle Records</div>
-                <div class="card-desc">Log vehicle details, service concerns, and history.</div>
-            </a>
-
-            <!-- Standard Pricing Card (Visible to All) -->
-            <a href="pricing.html" id="pricing-card" class="card">
-                <div class="card-label">PRICING</div>
-                <div class="card-title">Standard Pricing</div>
-                <div class="card-desc">Service list reference for mechanics.</div>
-            </a>
-
-            <!-- Stock Card -->
-            <a href="stock.html" id="stock-card" class="card">
-                <div class="card-label">STOCK</div>
-                <div class="card-title">Stock Inventory</div>
-                <div class="card-desc">Manage parts, products, and inventory levels.</div>
-            </a>
-
-            <!-- Finance Card (Admin Only) -->
-            <a href="finance.html" id="finance-card" class="card" style="display: none;">
-                <div class="card-label">FINANCE</div>
-                <div class="card-title">Finance Manager</div>
-                <div class="card-desc">Track income, expenses, and profit margins.</div>
-            </a>
-
-            <!-- Admin Panel Card (Admin Only) -->
-            <a href="admin.html" id="admin-card" class="card" style="display: none;">
-                <div class="card-label">ADMIN</div>
-                <div class="card-title">Admin Panel</div>
-                <div class="card-desc">Manage system users, roles, and access controls.</div>
-            </a>
-        </div>
-    </main>
+    </div>
 
     <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const sidebar = document.querySelector('.sidebar');
+    if (mobileMenuBtn && sidebar) {
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+    }
+
     // User role state
     let currentUserRole = null;
-    
-    // Show/hide menu cards based on user role
+
+    // Show/hide menu items based on user role
     function showCardsByRole(role) {
-        // Hide all cards first
+        // Hide all sidebar admin items first
+        const adminSidebarItems = [
+            document.getElementById('sidebar-invoice-card'),
+            document.getElementById('sidebar-finance-card'),
+            document.getElementById('sidebar-admin-card')
+        ];
+        adminSidebarItems.forEach(el => {
+            if (el) el.style.display = 'none';
+        });
+
+        // Hide all grid cards first
         document.querySelectorAll('.card').forEach(el => {
             el.style.display = 'none';
         });
-        
-        // Always show Vehicle Records card (visible to all logged-in users)
-        const vehicleCard = document.getElementById('vehicle-card');
-        if (vehicleCard) {
-            vehicleCard.style.display = 'flex';
-        }
-        
-        // Always show Pricing card (visible to all users)
-        const pricingCard = document.getElementById('pricing-card');
-        if (pricingCard) {
-            pricingCard.style.display = 'flex';
-        }
-        
-        // Always show Stock card (visible to all logged-in users)
-        const stockCard = document.getElementById('stock-card');
-        if (stockCard) {
-            stockCard.style.display = 'flex';
-        }
-        
+
         if (role === 'admin') {
-            // Show admin-only cards
-            const invoiceCard = document.getElementById('invoice-card');
-            const financeCard = document.getElementById('finance-card');
-            const adminCard = document.getElementById('admin-card');
-            
-            if (invoiceCard) invoiceCard.style.display = 'flex';
-            if (financeCard) financeCard.style.display = 'flex';
-            if (adminCard) adminCard.style.display = 'flex';
+            // Show admin-only sidebar items
+            const adminItems = [
+                document.getElementById('sidebar-invoice-card'),
+                document.getElementById('sidebar-finance-card'),
+                document.getElementById('sidebar-admin-card')
+            ];
+            adminItems.forEach(el => {
+                if (el) el.style.display = 'flex';
+            });
+
+            // Show admin-only grid cards
+            const adminCards = [
+                document.getElementById('invoice-card'),
+                document.getElementById('finance-card'),
+                document.getElementById('admin-card')
+            ];
+            adminCards.forEach(el => {
+                if (el) el.style.display = 'flex';
+            });
         }
+        // For 'user' role: Dashboard, Vehicle Records, Standard Pricing, Stock Inventory are always visible
     }
-    
+
     // Fetch current user info and set up dashboard
     fetch('/api/me')
         .then(r => {
@@ -567,7 +628,7 @@
             return r.json();
         })
         .then(data => {
-            if(data.user) {
+            if (data.user) {
                 currentUserRole = data.user.role;
                 document.getElementById('username-display').innerText = `Hello, ${data.user.username}`;
                 showCardsByRole(data.user.role);
@@ -584,4 +645,3 @@
         });
     </script>
 </body>
-</html>

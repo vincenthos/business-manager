@@ -21,11 +21,6 @@
             --color-text-light: var(--color-text-muted);
             --color-border: #cbd5e1;
             --color-border-dark: #94a3b8;
-            --color-sidebar-bg: #1e3a5f;
-            --color-sidebar-active: #16294a;
-            --color-sidebar-hover: #2a4a6f;
-            --color-sidebar-text: #ffffff;
-            --color-sidebar-text-muted: #cbd5e1;
             --spacing-sm: 0.5rem;
             --spacing-md: 1rem;
             --spacing-lg: 1.5rem;
@@ -218,195 +213,8 @@
             text-decoration: none;
         }
         .btn-logout:hover { background: var(--color-surface); border-color: var(--color-border); color: var(--color-danger); }
-
-        /* --- SIDEBAR NAVIGATION (Sidebar Layout) --- */
-        .sidebar {
-            width: 260px;
-            background: var(--color-sidebar-bg);
-            color: var(--color-sidebar-text);
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
-            box-shadow: 2px 0 4px rgba(0,0,0,0.1);
-        }
-
-        .sidebar-header {
-            padding: var(--spacing-lg);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            flex-shrink: 0;
-        }
-
-        .sidebar-logo {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #fff;
-            letter-spacing: -0.02em;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .sidebar-nav {
-            flex: 1;
-            padding: var(--spacing-md) 0;
-            overflow-y: auto;
-        }
-
-        .sidebar-item {
-            display: flex;
-            align-items: center;
-            padding: 0.75rem var(--spacing-md);
-            color: var(--color-sidebar-text-muted);
-            text-decoration: none;
-            font-size: 0.875rem;
-            font-weight: 500;
-            transition: all 0.2s;
-            border-left: 3px solid transparent;
-            white-space: nowrap;
-        }
-
-        .sidebar-item:hover {
-            background: var(--color-sidebar-hover);
-            color: #fff;
-        }
-
-        .sidebar-item.active {
-            background: var(--color-sidebar-active);
-            color: #fff;
-            border-left: 3px solid var(--color-primary);
-        }
-
-        .sidebar-footer {
-            padding: var(--spacing-md);
-            border-top: 1px solid rgba(255,255,255,0.1);
-            flex-shrink: 0;
-        }
-
-        /* --- MAIN LAYOUT --- */
-        .main-layout {
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .main-content-wrapper {
-            flex: 1;
-            margin-left: 260px;
-            overflow-y: auto;
-            background: var(--color-bg);
-            min-height: 100vh;
-        }
-
-        /* --- PAGE HEADER --- */
-        .page-header {
-            background: var(--color-surface);
-            padding: var(--spacing-md) var(--spacing-lg);
-            border-bottom: 1px solid var(--color-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-shrink: 0;
-        }
-
-        .page-title h1 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--color-text);
-            margin: 0;
-            letter-spacing: -0.02em;
-        }
-
-        .page-title span {
-            font-size: 0.875rem;
-            color: var(--color-text-muted);
-        }
-
-        /* --- KPI CARDS --- */
-        .kpi-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: var(--spacing-md);
-            margin-bottom: var(--spacing-xl);
-            padding: 0 var(--spacing-lg);
-        }
-
-        .kpi-card {
-            background: var(--color-surface);
-            padding: var(--spacing-lg);
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--color-border);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .kpi-card.primary {
-            border-top: 3px solid var(--color-primary);
-        }
-
-        .kpi-card.success {
-            border-top: 3px solid var(--color-success);
-        }
-
-        .kpi-card.danger {
-            border-top: 3px solid var(--color-danger);
-        }
-
-        .kpi-card.warning {
-            border-top: 3px solid var(--color-warning);
-        }
-
-        .kpi-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--color-text-muted);
-            font-weight: 600;
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .kpi-value {
-            font-size: 1.75rem;
-            font-weight: 800;
-            color: var(--color-text);
-            margin: 0 0 var(--spacing-sm) 0;
-        }
-
-        .kpi-sub {
-            font-size: 0.75rem;
-            color: var(--color-text-muted);
-        }
-
-        /* --- RESPONSIVE (Sidebar) --- */
-        @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-                position: fixed;
-                z-index: 200;
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-            }
-
-            .main-content-wrapper {
-                margin-left: 0;
-            }
-
-            .mobile-menu-btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                background: none;
-                border: none;
-                color: var(--color-text);
-                font-size: 1.25rem;
-                cursor: pointer;
-                padding: 0.5rem;
-            }
-        }
+    
+        /* --- EMPTY STATES (Phase 4) --- */
         .empty-state {
             text-align: center;
             padding: 3rem 1rem;
@@ -463,164 +271,103 @@
 </style>
 </head>
 <body>
-    <div class="main-layout">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-logo">Business Manager</div>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="#" class="sidebar-item active">Dashboard</a>
-                <a href="vehicles.html" class="sidebar-item">Vehicle Records</a>
-                <a href="pricing.html" class="sidebar-item">Standard Pricing</a>
-                <a href="stock.html" class="sidebar-item">Stock Inventory</a>
-                <a href="invoice.html" id="sidebar-invoice-card" class="sidebar-item" style="display: none;">Create Invoice</a>
-                <a href="finance.html" id="sidebar-finance-card" class="sidebar-item" style="display: none;">Finance Manager</a>
-                <a href="admin.html" id="sidebar-admin-card" class="sidebar-item" style="display: none;">Admin Panel</a>
-            </nav>
-            <div class="sidebar-footer">
-                <a href="/logout" class="sidebar-item">Logout</a>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <div class="main-content-wrapper">
-            <header class="page-header">
-                <div class="page-title">
-                    <h1>Dashboard</h1>
-                    <span>Overview of your business operations</span>
-                </div>
-                <div class="header-right">
-                    <span class="user-info" id="username-display">Loading...</span>
-                    <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
-                </div>
-            </header>
-
-            <!-- KPI Cards -->
-            <div class="kpi-row">
-                <div class="kpi-card primary">
-                    <div class="kpi-label">Account Balance</div>
-                    <div class="kpi-value" id="kpi-balance">$0.00</div>
-                    <div class="kpi-sub">Total revenue</div>
-                </div>
-                <div class="kpi-card danger">
-                    <div class="kpi-label">Overdue</div>
-                    <div class="kpi-value" id="kpi-overdue">$0.00</div>
-                    <div class="kpi-sub">Unpaid invoices</div>
-                </div>
-                <div class="kpi-card success">
-                    <div class="kpi-label">Net Profit</div>
-                    <div class="kpi-value" id="kpi-profit">$0.00</div>
-                    <div class="kpi-sub">After expenses</div>
-                </div>
-                <div class="kpi-card warning">
-                    <div class="kpi-label">Active Jobs</div>
-                    <div class="kpi-value" id="kpi-active-jobs">0</div>
-                    <div class="kpi-sub">In progress</div>
-                </div>
-            </div>
-
-            <!-- Quick Access Cards -->
-            <div class="grid-menu">
-                <!-- Invoice Card (Admin Only) -->
-                <a href="invoice.html" id="invoice-card" class="card" style="display: none;">
-                    <div class="card-label">INVOICE</div>
-                    <div class="card-title">Create Invoice</div>
-                    <div class="card-desc">Generate new invoices, manage drafts, and print receipts.</div>
-                </a>
-
-                <!-- Vehicle Records Card -->
-                <a href="vehicles.html" id="vehicle-card" class="card">
-                    <div class="card-label">VEHICLES</div>
-                    <div class="card-title">Vehicle Records</div>
-                    <div class="card-desc">Log vehicle details, service concerns, and history.</div>
-                </a>
-
-                <!-- Standard Pricing Card (Visible to All) -->
-                <a href="pricing.html" id="pricing-card" class="card">
-                    <div class="card-label">PRICING</div>
-                    <div class="card-title">Standard Pricing</div>
-                    <div class="card-desc">Service list reference for mechanics.</div>
-                </a>
-
-                <!-- Stock Card -->
-                <a href="stock.html" id="stock-card" class="card">
-                    <div class="card-label">STOCK</div>
-                    <div class="card-title">Stock Inventory</div>
-                    <div class="card-desc">Manage parts, products, and inventory levels.</div>
-                </a>
-
-                <!-- Finance Card (Admin Only) -->
-                <a href="finance.html" id="finance-card" class="card" style="display: none;">
-                    <div class="card-label">FINANCE</div>
-                    <div class="card-title">Finance Manager</div>
-                    <div class="card-desc">Track income, expenses, and profit margins.</div>
-                </a>
-
-                <!-- Admin Panel Card (Admin Only) -->
-                <a href="admin.html" id="admin-card" class="card" style="display: none;">
-                    <div class="card-label">ADMIN</div>
-                    <div class="card-title">Admin Panel</div>
-                    <div class="card-desc">Manage system users, roles, and access controls.</div>
-                </a>
-            </div>
+    <header>
+        <div class="header-title">
+            <h1>Dashboard</h1>
         </div>
-    </div>
+        <div>
+            <span class="user-info" id="username-display">Loading...</span>
+            <a href="/logout" class="btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="grid-menu">
+            <!-- Invoice Card (Admin Only) -->
+            <a href="invoice.html" id="invoice-card" class="card" style="display: none;">
+                <div class="card-label">INVOICE</div>
+                <div class="card-title">Create Invoice</div>
+                <div class="card-desc">Generate new invoices, manage drafts, and print receipts.</div>
+            </a>
+
+            <!-- Vehicle Records Card -->
+            <a href="vehicles.html" id="vehicle-card" class="card">
+                <div class="card-label">VEHICLES</div>
+                <div class="card-title">Vehicle Records</div>
+                <div class="card-desc">Log vehicle details, service concerns, and history.</div>
+            </a>
+
+            <!-- Standard Pricing Card (Visible to All) -->
+            <a href="pricing.html" id="pricing-card" class="card">
+                <div class="card-label">PRICING</div>
+                <div class="card-title">Standard Pricing</div>
+                <div class="card-desc">Service list reference for mechanics.</div>
+            </a>
+
+            <!-- Stock Card -->
+            <a href="stock.html" id="stock-card" class="card">
+                <div class="card-label">STOCK</div>
+                <div class="card-title">Stock Inventory</div>
+                <div class="card-desc">Manage parts, products, and inventory levels.</div>
+            </a>
+
+            <!-- Finance Card (Admin Only) -->
+            <a href="finance.html" id="finance-card" class="card" style="display: none;">
+                <div class="card-label">FINANCE</div>
+                <div class="card-title">Finance Manager</div>
+                <div class="card-desc">Track income, expenses, and profit margins.</div>
+            </a>
+
+            <!-- Admin Panel Card (Admin Only) -->
+            <a href="admin.html" id="admin-card" class="card" style="display: none;">
+                <div class="card-label">ADMIN</div>
+                <div class="card-title">Admin Panel</div>
+                <div class="card-desc">Manage system users, roles, and access controls.</div>
+            </a>
+        </div>
+    </main>
 
     <script>
-    // Mobile menu toggle
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const sidebar = document.querySelector('.sidebar');
-    if (mobileMenuBtn && sidebar) {
-        mobileMenuBtn.addEventListener('click', () => {
-            sidebar.classList.toggle('open');
-        });
-    }
-
     // User role state
     let currentUserRole = null;
-
-    // Show/hide menu items based on user role
+    
+    // Show/hide menu cards based on user role
     function showCardsByRole(role) {
-        // Hide all sidebar admin items first
-        const adminSidebarItems = [
-            document.getElementById('sidebar-invoice-card'),
-            document.getElementById('sidebar-finance-card'),
-            document.getElementById('sidebar-admin-card')
-        ];
-        adminSidebarItems.forEach(el => {
-            if (el) el.style.display = 'none';
-        });
-
-        // Hide all grid cards first
+        // Hide all cards first
         document.querySelectorAll('.card').forEach(el => {
             el.style.display = 'none';
         });
-
-        if (role === 'admin') {
-            // Show admin-only sidebar items
-            const adminItems = [
-                document.getElementById('sidebar-invoice-card'),
-                document.getElementById('sidebar-finance-card'),
-                document.getElementById('sidebar-admin-card')
-            ];
-            adminItems.forEach(el => {
-                if (el) el.style.display = 'flex';
-            });
-
-            // Show admin-only grid cards
-            const adminCards = [
-                document.getElementById('invoice-card'),
-                document.getElementById('finance-card'),
-                document.getElementById('admin-card')
-            ];
-            adminCards.forEach(el => {
-                if (el) el.style.display = 'flex';
-            });
+        
+        // Always show Vehicle Records card (visible to all logged-in users)
+        const vehicleCard = document.getElementById('vehicle-card');
+        if (vehicleCard) {
+            vehicleCard.style.display = 'flex';
         }
-        // For 'user' role: Dashboard, Vehicle Records, Standard Pricing, Stock Inventory are always visible
+        
+        // Always show Pricing card (visible to all users)
+        const pricingCard = document.getElementById('pricing-card');
+        if (pricingCard) {
+            pricingCard.style.display = 'flex';
+        }
+        
+        // Always show Stock card (visible to all logged-in users)
+        const stockCard = document.getElementById('stock-card');
+        if (stockCard) {
+            stockCard.style.display = 'flex';
+        }
+        
+        if (role === 'admin') {
+            // Show admin-only cards
+            const invoiceCard = document.getElementById('invoice-card');
+            const financeCard = document.getElementById('finance-card');
+            const adminCard = document.getElementById('admin-card');
+            
+            if (invoiceCard) invoiceCard.style.display = 'flex';
+            if (financeCard) financeCard.style.display = 'flex';
+            if (adminCard) adminCard.style.display = 'flex';
+        }
     }
-
+    
     // Fetch current user info and set up dashboard
     fetch('/api/me')
         .then(r => {
@@ -628,7 +375,7 @@
             return r.json();
         })
         .then(data => {
-            if (data.user) {
+            if(data.user) {
                 currentUserRole = data.user.role;
                 document.getElementById('username-display').innerText = `Hello, ${data.user.username}`;
                 showCardsByRole(data.user.role);
@@ -645,3 +392,4 @@
         });
     </script>
 </body>
+</html>

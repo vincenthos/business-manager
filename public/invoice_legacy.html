@@ -501,17 +501,42 @@
 </style>
 </head>
 <body>
-<div class="container">
-    <header>
-        <div class="header-title">
-            <h2>Invoice Generator</h2>
-            <span>Monochrome print-optimized invoices</span>
-        </div>
-        <div class="header-actions">
-            <button class="btn btn-primary" onclick="newInvoice()">New Start New Invoice</button>
-            <a href="menu.html" class="back-btn">← Back to Menu</a>
-        </div>
-    </header>
+
+    <div class="main-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">Business Manager</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="menu.html" class="sidebar-item">Dashboard</a>
+                <a href="vehicles.html" class="sidebar-item">Vehicle Records</a>
+                <a href="pricing.html" class="sidebar-item">Standard Pricing</a>
+                <a href="stock.html" class="sidebar-item">Stock Inventory</a>
+                <a href="finance.html" class="sidebar-item">Finance Manager</a>
+                <a href="invoice.html" class="sidebar-item">Invoice Generator</a>
+                <a href="invoice_legacy.html" class="sidebar-item active">Invoice Legacy</a>
+                <a href="admin.html" id="sidebar-admin-card" class="sidebar-item" style="display: none;">Admin Panel</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/logout" class="sidebar-item">Logout</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content-wrapper">
+            <header class="page-header">
+                <div class="page-title">
+                    <h1>Invoice Generator</h1>
+                    <span>Monochrome print-optimized invoices</span>
+                </div>
+                <div class="header-right">
+                    <span class="user-info" id="username-display">Loading...</span>
+                    <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+                </div>
+            </header>
+
+            <div class="container">
 
     <div class="top-grid">
         <!-- Customer -->
@@ -1211,6 +1236,20 @@
             }));
         });
     });
+</script>
+</div> <!-- close .container -->
+</div> <!-- close .main-content-wrapper -->
+</div> <!-- close .main-layout -->
+
+<script>
+// Mobile menu toggle
+const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+const sidebar = document.querySelector('.sidebar');
+if (mobileMenuBtn && sidebar) {
+    mobileMenuBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('open');
+    });
+}
 </script>
 </body>
 </html>

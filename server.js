@@ -16,7 +16,7 @@ const db = new sqlite3.Database('./invoices.db', (err) => {
     if (err) {
         console.error('Error opening database:', err.message);
     } else {
-        console.log('✅ Connected to SQLite database.');
+        console.log('Connected to SQLite database.');
     }
 });
 
@@ -82,7 +82,7 @@ db.serialize(() => {
             const saltRounds = 10;
             const hashedPassword = bcrypt.hashSync('1234', saltRounds);
             db.run(`INSERT INTO users (username, password, role) VALUES (?, ?, ?)`, ['admin', hashedPassword, 'admin']);
-            console.log('✅ Default Admin account created (admin / 1234)');
+            console.log('Default Admin account created (admin / 1234)');
         }
     });
 });
@@ -144,7 +144,7 @@ const isAdmin = (req, res, next) => {
     if (req.session.user && req.session.user.role === 'admin') {
         next();
     } else {
-        res.status(403).send('⛔ Access Denied: You do not have permission.');
+        res.status(403).send('Access Denied: You do not have permission.');
     }
 };
 
@@ -510,5 +510,5 @@ app.get('/logout', (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`🚀 Server running at http://localhost:${PORT}`);
+    console.log(`Server running at http://localhost:${PORT}`);
 });

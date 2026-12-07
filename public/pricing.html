@@ -6,21 +6,27 @@
     <title>Standard Pricing List</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* --- DESIGN SYSTEM (Professional: Dark Navy / Black / Grey) --- */
+        /* --- DESIGN SYSTEM (Professional: Light Navy / Black / Grey) --- */
         :root {
             --color-primary: #1e3a5f;
             --color-primary-hover: #16294a;
-            --color-secondary: var(--color-text-muted);
-            --color-success: var(--color-success);
-            --color-danger: var(--color-danger);
+            --color-primary-soft: #eff6ff;
+            --color-secondary: #64748b;
+            --color-success: #15803d;
+            --color-success-soft: #f0fdf4;
+            --color-danger: #b91c1c;
+            --color-danger-soft: #fef2f2;
             --color-warning: #b45309;
-            --color-bg: #f4f6f8;
+            --color-warning-soft: #fffbeb;
+            --color-info: #1d4ed8;
+            --color-info-soft: #eff6ff;
+            --color-bg: #f8fafc;
             --color-surface: #ffffff;
             --color-text: #0f172a;
-            --color-text-muted: var(--color-text-muted);
-            --color-text-light: var(--color-text-muted);
-            --color-border: #cbd5e1;
-            --color-border-dark: #94a3b8;
+            --color-text-muted: #475569;
+            --color-text-light: #64748b;
+            --color-border: #e2e8f0;
+            --color-border-dark: #cbd5e1;
             --spacing-sm: 0.5rem;
             --spacing-md: 1rem;
             --spacing-lg: 1.5rem;
@@ -82,7 +88,7 @@
             gap: 0.5rem;
             background: var(--color-surface);
             color: var(--color-danger);
-            border: 1px solid #fecaca;
+            border: 1px solid var(--color-danger);
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
             font-size: 0.875rem;
@@ -91,7 +97,7 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: var(--color-danger); }
+        .btn-danger:hover { background: var(--color-danger-soft); border-color: var(--color-danger); color: var(--color-danger); }
 
         /* Inputs */
         .input, .form-control {
@@ -142,7 +148,7 @@
 
         /* --- PANELS --- */
         .panel {
-            background: white; padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); 
+            background: var(--color-surface); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); 
             box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 1.5rem;
         }
         .panel h3 { margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem; color: var(--color-primary); border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;}
@@ -158,21 +164,21 @@
         .input-group input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.1); }
 
         /* --- TABLE --- */
-        .table-container { background: white; border-radius: var(--radius-lg); border: 1px solid var(--color-border); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .table-container { background: var(--color-surface); border-radius: var(--radius-lg); border: 1px solid var(--color-border); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
         table { width: 100%; border-collapse: collapse; }
         th { background: var(--color-bg); text-align: left; padding: 1rem; color: var(--color-primary); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
         td { padding: 1rem; border-bottom: 1px solid var(--color-bg); color: var(--color-text); font-size: 0.95rem; }
         tr:last-child td { border-bottom: none; }
         tr:hover { background: var(--color-surface); }
 
-        .price-col { text-align: right; font-weight: 700; color: #0f172a; font-family: monospace; font-size: 1rem; }
+        .price-col { text-align: right; font-weight: 700; color: var(--color-text); font-family: monospace; font-size: 1rem; }
         .desc-col { color: var(--color-text-muted); font-size: 0.85rem; font-style: italic; }
 
         /* --- BUTTONS --- */
         .btn { padding: 0.6rem 1.25rem; border: none; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
         .btn-primary { background: var(--color-primary); color: white; } .btn-primary:hover { background: var(--color-primary-hover); }
-        .btn-secondary { background: var(--color-border); color: var(--color-text-muted); } .btn-secondary:hover { background: #cbd5e1; }
-        .btn-print { background: white; border: 1px solid var(--color-border); color: #0f172a; } .btn-print:hover { background: var(--color-surface); border-color: var(--color-border); }
+        .btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); } .btn-secondary:hover { background: var(--color-surface); border-color: var(--color-border-dark); }
+        .btn-print { background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text); } .btn-print:hover { background: var(--color-bg); border-color: var(--color-border-dark); }
         
         .action-link { color: var(--color-primary); text-decoration: none; font-weight: 600; font-size: 0.8rem; cursor: pointer; margin-right: 0.75rem; }
         .action-link:hover { text-decoration: underline; }
@@ -180,7 +186,7 @@
 
         /* --- TOAST --- */
         #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
-        .toast { background: white; border-left: 4px solid; padding: 1rem; border-radius: var(--radius-md); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); min-width: 300px; animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between; }
+        .toast { background: var(--color-surface); border-left: 4px solid; padding: 1rem; border-radius: var(--radius-md); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); min-width: 300px; animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between; }
         .toast.success { border-color: var(--color-success); } .toast.error { border-color: var(--color-danger); }
         .toast-content { font-size: 0.9rem; font-weight: 500; color: var(--color-text); }
         @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -440,7 +446,7 @@
             const tr = document.createElement('tr');
             
             const td1 = document.createElement('td');
-            td1.style.color = '#94a3b8'; td1.style.fontSize = '0.8rem'; td1.textContent = (idx + 1).toString();
+            td1.style.color = '#64748b'; td1.style.fontSize = '0.8rem'; td1.textContent = (idx + 1).toString();
             
             const td2 = document.createElement('td');
             td2.style.fontWeight = '600'; td2.style.color = '#0f172a'; td2.textContent = p.name;

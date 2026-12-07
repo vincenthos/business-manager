@@ -6,21 +6,27 @@
     <title>Finance & Profit Manager</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* --- DESIGN SYSTEM (Professional: Dark Navy / Black / Grey) --- */
+        /* --- DESIGN SYSTEM (Professional: Light Navy / Black / Grey) --- */
         :root {
             --color-primary: #1e3a5f;
             --color-primary-hover: #16294a;
-            --color-secondary: var(--color-text-muted);
-            --color-success: var(--color-success);
-            --color-danger: var(--color-danger);
+            --color-primary-soft: #eff6ff;
+            --color-secondary: #64748b;
+            --color-success: #15803d;
+            --color-success-soft: #f0fdf4;
+            --color-danger: #b91c1c;
+            --color-danger-soft: #fef2f2;
             --color-warning: #b45309;
-            --color-bg: #f4f6f8;
+            --color-warning-soft: #fffbeb;
+            --color-info: #1d4ed8;
+            --color-info-soft: #eff6ff;
+            --color-bg: #f8fafc;
             --color-surface: #ffffff;
             --color-text: #0f172a;
-            --color-text-muted: var(--color-text-muted);
-            --color-text-light: var(--color-text-muted);
-            --color-border: #cbd5e1;
-            --color-border-dark: #94a3b8;
+            --color-text-muted: #475569;
+            --color-text-light: #64748b;
+            --color-border: #e2e8f0;
+            --color-border-dark: #cbd5e1;
             --spacing-sm: 0.5rem;
             --spacing-md: 1rem;
             --spacing-lg: 1.5rem;
@@ -82,7 +88,7 @@
             gap: 0.5rem;
             background: var(--color-surface);
             color: var(--color-danger);
-            border: 1px solid #fecaca;
+            border: 1px solid var(--color-danger);
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
             font-size: 0.875rem;
@@ -91,7 +97,7 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: var(--color-danger); }
+        .btn-danger:hover { background: var(--color-danger-soft); border-color: var(--color-danger); color: var(--color-danger); }
 
         /* Inputs */
         .input, .form-control {
@@ -170,8 +176,8 @@
         .text-blue { color: var(--color-primary); }
 
         /* --- PANELS & FORMS --- */
-        .panel { background: white; padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); margin-bottom: 1.5rem; }
-        .panel h3 { margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem; color: var(--color-text); border-bottom: 1px solid var(--color-bg); padding-bottom: 0.5rem; }
+        .panel { background: var(--color-surface); padding: 1.5rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); margin-bottom: 1.5rem; }
+        .panel h3 { margin-top: 0; margin-bottom: 1rem; font-size: 1.1rem; color: var(--color-text); border-bottom: 1px solid var(--color-border); padding-bottom: 0.5rem; }
         
         .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
         .input-group { display: flex; flex-direction: column; gap: 0.4rem; }
@@ -179,7 +185,7 @@
         
         /* Unified Input Style */
         .input-group input, .input-group select {
-            width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.9rem; box-sizing: border-box; background: white;
+            width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.9rem; box-sizing: border-box; background: var(--color-surface);
         }
         .input-group input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.1); }
 
@@ -193,10 +199,10 @@
         .btn { padding: 0.6rem 1.25rem; border: none; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
         .btn-success { background: var(--color-success); color: white; } .btn-success:hover { background: var(--color-success); }
         .btn-red { background: var(--color-danger); color: white; } .btn-red:hover { background: var(--color-danger); }
-        .btn-secondary { background: #94a3b8; color: white; } .btn-secondary:hover { background: var(--color-text-muted); }
+        .btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); } .btn-secondary:hover { background: var(--color-surface); border-color: var(--color-border-dark); }
 
         /* --- TABLES --- */
-        .table-container { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: white; }
+        .table-container { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
         th { background: var(--color-surface); text-align: left; padding: 0.85rem 1rem; color: var(--color-text-muted); font-weight: 600; border-bottom: 1px solid var(--color-border); }
         td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-bg); color: var(--color-text); }
@@ -213,7 +219,7 @@
         
         /* --- TOAST --- */
         #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
-        .toast { background: white; border-left: 4px solid; padding: 1rem; border-radius: var(--radius-md); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); min-width: 300px; animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between; }
+        .toast { background: var(--color-surface); border-left: 4px solid; padding: 1rem; border-radius: var(--radius-md); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); min-width: 300px; animation: slideIn 0.3s ease-out forwards; display: flex; align-items: center; justify-content: space-between; }
         .toast.success { border-color: var(--color-success); } .toast.error { border-color: var(--color-danger); }
         .toast-content { font-size: 0.9rem; font-weight: 500; color: var(--color-text); }
         

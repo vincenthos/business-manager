@@ -6,21 +6,27 @@
     <title>Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* --- DESIGN SYSTEM (Professional: Dark Navy / Black / Grey) --- */
+        /* --- DESIGN SYSTEM (Professional: Light Navy / Black / Grey) --- */
         :root {
             --color-primary: #1e3a5f;
             --color-primary-hover: #16294a;
-            --color-secondary: var(--color-text-muted);
-            --color-success: var(--color-success);
-            --color-danger: var(--color-danger);
+            --color-primary-soft: #eff6ff;
+            --color-secondary: #64748b;
+            --color-success: #15803d;
+            --color-success-soft: #f0fdf4;
+            --color-danger: #b91c1c;
+            --color-danger-soft: #fef2f2;
             --color-warning: #b45309;
-            --color-bg: #f4f6f8;
+            --color-warning-soft: #fffbeb;
+            --color-info: #1d4ed8;
+            --color-info-soft: #eff6ff;
+            --color-bg: #f8fafc;
             --color-surface: #ffffff;
             --color-text: #0f172a;
-            --color-text-muted: var(--color-text-muted);
-            --color-text-light: var(--color-text-muted);
-            --color-border: #cbd5e1;
-            --color-border-dark: #94a3b8;
+            --color-text-muted: #475569;
+            --color-text-light: #64748b;
+            --color-border: #e2e8f0;
+            --color-border-dark: #cbd5e1;
             --spacing-sm: 0.5rem;
             --spacing-md: 1rem;
             --spacing-lg: 1.5rem;
@@ -81,7 +87,7 @@
             gap: 0.5rem;
             background: var(--color-surface);
             color: var(--color-danger);
-            border: 1px solid #fecaca;
+            border: 1px solid var(--color-danger);
             padding: 0.625rem 1.25rem;
             border-radius: var(--radius-md);
             font-size: 0.875rem;
@@ -90,7 +96,7 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; color: var(--color-danger); }
+        .btn-danger:hover { background: var(--color-danger-soft); border-color: var(--color-danger); color: var(--color-danger); }
 
         /* Inputs */
         .input, .form-control {
@@ -146,11 +152,25 @@
         .main-content {
             flex: 1;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: var(--spacing-xl);
             overflow-y: auto;
         }
+
+        /* --- FINANCIAL OVERVIEW (Dashboard) --- */
+        .financial-overview { width: 100%; max-width: 1200px; margin: 0 auto var(--spacing-lg); }
+        .financial-overview-header { text-align: center; margin-bottom: var(--spacing-lg); }
+        .financial-overview-header h2 { font-size: 1.5rem; font-weight: 700; color: var(--color-text); margin: 0 0 0.25rem 0; letter-spacing: -0.01em; }
+        .financial-overview-header span { color: var(--color-text-muted); font-size: 0.875rem; }
+        .financial-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-md); width: 100%; }
+        @media (max-width: 768px) { .financial-stats { grid-template-columns: 1fr; } }
+        .kpi-card { background: var(--color-surface); padding: var(--spacing-lg); border-radius: var(--radius-lg); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); transition: box-shadow 0.2s; }
+        .kpi-card:hover { box-shadow: var(--shadow-md); }
+        .kpi-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); font-weight: 600; margin-bottom: var(--spacing-sm); }
+        .kpi-value { font-size: 1.75rem; font-weight: 800; color: var(--color-text); margin: 0 0 var(--spacing-sm) 0; }
+        .kpi-sub { font-size: 0.75rem; color: var(--color-text-muted); }
 
         /* CSS GRID MENU */
         .grid-menu {
@@ -263,7 +283,7 @@
             header { flex-direction: column; align-items: flex-start; gap: var(--spacing-md); }
             .header-actions { width: 100%; justify-content: flex-end; }
             .grid-menu { grid-template-columns: 1fr; }
-            .kpi-grid { grid-template-columns: 1fr; }
+            .financial-stats { grid-template-columns: 1fr; }
             .form-grid { grid-template-columns: 1fr; }
             .tabs-nav { width: 100%; overflow-x: auto; }
             .tab-btn { white-space: nowrap; flex: none; }
@@ -282,6 +302,31 @@
     </header>
 
     <main class="main-content">
+        <!-- Financial Overview -->
+        <section class="financial-overview">
+            <div class="financial-overview-header">
+                <h2>Financial Overview</h2>
+                <span>Monthly Income / Expenses / Net Profit</span>
+            </div>
+            <div class="financial-stats">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Income</div>
+                    <div class="kpi-value text-green" id="fin-income">Rp 0</div>
+                    <div class="kpi-sub">Income this month</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Total Expenses</div>
+                    <div class="kpi-value text-red" id="fin-expense">Rp 0</div>
+                    <div class="kpi-sub">Expenses this month</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Net Profit</div>
+                    <div class="kpi-value text-blue" id="fin-profit">Rp 0</div>
+                    <div class="kpi-sub" id="fin-margin">0% Margin</div>
+                </div>
+            </div>
+        </section>
+
         <div class="grid-menu">
             <!-- Invoice Card (Admin Only) -->
             <a href="invoice.html" id="invoice-card" class="card" style="display: none;">

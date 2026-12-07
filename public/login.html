@@ -166,11 +166,11 @@
         <form action="/login" method="POST">
             <div class="input-group">
                 <label>Username</label>
-                <input type="text" name="username" class="input" placeholder="e.g. admin" required autofocus>
+                <input type="text" name="username" class="input" placeholder="e.g. admin" required autofocus maxlength="60">
             </div>
             <div class="input-group">
                 <label>Password</label>
-                <input type="password" name="password" class="input" placeholder="•••••••" required>
+                <input type="password" name="password" class="input" placeholder="•••••••" required maxlength="60">
             </div>
             <button type="submit" class="btn-primary btn-login">Sign In</button>
         </form>

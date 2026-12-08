@@ -678,8 +678,8 @@
             const infoDiv2 = document.createElement('div');
             infoDiv2.innerHTML = '';
             // Safe content
-            infoDiv2.textContent = vehicle.concern || 'No concern recorded';
-            infoDiv.textContent = vehicle.findings ? vehicle.findings.substring(0, 500) : '';
+            infoDiv2.textContent = latest.concern || 'No concern recorded';
+            infoDiv.textContent = latest.findings ? latest.findings.substring(0, 500) : '';
             card.appendChild(infoDiv);
             card.appendChild(infoDiv2);
             grid.appendChild(card);

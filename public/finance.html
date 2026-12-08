@@ -732,6 +732,7 @@
     document.getElementById('bar-income').style.width = `${incomePct}%`;
     document.getElementById('ratio-text').innerText = 
         monthlyIncome > 0 ? `Expenses are ${((monthlyExpense / monthlyIncome) * 100).toFixed(1)}% of Income` : 'No income recorded';
+}
 
     function renderExpensesTable() {
         const tbody = document.getElementById('expense-table-body');

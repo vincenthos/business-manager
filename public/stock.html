@@ -356,6 +356,10 @@
         setTimeout(() => { t.style.animation = 'fadeOut 0.3s forwards'; setTimeout(() => t.remove(), 300); }, 3000);
     }
 
+    function formatRupiah(num) {
+        return 'Rp ' + Math.floor(num).toLocaleString();
+    }
+
     // --- STATE ---
     let stockItems = [];
     let editingId = null;
@@ -500,7 +504,7 @@
             btn.className = 'btn btn-red'; btn.textContent = 'Del'; btn.onclick = () => deleteStock(item.id);
             td5.appendChild(btn);
             tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
-            tbody.appendChild(tr);
+            tb.appendChild(tr);
         });
     }
 

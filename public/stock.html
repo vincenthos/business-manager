@@ -501,7 +501,7 @@
             td4.className = 'num text-red'; td4.textContent = formatRupiah(item.price || 0);
             const td5 = document.createElement('td');
             const btn = document.createElement('button');
-            btn.className = 'btn btn-red'; btn.textContent = 'Del'; btn.onclick = () => deleteStock(item.id);
+            btn.className = 'btn btn-red'; btn.textContent = 'Del'; btn.onclick = () => deleteStockAPI(item.id);
             td5.appendChild(btn);
             tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
             tb.appendChild(tr);

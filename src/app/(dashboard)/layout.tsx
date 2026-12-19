@@ -20,7 +20,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div>
       <header className="shell-header no-print">
-        <div className="shell-header-left">
+        <div className="shell-header-left" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <LanguageToggle />
           <HeaderBackButton />
         </div>
         <nav className="shell-nav shell-header-center">
@@ -29,7 +30,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </strong>
         </nav>
         <div className="row" style={{ justifySelf: "end" }}>
-          <LanguageToggle />
           <span className="muted">{user.username}</span>
           <span className={`badge badge-${user.role.toLowerCase()}`}>{t.status.role[user.role]}</span>
           <LogoutButton />

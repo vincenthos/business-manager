@@ -15,3 +15,5 @@ legacy/*.log
 legacy/*.png
 tsconfig.tsbuildinfo
 coverage/
+
+.vercel

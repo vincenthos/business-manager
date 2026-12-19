@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import logo from "../icon.jpeg";
 import { requirePageUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { LogoutButton } from "@/components/logout-button";
@@ -16,7 +18,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     .findUnique({ where: { id: 1 }, select: { name: true } })
     .catch(() => null);
   const shopName = shop?.name?.trim();
-  const title = shopName ? `${shopName} · ${t.brand}` : t.brand;
 
   return (
     <div>
@@ -26,9 +27,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <LanguageToggle homeOnly />
         </div>
         <nav className="shell-nav shell-header-center">
-          <strong>
-            <Link href="/">{title}</Link>
-          </strong>
+          <div className="row" style={{ gap: "0.5rem", alignItems: "center" }}>
+            <Image src={logo} alt="" width={24} height={24} priority />
+            <strong>
+              <Link href="/">{shopName || t.brand}</Link>
+            </strong>
+            {shopName ? (
+              <span className="muted" style={{ fontSize: "0.85em" }}>{t.brand}</span>
+            ) : null}
+          </div>
         </nav>
         <div className="row" style={{ justifySelf: "end" }}>
           <span className="muted">{user.username}</span>

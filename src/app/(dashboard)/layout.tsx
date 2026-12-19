@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import logo from "../icon.jpeg";
+import logo from "../shop-logo-light.png";
 import { requirePageUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { LogoutButton } from "@/components/logout-button";

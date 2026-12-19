@@ -45,6 +45,7 @@ const en = {
     adminDesc: "Manage users, shop settings, and audit logs.",
   },
   common: {
+    back: "Back",
     createInvoice: "Create Invoice",
     search: "Search",
     all: "All",
@@ -359,6 +360,7 @@ const id: Dictionary = {
     adminDesc: "Kelola pengguna, pengaturan bengkel, dan log audit.",
   },
   common: {
+    back: "Kembali",
     createInvoice: "Buat Faktur",
     search: "Cari",
     all: "Semua",

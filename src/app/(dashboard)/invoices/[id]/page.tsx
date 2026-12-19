@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePageAdmin } from "@/lib/auth";
 import { getInvoice } from "@/services/invoice.service";
 import { formatDate, formatRupiah } from "@/lib/format";
 import { InvoiceActions } from "@/components/invoice-actions";
+import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function InvoiceDetailPage({
@@ -19,7 +19,7 @@ export default async function InvoiceDetailPage({
 
   return (
     <div>
-      <p className="muted no-print"><Link href="/invoices">{t.invoices.back}</Link></p>
+      <div className="no-print"><BackLink href="/invoices">{t.invoices.back}</BackLink></div>
       <InvoiceActions id={invoice.id} status={invoice.status} />
 
       <section className="section">

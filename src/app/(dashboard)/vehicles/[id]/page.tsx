@@ -5,6 +5,7 @@ import { requirePageUser } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
 import { listStockItems } from "@/services/stock.service";
 import { ServiceDetailClient } from "@/components/service-detail-client";
+import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function ServiceRecordDetailPage({
@@ -25,9 +26,7 @@ export default async function ServiceRecordDetailPage({
     <div>
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div>
-          <p className="muted" style={{ margin: 0 }}>
-            <Link href="/vehicles">{t.vehicleDetail.back}</Link>
-          </p>
+          <BackLink href="/vehicles">{t.vehicleDetail.back}</BackLink>
           <h1 style={{ marginTop: "0.25rem" }}>
             {record.vehicle.plate} &mdash; {record.vehicle.customer.name}
           </h1>

@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InvoiceItemType, TimelineEntryType } from "@prisma/client";
 import { requirePageAdmin } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
 import { toDateInputValue } from "@/lib/format";
 import { InvoiceEditor } from "@/components/invoice-editor";
+import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function NewInvoicePage({
@@ -43,7 +43,7 @@ export default async function NewInvoicePage({
 
   return (
     <div>
-      <p className="muted"><Link href="/invoices">{t.invoices.back}</Link></p>
+      <BackLink href="/invoices">{t.invoices.back}</BackLink>
       <h1>{t.invoices.newTitle}</h1>
       <InvoiceEditor initial={initial} />
     </div>

@@ -3,6 +3,7 @@ import { Role } from "@prisma/client";
 import { requirePageUser } from "@/lib/auth";
 import { listStockItems } from "@/services/stock.service";
 import { StockManager } from "@/components/stock-manager";
+import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function StockPage({
@@ -36,6 +37,7 @@ export default async function StockPage({
 
   return (
     <div>
+      <BackLink href="/">{t.system.backToDashboard}</BackLink>
       <h1>{t.stock.title}</h1>
       <form method="GET" className="row" style={{ marginBottom: "1rem" }}>
         <label>

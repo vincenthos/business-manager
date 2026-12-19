@@ -102,7 +102,7 @@ const en = {
     selectRecord: (plate: string) => `Select record ${plate}`,
   },
   vehicleDetail: {
-    back: "← Back to Vehicles",
+    back: "Back to Vehicles",
     details: "Service Details",
     statusLabel: "Status:",
     concernPlaceholder: "Concern",
@@ -185,8 +185,8 @@ const en = {
     pdf: "PDF",
     newTitle: "New Invoice",
     editTitle: (number: string) => `Edit Draft ${number}`,
-    back: "← Back to Invoices",
-    backToInvoice: "← Back to Invoice",
+    back: "Back to Invoices",
+    backToInvoice: "Back to Invoice",
   },
   invoiceDetail: {
     dateLabel: "Date:",
@@ -416,7 +416,7 @@ const id: Dictionary = {
     selectRecord: (plate: string) => `Pilih catatan ${plate}`,
   },
   vehicleDetail: {
-    back: "← Kembali ke Kendaraan",
+    back: "Kembali ke Kendaraan",
     details: "Detail Servis",
     statusLabel: "Status:",
     concernPlaceholder: "Keluhan",
@@ -499,8 +499,8 @@ const id: Dictionary = {
     pdf: "PDF",
     newTitle: "Faktur Baru",
     editTitle: (number: string) => `Ubah Draf ${number}`,
-    back: "← Kembali ke Faktur",
-    backToInvoice: "← Kembali ke Faktur",
+    back: "Kembali ke Faktur",
+    backToInvoice: "Kembali ke Faktur",
   },
   invoiceDetail: {
     dateLabel: "Tanggal:",

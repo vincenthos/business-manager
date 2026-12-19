@@ -3,6 +3,7 @@ import { InvoiceStatus } from "@prisma/client";
 import { requirePageAdmin } from "@/lib/auth";
 import { listInvoices } from "@/services/invoice.service";
 import { formatDate, formatRupiah } from "@/lib/format";
+import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function InvoicesPage({
@@ -20,6 +21,7 @@ export default async function InvoicesPage({
 
   return (
     <div>
+      <BackLink href="/">{t.system.backToDashboard}</BackLink>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>{t.invoices.title}</h1>
         <Link href="/invoices/new" className="button-link btn-primary">{t.invoices.newInvoice}</Link>

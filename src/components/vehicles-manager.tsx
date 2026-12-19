@@ -47,6 +47,7 @@ export function VehiclesManager({
   const [bulkStatus, setBulkStatus] = useState<ServiceStatus | "">("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showForm, setShowForm] = useState(false);
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
@@ -78,6 +79,7 @@ export function VehiclesManager({
     setType("");
     setColor("");
     setConcern("");
+    setShowForm(false);
     router.refresh();
   }
 
@@ -127,6 +129,13 @@ export function VehiclesManager({
     <div>
       {error ? <p className="error" role="alert">{error}</p> : null}
 
+      <div style={{ marginBottom: "1rem" }}>
+        <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
+          + {t.common.new}
+        </button>
+      </div>
+
+      {showForm ? (
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{t.vehicles.newRecord}</h2>
         <form onSubmit={onCreate} style={{ display: "grid", gap: "0.5rem" }}>
@@ -144,9 +153,11 @@ export function VehiclesManager({
           <div className="row">
             <textarea name="concern" placeholder={t.vehicles.concern} value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} style={{ flex: 1 }} />
             <button type="submit" className="btn-primary" disabled={busy}>{t.vehicles.createRecord}</button>
+            <button type="button" disabled={busy} onClick={() => setShowForm(false)}>{t.common.cancel}</button>
           </div>
         </form>
       </section>
+      ) : null}
 
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>

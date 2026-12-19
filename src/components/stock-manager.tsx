@@ -53,8 +53,10 @@ export function StockManager({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showForm, setShowForm] = useState(false);
 
   function resetForm() {
+    setShowForm(false);
     setEditingId(null);
     setName("");
     setCategory("General");
@@ -77,9 +79,12 @@ export function StockManager({
     setPrice(String(item.price));
     setDescription(item.description);
     setError("");
-    const form = document.getElementById("stock-item-form");
-    form?.scrollIntoView({ behavior: "smooth", block: "start" });
-    form?.querySelector<HTMLInputElement>("input")?.focus();
+    setShowForm(true);
+    requestAnimationFrame(() => {
+      const form = document.getElementById("stock-item-form");
+      form?.scrollIntoView({ behavior: "smooth", block: "start" });
+      form?.querySelector<HTMLInputElement>("input")?.focus();
+    });
   }
 
   async function onSubmit(e: FormEvent) {
@@ -154,6 +159,15 @@ export function StockManager({
         </Link>
       </div>
 
+      {isAdmin ? (
+        <div style={{ marginBottom: "1rem" }}>
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
+            + {t.common.new}
+          </button>
+        </div>
+      ) : null}
+
+      {isAdmin && showForm ? (
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{editingId ? t.stock.editTitle : t.stock.addTitle}</h2>
         <form id="stock-item-form" onSubmit={onSubmit} className="row">
@@ -175,9 +189,10 @@ export function StockManager({
           <input name="price" type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
           <input name="description" placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.stock.update : t.stock.add}</button>
-          {editingId ? <button type="button" onClick={resetForm}>{t.stock.cancel}</button> : null}
+          <button type="button" onClick={resetForm}>{t.stock.cancel}</button>
         </form>
       </section>
+      ) : null}
 
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>

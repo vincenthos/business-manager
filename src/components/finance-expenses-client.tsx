@@ -23,6 +23,7 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showForm, setShowForm] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -36,6 +37,7 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
     }
     setDescription("");
     setAmount("");
+    setShowForm(false);
     router.refresh();
   }
 
@@ -51,15 +53,23 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
 
   return (
     <section className="section">
-      <h2 style={{ marginTop: 0 }}>{t.finance.expensesTitle}</h2>
+      <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
+        <h2 style={{ margin: 0 }}>{t.finance.expensesTitle}</h2>
+        <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
+          + {t.common.new}
+        </button>
+      </div>
       {error ? <p className="error" role="alert">{error}</p> : null}
+      {showForm ? (
       <form onSubmit={onSubmit} className="row" style={{ marginBottom: "0.75rem" }}>
         <input name="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         <input name="category" placeholder={t.finance.categoryPlaceholder} value={category} onChange={(e) => setCategory(e.target.value)} required />
         <input name="description" placeholder={t.finance.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 180 }} />
         <input name="amount" type="number" min="0.01" step="0.01" placeholder={t.finance.amountPlaceholder} value={amount} onChange={(e) => setAmount(e.target.value)} required style={{ width: 130 }} />
         <button type="submit" className="btn-primary" disabled={busy}>{t.finance.addExpense}</button>
+        <button type="button" disabled={busy} onClick={() => setShowForm(false)}>{t.common.cancel}</button>
       </form>
+      ) : null}
       <table>
         <thead>
           <tr>

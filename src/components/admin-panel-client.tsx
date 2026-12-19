@@ -62,6 +62,7 @@ export function AdminPanelClient({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showUserForm, setShowUserForm] = useState(false);
 
   async function onCreateUser(e: FormEvent) {
     e.preventDefault();
@@ -77,6 +78,7 @@ export function AdminPanelClient({
     setUsername("");
     setPassword("");
     setRole(Role.USER);
+    setShowUserForm(false);
     setMessage(t.admin.userCreated);
     router.refresh();
   }
@@ -115,7 +117,13 @@ export function AdminPanelClient({
       {message ? <p role="status" className="success">{message}</p> : null}
 
       <section className="section">
-        <h2 style={{ margin: 0 }}>{t.admin.users}</h2>
+        <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
+          <h2 style={{ margin: 0 }}>{t.admin.users}</h2>
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowUserForm((v) => !v)}>
+            + {t.common.new}
+          </button>
+        </div>
+        {showUserForm ? (
         <form onSubmit={onCreateUser} className="row" style={{ marginBottom: "0.75rem" }}>
           <input name="username" placeholder={t.admin.usernamePlaceholder} value={username} onChange={(e) => setUsername(e.target.value)} required />
           <input name="password" type="password" placeholder={t.admin.passwordPlaceholder} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
@@ -124,7 +132,9 @@ export function AdminPanelClient({
             <option value={Role.ADMIN}>ADMIN</option>
           </select>
           <button type="submit" className="btn-primary" disabled={busy}>{t.admin.addUser}</button>
+          <button type="button" disabled={busy} onClick={() => setShowUserForm(false)}>{t.common.cancel}</button>
         </form>
+        ) : null}
         <table>
           <thead>
             <tr>

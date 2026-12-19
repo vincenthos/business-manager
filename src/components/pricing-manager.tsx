@@ -34,8 +34,10 @@ export function PricingManager({
   const [active, setActive] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showForm, setShowForm] = useState(false);
 
   function reset() {
+    setShowForm(false);
     setEditingId(null);
     setName("");
     setPrice("");
@@ -49,9 +51,12 @@ export function PricingManager({
     setPrice(String(p.price));
     setDescription(p.description);
     setActive(p.active);
-    const form = document.getElementById("pricing-form");
-    form?.scrollIntoView({ behavior: "smooth", block: "start" });
-    form?.querySelector<HTMLInputElement>("input")?.focus();
+    setShowForm(true);
+    requestAnimationFrame(() => {
+      const form = document.getElementById("pricing-form");
+      form?.scrollIntoView({ behavior: "smooth", block: "start" });
+      form?.querySelector<HTMLInputElement>("input")?.focus();
+    });
   }
 
   async function onSubmit(e: FormEvent) {
@@ -86,6 +91,14 @@ export function PricingManager({
       {error ? <p className="error" role="alert">{error}</p> : null}
 
       {isAdmin ? (
+        <div style={{ marginBottom: "1rem" }}>
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
+            + {t.common.new}
+          </button>
+        </div>
+      ) : null}
+
+      {isAdmin && showForm ? (
         <section className="section">
           <h2 style={{ marginTop: 0 }}>{editingId ? t.pricing.editTitle : t.pricing.addTitle}</h2>
           <form id="pricing-form" onSubmit={onSubmit} className="row">
@@ -94,7 +107,7 @@ export function PricingManager({
             <input name="description" placeholder={t.pricing.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
             <label className="row"><input name="active" type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> {t.pricing.active}</label>
             <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.pricing.update : t.pricing.add}</button>
-            {editingId ? <button type="button" onClick={reset}>{t.pricing.cancel}</button> : null}
+            <button type="button" onClick={reset}>{t.pricing.cancel}</button>
           </form>
         </section>
       ) : null}

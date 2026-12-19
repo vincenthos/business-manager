@@ -46,6 +46,8 @@ const en = {
   },
   common: {
     back: "Back",
+    new: "New",
+    cancel: "Cancel",
     createInvoice: "Create Invoice",
     search: "Search",
     all: "All",
@@ -381,6 +383,8 @@ const id: Dictionary = {
   },
   common: {
     back: "Kembali",
+    new: "Baru",
+    cancel: "Batal",
     createInvoice: "Buat Faktur",
     search: "Cari",
     all: "Semua",

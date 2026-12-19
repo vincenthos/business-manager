@@ -66,6 +66,19 @@ export async function listServiceRecords(
   return { items, total, page, pageSize };
 }
 
+/** Counts of service records per status, for the vehicles overview. */
+export async function getServiceStatusCounts(): Promise<Record<ServiceStatus, number>> {
+  const grouped = await db.serviceRecord.groupBy({
+    by: ["status"],
+    _count: { _all: true },
+  });
+  const counts = Object.fromEntries(
+    Object.values(ServiceStatus).map((s) => [s, 0])
+  ) as Record<ServiceStatus, number>;
+  for (const group of grouped) counts[group.status] = group._count._all;
+  return counts;
+}
+
 export async function getServiceRecord(id: string) {
   return db.serviceRecord.findUnique({
     where: { id },

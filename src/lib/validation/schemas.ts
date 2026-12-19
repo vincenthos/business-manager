@@ -238,4 +238,5 @@ export const shopSettingsSchema = z.object({
   laborCostPerMin: requiredNumber(z.coerce.number().min(0)).default(0),
   itemMarkupPct: requiredNumber(z.coerce.number().min(0).max(999.99)).default(20),
   invoicePrefix: z.string().trim().min(1).max(10).default("INV"),
+  lotCapacity: requiredNumber(z.coerce.number().int().min(0).max(100000)).default(10),
 });

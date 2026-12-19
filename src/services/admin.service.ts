@@ -142,6 +142,7 @@ export async function updateShopSettings(
     laborCostPerMin: number;
     itemMarkupPct: number;
     invoicePrefix: string;
+    lotCapacity: number;
   },
   actor: Actor
 ) {

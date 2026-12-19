@@ -34,6 +34,7 @@ export default async function AdminPage() {
           laborCostPerMin: Number(settings.laborCostPerMin),
           itemMarkupPct: Number(settings.itemMarkupPct),
           invoicePrefix: settings.invoicePrefix,
+          lotCapacity: settings.lotCapacity,
         }}
         auditLogs={logs.map((l) => ({
           id: l.id,

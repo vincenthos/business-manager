@@ -99,6 +99,7 @@ model ShopSettings {
   laborCostPerMin Decimal  @default(0) @db.Decimal(12, 2)
   itemMarkupPct   Decimal  @default(20) @db.Decimal(5, 2)
   invoicePrefix   String   @default("INV")
+  lotCapacity     Int      @default(10)
   updatedAt       DateTime @updatedAt
 }
 

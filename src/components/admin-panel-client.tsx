@@ -29,6 +29,7 @@ export interface ShopSettingsData {
   laborCostPerMin: number;
   itemMarkupPct: number;
   invoicePrefix: string;
+  lotCapacity: number;
 }
 
 export interface AuditRow {
@@ -203,6 +204,7 @@ export function AdminPanelClient({
             <label>{t.admin.itemMarkup} <input name="markupStr" type="number" min="0" step="0.01" value={markupStr} onChange={(e) => setMarkupStr(e.target.value)} style={{ width: 100 }} /></label>
             <label>{t.admin.timezone} <input name="timezone" value={shop.timezone} onChange={(e) => setShop({ ...shop, timezone: e.target.value })} style={{ width: 150 }} /></label>
             <label>{t.admin.currency} <input name="currency" value={shop.currency} onChange={(e) => setShop({ ...shop, currency: e.target.value })} style={{ width: 75 }} /></label>
+            <label>{t.admin.lotCapacity} <input name="lotCapacity" type="number" min="0" step="1" value={shop.lotCapacity} onChange={(e) => setShop({ ...shop, lotCapacity: Number(e.target.value) || 0 })} style={{ width: 90 }} /></label>
           </div>
           <div>
             <button type="submit" className="btn-primary" disabled={busy}>{t.admin.saveSettings}</button>

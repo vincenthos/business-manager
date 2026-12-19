@@ -19,7 +19,7 @@ export interface StockRow {
   description: string;
 }
 
-export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
+export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow[]; isAdmin: boolean }) {
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -48,6 +48,9 @@ export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
     setPrice(String(item.price));
     setDescription(item.description);
     setError("");
+    const form = document.getElementById("stock-item-form");
+    form?.scrollIntoView({ behavior: "smooth", block: "start" });
+    form?.querySelector<HTMLInputElement>("input")?.focus();
   }
 
   async function onSubmit(e: FormEvent) {
@@ -69,7 +72,9 @@ export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
 
   async function quickAdjust(id: string, delta: number) {
     setError("");
+    setBusy(true);
     const res = await adjustStockAction({ stockItemId: id, delta, note: "Quick adjust" });
+    setBusy(false);
     if (!res.ok) setError(res.error || "Adjustment failed.");
     else router.refresh();
   }
@@ -78,7 +83,9 @@ export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
     if (selected.size === 0) return;
     if (!confirm(`Delete ${selected.size} selected item(s)?`)) return;
     setError("");
+    setBusy(true);
     const res = await deleteStockAction(Array.from(selected));
+    setBusy(false);
     if (!res.ok) setError(res.error || "Delete failed.");
     else {
       setSelected(new Set());
@@ -97,11 +104,11 @@ export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
 
   return (
     <div>
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
 
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{editingId ? "Edit Stock Item" : "Add Stock Item"}</h2>
-        <form onSubmit={onSubmit} className="row">
+        <form id="stock-item-form" onSubmit={onSubmit} className="row">
           <input placeholder="Item name" value={name} onChange={(e) => setName(e.target.value)} required />
           <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)} required />
           <input type="number" min="0" placeholder="Qty" value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
@@ -115,9 +122,9 @@ export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
           <h2 style={{ margin: 0 }}>Inventory ({initialItems.length})</h2>
-          <button type="button" onClick={handleBulkDelete} disabled={selected.size === 0}>
+          {isAdmin ? <button type="button" onClick={handleBulkDelete} disabled={busy || selected.size === 0}>
             Delete Selected ({selected.size})
-          </button>
+          </button> : null}
         </div>
         <table>
           <thead>
@@ -140,6 +147,8 @@ export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
                   <td>
                     <input
                       type="checkbox"
+                      aria-label={"Select " + item.name}
+                      disabled={!isAdmin}
                       checked={selected.has(item.id)}
                       onChange={() => toggleOne(item.id)}
                     />
@@ -149,14 +158,16 @@ export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
                   <td>
                     <div className="row">
                       <span>{item.quantity}</span>
-                      <button type="button" onClick={() => quickAdjust(item.id, -1)}>-1</button>
-                      <button type="button" onClick={() => quickAdjust(item.id, 1)}>+1</button>
+                      {isAdmin ? <>
+                        <button type="button" aria-label={"Decrease " + item.name} disabled={busy} onClick={() => quickAdjust(item.id, -1)}>-1</button>
+                        <button type="button" aria-label={"Increase " + item.name} disabled={busy} onClick={() => quickAdjust(item.id, 1)}>+1</button>
+                      </> : null}
                     </div>
                   </td>
                   <td>{formatRupiah(item.price)}</td>
                   <td>{item.description}</td>
                   <td>
-                    <button type="button" onClick={() => startEdit(item)}>Edit</button>
+                    {isAdmin ? <button type="button" disabled={busy} onClick={() => startEdit(item)}>Edit</button> : <span className="muted">Read-only</span>}
                   </td>
                 </tr>
               ))

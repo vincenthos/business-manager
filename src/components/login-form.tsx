@@ -20,9 +20,9 @@ export function LoginForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const data = await res.json();
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {
-        setError(data.error || "Login failed.");
+        setError(data?.error || (res.status >= 500 ? "Server error. Please try again." : "Login failed."));
         return;
       }
       router.push("/");
@@ -36,7 +36,7 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} style={{ display: "grid", gap: "0.75rem" }}>
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
       <label style={{ display: "grid", gap: "0.25rem" }}>
         <span>Username</span>
         <input

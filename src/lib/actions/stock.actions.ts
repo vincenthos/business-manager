@@ -1,9 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
-import { getErrorMessage } from "@/lib/errors";
-import { stockAdjustSchema, stockItemSchema } from "@/lib/validation/schemas";
+import { requireAdmin } from "@/lib/auth";
+import {
+  getErrorCode,
+  getErrorMessage,
+  getErrorStatusCode,
+  validationActionError,
+} from "@/lib/errors";
+import {
+  stockAdjustSchema,
+  stockDeleteSchema,
+  stockItemSchema,
+} from "@/lib/validation/schemas";
 import {
   adjustStockItem,
   createStockItem,
@@ -14,21 +23,30 @@ import {
 export interface ActionResult<T = void> {
   ok: boolean;
   error?: string;
+  code?: string;
+  statusCode?: number;
   data?: T;
+}
+
+function fail<T>(err: unknown): ActionResult<T> {
+  return {
+    ok: false,
+    error: getErrorMessage(err),
+    code: getErrorCode(err),
+    statusCode: getErrorStatusCode(err),
+  };
 }
 
 export async function createStockAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   try {
-    const user = await requireUser();
+    const actor = await requireAdmin();
     const parsed = stockItemSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid stock data." };
-    }
-    const item = await createStockItem(parsed.data, user.id);
+    if (!parsed.success) return validationActionError(parsed.error);
+    const item = await createStockItem(parsed.data, actor);
     revalidatePath("/stock");
     return { ok: true, data: { id: item.id } };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
@@ -37,43 +55,40 @@ export async function updateStockAction(
   input: unknown
 ): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const actor = await requireAdmin();
     const parsed = stockItemSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid stock data." };
-    }
-    await updateStockItem(id, parsed.data, user.id);
+    if (!parsed.success) return validationActionError(parsed.error);
+    await updateStockItem(id, parsed.data, actor);
     revalidatePath("/stock");
     revalidatePath(`/stock/${id}`);
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
 export async function adjustStockAction(input: unknown): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const actor = await requireAdmin();
     const parsed = stockAdjustSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid adjustment." };
-    }
-    await adjustStockItem(parsed.data.stockItemId, parsed.data.delta, parsed.data.note, user.id);
+    if (!parsed.success) return validationActionError(parsed.error);
+    await adjustStockItem(parsed.data.stockItemId, parsed.data.delta, parsed.data.note, actor);
     revalidatePath("/stock");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
 export async function deleteStockAction(ids: string[]): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    if (!ids.length) return { ok: false, error: "No items selected." };
-    await deleteStockItems(ids, user.id);
+    const actor = await requireAdmin();
+    const parsed = stockDeleteSchema.safeParse({ ids });
+    if (!parsed.success) return validationActionError(parsed.error);
+    await deleteStockItems(parsed.data.ids, actor);
     revalidatePath("/stock");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }

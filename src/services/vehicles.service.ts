@@ -1,32 +1,69 @@
-import { ServiceStatus, StockMovementType, TimelineEntryType } from "@prisma/client";
+import { Prisma, ServiceStatus, StockMovementType, TimelineEntryType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { normalizePlate } from "@/lib/format";
 import { logAudit } from "@/lib/audit";
-import { adjustStockQuantityTx } from "@/services/stock.service";
+import { assertAdmin, type Actor } from "@/lib/auth";
+import { adjustStockQuantityTx, normalizePage, type PageParams, type PagedResult } from "@/services/stock.service";
 
-export async function listServiceRecords(status?: ServiceStatus, search?: string) {
+/** Legal service-record status transitions (PU is terminal). */
+export const SERVICE_TRANSITIONS: Record<ServiceStatus, ServiceStatus[]> = {
+  [ServiceStatus.OQ]: [ServiceStatus.IP],
+  [ServiceStatus.IP]: [ServiceStatus.DN, ServiceStatus.OQ],
+  [ServiceStatus.DN]: [ServiceStatus.PU, ServiceStatus.IP],
+  [ServiceStatus.PU]: [],
+};
+
+export function assertServiceTransition(from: ServiceStatus, to: ServiceStatus): void {
+  if (from === to) return;
+  if (!SERVICE_TRANSITIONS[from].includes(to)) {
+    throw new AppError(`Cannot move a service record from ${from} to ${to}.`, 409);
+  }
+}
+
+type ServiceRecordWithRelations = Prisma.ServiceRecordGetPayload<{
+  include: {
+    vehicle: { include: { customer: true } };
+    _count: { select: { timeline: true; invoices: true } };
+  };
+}>;
+
+export async function listServiceRecords(
+  status?: ServiceStatus,
+  search?: string,
+  params?: PageParams
+): Promise<PagedResult<ServiceRecordWithRelations>> {
   const q = search?.trim();
-  return db.serviceRecord.findMany({
-    where: {
-      ...(status ? { status } : {}),
-      ...(q
-        ? {
-            OR: [
-              { vehicle: { plate: { contains: q, mode: "insensitive" } } },
-              { vehicle: { brand: { contains: q, mode: "insensitive" } } },
-              { vehicle: { customer: { name: { contains: q, mode: "insensitive" } } } },
-              { concern: { contains: q, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    },
-    include: {
-      vehicle: { include: { customer: true } },
-      _count: { select: { timeline: true, invoices: true } },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const { page, pageSize, skip } = normalizePage(params, 25);
+  const where = {
+    ...(status ? { status } : {}),
+    ...(q
+      ? {
+          OR: [
+            { vehicle: { plate: { contains: q, mode: "insensitive" as const } } },
+            { vehicle: { brand: { contains: q, mode: "insensitive" as const } } },
+            { vehicle: { customer: { name: { contains: q, mode: "insensitive" as const } } } },
+            { concern: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [items, total] = await Promise.all([
+    db.serviceRecord.findMany({
+      where,
+      include: {
+        vehicle: { include: { customer: true } },
+        _count: { select: { timeline: true, invoices: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: pageSize,
+    }),
+    db.serviceRecord.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize };
 }
 
 export async function getServiceRecord(id: string) {
@@ -60,72 +97,93 @@ export async function createServiceRecord(
     findings: string;
     handled: string;
   },
-  userId: string
+  actor: Actor
 ) {
   const plate = normalizePlate(data.plate);
 
-  const record = await db.$transaction(async (tx) => {
-    const existingVehicle = await tx.vehicle.findUnique({
-      where: { plate },
-      include: { customer: true },
+  const attempt = () =>
+    db.$transaction(async (tx) => {
+      const existingVehicle = await tx.vehicle.findUnique({
+        where: { plate },
+        include: { customer: true },
+      });
+
+      let vehicleId: string;
+      if (existingVehicle) {
+        // Only overwrite with non-empty values: re-registering a plate
+        // must never blank out known customer/vehicle details.
+        await tx.customer.update({
+          where: { id: existingVehicle.customerId },
+          data: {
+            ...(data.ownerName.trim() ? { name: data.ownerName } : {}),
+            ...(data.ownerAddress.trim() ? { address: data.ownerAddress } : {}),
+            ...(data.ownerContact.trim() ? { contact: data.ownerContact } : {}),
+          },
+        });
+        await tx.vehicle.update({
+          where: { id: existingVehicle.id },
+          data: {
+            ...(data.brand.trim() ? { brand: data.brand } : {}),
+            ...(data.type.trim() ? { type: data.type } : {}),
+            ...(data.color.trim() ? { color: data.color } : {}),
+          },
+        });
+        vehicleId = existingVehicle.id;
+      } else {
+        const customer = await tx.customer.create({
+          data: {
+            name: data.ownerName,
+            address: data.ownerAddress,
+            contact: data.ownerContact,
+          },
+        });
+        const vehicle = await tx.vehicle.create({
+          data: {
+            plate,
+            brand: data.brand,
+            type: data.type,
+            color: data.color,
+            customerId: customer.id,
+          },
+        });
+        vehicleId = vehicle.id;
+      }
+
+      const record = await tx.serviceRecord.create({
+        data: {
+          vehicleId,
+          status: data.status,
+          concern: data.concern,
+          findings: data.findings,
+          handled: data.handled,
+        },
+        include: { vehicle: { include: { customer: true } } },
+      });
+
+      await logAudit(
+        {
+          userId: actor.id,
+          ip: actor.ip,
+          action: "SERVICE_RECORD_CREATED",
+          entityType: "ServiceRecord",
+          entityId: record.id,
+          metadata: { plate, status: record.status },
+        },
+        tx
+      );
+      return record;
     });
 
-    let vehicleId: string;
-    if (existingVehicle) {
-      await tx.customer.update({
-        where: { id: existingVehicle.customerId },
-        data: {
-          name: data.ownerName,
-          address: data.ownerAddress,
-          contact: data.ownerContact,
-        },
-      });
-      await tx.vehicle.update({
-        where: { id: existingVehicle.id },
-        data: { brand: data.brand, type: data.type, color: data.color },
-      });
-      vehicleId = existingVehicle.id;
-    } else {
-      const customer = await tx.customer.create({
-        data: {
-          name: data.ownerName,
-          address: data.ownerAddress,
-          contact: data.ownerContact,
-        },
-      });
-      const vehicle = await tx.vehicle.create({
-        data: {
-          plate,
-          brand: data.brand,
-          type: data.type,
-          color: data.color,
-          customerId: customer.id,
-        },
-      });
-      vehicleId = vehicle.id;
+  try {
+    return await attempt();
+  } catch (err) {
+    // Concurrent registration of the same plate can race the unique constraint;
+    // retry once so the second attempt finds and reuses the winning vehicle.
+    if (err instanceof Error && "code" in err && (err as { code?: unknown }).code === "P2002") {
+      return attempt();
     }
-
-    return tx.serviceRecord.create({
-      data: {
-        vehicleId,
-        status: data.status,
-        concern: data.concern,
-        findings: data.findings,
-        handled: data.handled,
-      },
-      include: { vehicle: { include: { customer: true } } },
-    });
-  });
-
-  await logAudit({
-    userId,
-    action: "SERVICE_RECORD_CREATED",
-    entityType: "ServiceRecord",
-    entityId: record.id,
-    metadata: { plate, status: record.status },
-  });
-
-  return record;
+    throw err;
+  }
 }
 
 export async function updateServiceRecord(
@@ -136,57 +194,120 @@ export async function updateServiceRecord(
     findings: string;
     handled: string;
   },
-  userId: string
+  actor: Actor
 ) {
-  const existing = await db.serviceRecord.findUnique({ where: { id } });
-  if (!existing) throw new AppError("Service record not found.", 404);
+  return db.$transaction(async (tx) => {
+    const existing = await tx.serviceRecord.findUnique({ where: { id } });
+    if (!existing) throw new AppError("Service record not found.", 404);
+    assertServiceTransition(existing.status, data.status);
 
-  const updated = await db.serviceRecord.update({
-    where: { id },
-    data: {
-      status: data.status,
-      concern: data.concern,
-      findings: data.findings,
-      handled: data.handled,
-    },
+    const updated = await tx.serviceRecord.updateMany({
+      where: { id, status: existing.status },
+      data: {
+        status: data.status,
+        concern: data.concern,
+        findings: data.findings,
+        handled: data.handled,
+      },
+    });
+    if (updated.count !== 1) {
+      throw new AppError("Service record was changed by someone else. Refresh and try again.", 409);
+    }
+
+    const result = await tx.serviceRecord.findUniqueOrThrow({ where: { id } });
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "SERVICE_RECORD_UPDATED",
+        entityType: "ServiceRecord",
+        entityId: id,
+        metadata: { fromStatus: existing.status, toStatus: result.status },
+      },
+      tx
+    );
+    return result;
   });
-
-  await logAudit({
-    userId,
-    action: "SERVICE_RECORD_UPDATED",
-    entityType: "ServiceRecord",
-    entityId: id,
-    metadata: { fromStatus: existing.status, toStatus: updated.status },
-  });
-
-  return updated;
 }
 
 export async function bulkUpdateServiceStatus(
   ids: string[],
   status: ServiceStatus,
-  userId: string
+  actor: Actor
 ) {
-  const result = await db.serviceRecord.updateMany({
-    where: { id: { in: ids } },
-    data: { status },
+  assertAdmin(actor);
+
+  return db.$transaction(async (tx) => {
+    const records = await tx.serviceRecord.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, status: true },
+    });
+    if (records.length !== ids.length) {
+      throw new AppError("One or more selected service records no longer exist.", 404);
+    }
+    for (const record of records) {
+      assertServiceTransition(record.status, status);
+    }
+
+    const result = await tx.serviceRecord.updateMany({
+      where: { id: { in: ids } },
+      data: { status },
+    });
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "SERVICE_BULK_STATUS_UPDATED",
+        entityType: "ServiceRecord",
+        metadata: { ids, status, count: result.count },
+      },
+      tx
+    );
+    return result.count;
   });
-  await logAudit({
-    userId,
-    action: "SERVICE_BULK_STATUS_UPDATED",
-    entityType: "ServiceRecord",
-    metadata: { ids, status, count: result.count },
-  });
-  return result.count;
 }
 
-export async function deleteServiceRecord(id: string, userId: string) {
-  await db.serviceRecord.delete({ where: { id } });
-  await logAudit({
-    userId,
-    action: "SERVICE_RECORD_DELETED",
-    entityType: "ServiceRecord",
-    entityId: id,
+export async function deleteServiceRecord(id: string, actor: Actor) {
+  assertAdmin(actor);
+
+  await db.$transaction(async (tx) => {
+    const record = await tx.serviceRecord.findUnique({
+      where: { id },
+      include: {
+        timeline: {
+          where: { type: TimelineEntryType.PART },
+          select: { stockItemId: true, quantity: true },
+        },
+      },
+    });
+    if (!record) throw new AppError("Service record not found.", 404);
+
+    // Restore parts consumed by this record before the cascade deletes them.
+    for (const entry of record.timeline) {
+      if (entry.stockItemId && entry.quantity > 0) {
+        await adjustStockQuantityTx(tx, {
+          stockItemId: entry.stockItemId,
+          delta: entry.quantity,
+          type: StockMovementType.MANUAL_ADJUST,
+          note: `Restored from deleted service record ${id}`,
+          refType: "ServiceRecord",
+          refId: id,
+          userId: actor.id,
+        });
+      }
+    }
+
+    await tx.serviceRecord.delete({ where: { id } });
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "SERVICE_RECORD_DELETED",
+        entityType: "ServiceRecord",
+        entityId: id,
+      },
+      tx
+    );
   });
 }
 
@@ -200,11 +321,24 @@ export async function addTimelineEntry(
     quantity: number;
     unitPrice: number;
   },
-  userId: string
+  actor: Actor
 ) {
-  const entry = await db.$transaction(async (tx) => {
+  if (data.type === TimelineEntryType.PART && !data.stockItemId) {
+    throw new AppError("Part entries require a stock item.", 400);
+  }
+  if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
+    throw new AppError("Labor entries require at least 1 minute.", 400);
+  }
+
+  return db.$transaction(async (tx) => {
     const sr = await tx.serviceRecord.findUnique({ where: { id: data.serviceRecordId } });
     if (!sr) throw new AppError("Service record not found.", 404);
+    if (sr.status === ServiceStatus.DN || sr.status === ServiceStatus.PU) {
+      throw new AppError(
+        "This record is already done/picked up. Move it back to In Progress before adding entries.",
+        400
+      );
+    }
 
     let unitPrice = data.unitPrice;
     let description = data.description;
@@ -217,37 +351,48 @@ export async function addTimelineEntry(
         note: `Used in service record ${data.serviceRecordId}`,
         refType: "ServiceRecord",
         refId: data.serviceRecordId,
-        userId,
+        userId: actor.id,
       });
       if (!unitPrice) unitPrice = Number(stock.price);
       if (!description.trim()) description = stock.name;
     }
 
-    return tx.timelineEntry.create({
+    if (data.type === TimelineEntryType.LABOR && !unitPrice && data.minutes) {
+      const shop = await tx.shopSettings.findUnique({ where: { id: 1 } });
+      const rate = Number(shop?.laborCostPerMin ?? 0);
+      if (rate > 0) {
+        unitPrice = Math.round(data.minutes * rate * 100) / 100;
+      }
+    }
+
+    const entry = await tx.timelineEntry.create({
       data: {
         serviceRecordId: data.serviceRecordId,
         type: data.type,
         description,
         minutes: data.type === TimelineEntryType.LABOR ? data.minutes ?? 0 : null,
         stockItemId: data.type === TimelineEntryType.PART ? data.stockItemId ?? null : null,
-        quantity: data.quantity,
+        quantity: data.type === TimelineEntryType.LABOR ? 1 : data.quantity,
         unitPrice,
       },
     });
-  });
 
-  await logAudit({
-    userId,
-    action: "TIMELINE_ENTRY_ADDED",
-    entityType: "TimelineEntry",
-    entityId: entry.id,
-    metadata: { serviceRecordId: data.serviceRecordId, type: data.type, quantity: data.quantity },
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "TIMELINE_ENTRY_ADDED",
+        entityType: "TimelineEntry",
+        entityId: entry.id,
+        metadata: { serviceRecordId: data.serviceRecordId, type: data.type, quantity: entry.quantity },
+      },
+      tx
+    );
+    return entry;
   });
-
-  return entry;
 }
 
-export async function deleteTimelineEntry(entryId: string, userId: string) {
+export async function deleteTimelineEntry(entryId: string, actor: Actor) {
   await db.$transaction(async (tx) => {
     const entry = await tx.timelineEntry.findUnique({ where: { id: entryId } });
     if (!entry) throw new AppError("Timeline entry not found.", 404);
@@ -260,17 +405,20 @@ export async function deleteTimelineEntry(entryId: string, userId: string) {
         note: `Restored from deleted timeline entry ${entry.id}`,
         refType: "ServiceRecord",
         refId: entry.serviceRecordId,
-        userId,
+        userId: actor.id,
       });
     }
 
     await tx.timelineEntry.delete({ where: { id: entryId } });
-  });
-
-  await logAudit({
-    userId,
-    action: "TIMELINE_ENTRY_DELETED",
-    entityType: "TimelineEntry",
-    entityId: entryId,
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "TIMELINE_ENTRY_DELETED",
+        entityType: "TimelineEntry",
+        entityId: entryId,
+      },
+      tx
+    );
   });
 }

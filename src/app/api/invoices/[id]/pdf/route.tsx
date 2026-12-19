@@ -2,7 +2,8 @@ import React from "react";
 import { NextRequest, NextResponse } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { requireAdmin } from "@/lib/auth";
-import { AppError } from "@/lib/errors";
+import { logAudit } from "@/lib/audit";
+import { AppError, getErrorMessage, getErrorStatusCode } from "@/lib/errors";
 import { getInvoice } from "@/services/invoice.service";
 import { InvoicePdfDocument } from "@/lib/pdf/invoice-document";
 
@@ -11,12 +12,21 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireAdmin();
+    const actor = await requireAdmin();
     const { id } = await context.params;
     const invoice = await getInvoice(id);
     if (!invoice) {
       return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
     }
+
+    await logAudit({
+      userId: actor.id,
+      ip: actor.ip,
+      action: "INVOICE_PDF_DOWNLOADED",
+      entityType: "Invoice",
+      entityId: invoice.id,
+      metadata: { invoiceNumber: invoice.invoiceNumber, status: invoice.status },
+    });
 
     const buffer = await renderToBuffer(<InvoicePdfDocument invoice={invoice} />);
     const filename = `${invoice.invoiceNumber.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
@@ -34,6 +44,9 @@ export async function GET(
       return NextResponse.json({ error: err.message }, { status: err.statusCode });
     }
     console.error("PDF generation error:", err);
-    return NextResponse.json({ error: "Failed to generate PDF." }, { status: 500 });
+    return NextResponse.json(
+      { error: getErrorMessage(err) },
+      { status: getErrorStatusCode(err) }
+    );
   }
 }

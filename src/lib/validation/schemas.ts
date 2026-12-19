@@ -1,6 +1,31 @@
 import { z } from "zod";
 import { InvoiceItemType, Role, ServiceStatus, TimelineEntryType } from "@prisma/client";
 
+/**
+ * Required numeric input that rejects empty strings instead of silently
+ * coercing "" to 0 (z.coerce.number("") === 0 is a footgun in our forms).
+ * Accepts numbers or non-empty numeric strings; checks live on the inner schema.
+ */
+function requiredNumber(inner: z.ZodNumber) {
+  return z
+    .union([z.number(), z.string().trim().min(1, "This field is required")])
+    .transform((v) => Number(v))
+    .pipe(inner);
+}
+
+/** `YYYY-MM-DD` that is also a real calendar date (rejects 2026-02-30 etc.). */
+const dateString = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD")
+  .refine((v) => {
+    const d = new Date(`${v}T00:00:00.000Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+  }, "Invalid calendar date");
+
+/** bcrypt silently truncates at 72 bytes — reject longer passwords instead. */
+const hasPasswordByteLengthOk = (v: string) =>
+  new TextEncoder().encode(v).length <= 72;
+
 export const loginSchema = z.object({
   username: z.string().trim().min(1, "Username is required").max(100),
   password: z.string().min(1, "Password is required").max(200),
@@ -10,25 +35,34 @@ export const createUserSchema = z.object({
   username: z
     .string()
     .trim()
+    .toLowerCase()
     .min(3, "Username must be at least 3 characters")
     .max(50)
-    .regex(/^[a-zA-Z0-9._-]+$/, "Username may only contain letters, numbers, ., _, -"),
-  password: z.string().min(8, "Password must be at least 8 characters").max(200),
+    .regex(/^[a-z0-9._-]+$/, "Username may only contain letters, numbers, ., _, -"),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(200)
+    .refine(hasPasswordByteLengthOk, "Password must be at most 72 bytes"),
   role: z.nativeEnum(Role).default(Role.USER),
 });
 
 export const stockItemSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(200),
   category: z.string().trim().min(1).max(100).default("General"),
-  quantity: z.coerce.number().int().min(0, "Quantity cannot be negative"),
-  price: z.coerce.number().min(0, "Price cannot be negative"),
+  quantity: requiredNumber(z.coerce.number().int().min(0, "Quantity cannot be negative")),
+  price: requiredNumber(z.coerce.number().min(0, "Price cannot be negative")),
   description: z.string().trim().max(1000).default(""),
 });
 
 export const stockAdjustSchema = z.object({
   stockItemId: z.string().min(1),
-  delta: z.coerce.number().int().refine((v) => v !== 0, "Adjustment cannot be zero"),
+  delta: requiredNumber(z.coerce.number().int()).refine((v) => v !== 0, "Adjustment cannot be zero"),
   note: z.string().trim().max(500).default(""),
+});
+
+export const stockDeleteSchema = z.object({
+  ids: z.array(z.string().min(1)).min(1, "No items selected.").max(100),
 });
 
 export const createServiceRecordSchema = z.object({
@@ -53,23 +87,40 @@ export const updateServiceRecordSchema = z.object({
 });
 
 export const bulkStatusSchema = z.object({
-  ids: z.array(z.string().min(1)).min(1),
+  ids: z.array(z.string().min(1)).min(1, "Select at least one record.").max(100),
   status: z.nativeEnum(ServiceStatus),
 });
 
-export const timelineEntrySchema = z.object({
-  serviceRecordId: z.string().min(1),
-  type: z.nativeEnum(TimelineEntryType),
-  description: z.string().trim().min(1, "Description is required").max(500),
-  minutes: z.coerce.number().int().min(0).optional(),
-  stockItemId: z.string().optional().nullable(),
-  quantity: z.coerce.number().int().min(1).default(1),
-  unitPrice: z.coerce.number().min(0).default(0),
-});
+export const timelineEntrySchema = z
+  .object({
+    serviceRecordId: z.string().min(1),
+    type: z.nativeEnum(TimelineEntryType),
+    description: z.string().trim().min(1, "Description is required").max(500),
+    minutes: requiredNumber(z.coerce.number().int().min(0)).optional(),
+    stockItemId: z.string().optional().nullable(),
+    quantity: requiredNumber(z.coerce.number().int().min(1)).default(1),
+    unitPrice: requiredNumber(z.coerce.number().min(0)).default(0),
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === TimelineEntryType.PART && !data.stockItemId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["stockItemId"],
+        message: "Select a stock item for part entries.",
+      });
+    }
+    if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["minutes"],
+        message: "Labor entries need at least 1 minute.",
+      });
+    }
+  });
 
 export const standardPriceSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(200),
-  price: z.coerce.number().min(0, "Price cannot be negative"),
+  price: requiredNumber(z.coerce.number().min(0, "Price cannot be negative")),
   description: z.string().trim().max(1000).default(""),
   active: z.boolean().default(true),
 });
@@ -77,15 +128,15 @@ export const standardPriceSchema = z.object({
 export const invoiceItemInputSchema = z.object({
   type: z.nativeEnum(InvoiceItemType).default(InvoiceItemType.SERVICE),
   description: z.string().trim().min(1, "Item description is required").max(500),
-  quantity: z.coerce.number().int().min(1, "Quantity must be at least 1"),
-  unitPrice: z.coerce.number().min(0, "Unit price cannot be negative"),
+  quantity: requiredNumber(z.coerce.number().int().min(1, "Quantity must be at least 1")),
+  unitPrice: requiredNumber(z.coerce.number().min(0, "Unit price cannot be negative")),
   stockItemId: z.string().optional().nullable(),
 });
 
 export const saveInvoiceSchema = z.object({
   id: z.string().optional(),
   serviceRecordId: z.string().optional().nullable(),
-  date: z.string().min(1, "Invoice date is required"),
+  date: dateString,
   customerName: z.string().trim().min(1, "Customer name is required").max(200),
   customerAddress: z.string().trim().max(500).default(""),
   customerContact: z.string().trim().max(100).default(""),
@@ -94,16 +145,19 @@ export const saveInvoiceSchema = z.object({
   vehicleType: z.string().trim().max(100).default(""),
   vehicleColor: z.string().trim().max(50).default(""),
   notes: z.string().trim().max(2000).default(""),
-  discount: z.coerce.number().min(0).default(0),
-  tax: z.coerce.number().min(0).default(0),
-  items: z.array(invoiceItemInputSchema).min(1, "At least one line item is required"),
+  discount: requiredNumber(z.coerce.number().min(0)).default(0),
+  tax: requiredNumber(z.coerce.number().min(0)).default(0),
+  items: z
+    .array(invoiceItemInputSchema)
+    .min(1, "At least one line item is required")
+    .max(200, "Too many line items"),
 });
 
 export const expenseSchema = z.object({
-  date: z.string().min(1, "Date is required"),
+  date: dateString,
   category: z.string().trim().min(1).max(100).default("General"),
   description: z.string().trim().min(1, "Description is required").max(500),
-  amount: z.coerce.number().positive("Amount must be greater than zero"),
+  amount: requiredNumber(z.coerce.number().positive("Amount must be greater than zero")),
 });
 
 export const shopSettingsSchema = z.object({
@@ -113,7 +167,7 @@ export const shopSettingsSchema = z.object({
   phone: z.string().trim().max(100).default(""),
   timezone: z.string().trim().min(1).max(100).default("Asia/Jakarta"),
   currency: z.string().trim().min(3).max(10).default("IDR"),
-  laborCostPerMin: z.coerce.number().min(0).default(0),
-  itemMarkupPct: z.coerce.number().min(0).max(1000).default(20),
+  laborCostPerMin: requiredNumber(z.coerce.number().min(0)).default(0),
+  itemMarkupPct: requiredNumber(z.coerce.number().min(0).max(999.99)).default(20),
   invoicePrefix: z.string().trim().min(1).max(10).default("INV"),
 });

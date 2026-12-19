@@ -1,50 +1,80 @@
 import { db } from "@/lib/db";
+import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
+import { assertAdmin, type Actor } from "@/lib/auth";
 
 export async function listStandardPrices(includeInactive = true) {
   return db.standardPrice.findMany({
     where: includeInactive ? undefined : { active: true },
     orderBy: { name: "asc" },
+    take: 500,
   });
 }
 
 export async function createStandardPrice(
   data: { name: string; price: number; description: string; active: boolean },
-  userId: string
+  actor: Actor
 ) {
-  const created = await db.standardPrice.create({ data });
-  await logAudit({
-    userId,
-    action: "PRICING_CREATED",
-    entityType: "StandardPrice",
-    entityId: created.id,
-    metadata: { name: created.name, price: Number(created.price) },
+  assertAdmin(actor);
+
+  return db.$transaction(async (tx) => {
+    const created = await tx.standardPrice.create({ data });
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "PRICING_CREATED",
+        entityType: "StandardPrice",
+        entityId: created.id,
+        metadata: { name: created.name, price: Number(created.price) },
+      },
+      tx
+    );
+    return created;
   });
-  return created;
 }
 
 export async function updateStandardPrice(
   id: string,
   data: { name: string; price: number; description: string; active: boolean },
-  userId: string
+  actor: Actor
 ) {
-  const updated = await db.standardPrice.update({ where: { id }, data });
-  await logAudit({
-    userId,
-    action: "PRICING_UPDATED",
-    entityType: "StandardPrice",
-    entityId: id,
-    metadata: { name: updated.name, price: Number(updated.price) },
+  assertAdmin(actor);
+
+  return db.$transaction(async (tx) => {
+    const existing = await tx.standardPrice.findUnique({ where: { id } });
+    if (!existing) throw new AppError("Standard price not found.", 404);
+    const updated = await tx.standardPrice.update({ where: { id }, data });
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "PRICING_UPDATED",
+        entityType: "StandardPrice",
+        entityId: id,
+        metadata: { name: updated.name, price: Number(updated.price) },
+      },
+      tx
+    );
+    return updated;
   });
-  return updated;
 }
 
-export async function deleteStandardPrice(id: string, userId: string) {
-  await db.standardPrice.delete({ where: { id } });
-  await logAudit({
-    userId,
-    action: "PRICING_DELETED",
-    entityType: "StandardPrice",
-    entityId: id,
+export async function deleteStandardPrice(id: string, actor: Actor) {
+  assertAdmin(actor);
+
+  await db.$transaction(async (tx) => {
+    const deleted = await tx.standardPrice.deleteMany({ where: { id } });
+    if (deleted.count !== 1) throw new AppError("Standard price not found.", 404);
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "PRICING_DELETED",
+        entityType: "StandardPrice",
+        entityId: id,
+      },
+      tx
+    );
   });
 }

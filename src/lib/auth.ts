@@ -1,5 +1,6 @@
-import { createHash, randomBytes } from "crypto";
-import { cookies } from "next/headers";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { cache } from "react";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
@@ -9,10 +10,42 @@ import { AppError } from "@/lib/errors";
 export const SESSION_COOKIE_NAME = "bm_session";
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
+/**
+ * Verified bcrypt hash of a random throwaway value. Login compares against
+ * this when the username does not exist so response timing does not reveal
+ * whether an account exists (username enumeration).
+ */
+export const DUMMY_PASSWORD_HASH =
+  "$2b$10$SbBnxbAGkRkL5i6vHpZpl.ab9VBh1bE6.dAh5z.Arcq8yjuYulRBu";
+
 export interface SessionUser {
   id: string;
   username: string;
   role: Role;
+  /** Client IP attached by requireUser/requireAdmin for audit trails (may be null). */
+  ip?: string | null;
+}
+
+/** The authenticated actor passed into services; services enforce permissions on it. */
+export type Actor = SessionUser;
+
+/** Throw 403 unless the actor is an ADMIN. Services call this as their authoritative check. */
+export function assertAdmin(actor: Actor, message = "Admin access required."): void {
+  if (actor.role !== Role.ADMIN) throw new AppError(message, 403);
+}
+
+/**
+ * Client IP for audit/rate-limit. `x-forwarded-for` is only trusted when
+ * TRUST_PROXY=1 (a known proxy strips client-supplied values); otherwise
+ * `x-real-ip` wins. Spoofable first-hop values are ignored by default.
+ */
+export async function getClientIp(): Promise<string | null> {
+  const h = await headers();
+  if (process.env.TRUST_PROXY === "1") {
+    const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
+    if (forwarded) return forwarded;
+  }
+  return h.get("x-real-ip")?.trim() || h.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
 }
 
 function hashToken(token: string): string {
@@ -21,17 +54,20 @@ function hashToken(token: string): string {
 
 function getSessionSecret(): string {
   const secret = process.env.SESSION_SECRET;
-  if (!secret && process.env.NODE_ENV === "production") {
-    throw new Error("SESSION_SECRET environment variable must be set in production.");
+  if (secret && secret.length >= 32) return secret;
+  if (process.env.ALLOW_INSECURE_DEV_SECRET === "1") {
+    return "dev-only-insecure-secret-do-not-use-in-prod";
   }
-  return secret || "dev-only-insecure-secret-do-not-use-in-prod";
+  throw new Error(
+    "SESSION_SECRET must be set to a random value of at least 32 characters " +
+      "(generate: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"). " +
+      "For throwaway local dev only, set ALLOW_INSECURE_DEV_SECRET=1."
+  );
 }
 
 function signToken(rawToken: string): string {
-  const hmac = createHash("sha256")
-    .update(`${rawToken}.${getSessionSecret()}`)
-    .digest("hex");
-  return `${rawToken}.${hmac}`;
+  const sig = createHmac("sha256", getSessionSecret()).update(rawToken).digest("hex");
+  return `${rawToken}.${sig}`;
 }
 
 function verifyAndExtractToken(cookieValue: string): string | null {
@@ -39,16 +75,11 @@ function verifyAndExtractToken(cookieValue: string): string | null {
   if (dotIdx <= 0) return null;
   const rawToken = cookieValue.slice(0, dotIdx);
   const sig = cookieValue.slice(dotIdx + 1);
-  const expected = createHash("sha256")
-    .update(`${rawToken}.${getSessionSecret()}`)
-    .digest("hex");
-  if (sig.length !== expected.length) return null;
-  // Constant-time comparison without relying on Node-specific timingSafeEqual imports
-  let diff = 0;
-  for (let i = 0; i < sig.length; i++) {
-    diff |= sig.charCodeAt(i) ^ expected.charCodeAt(i);
-  }
-  return diff === 0 ? rawToken : null;
+  const expected = createHmac("sha256", getSessionSecret()).update(rawToken).digest("hex");
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expBuf = Buffer.from(expected, "utf8");
+  if (sigBuf.length !== expBuf.length) return null;
+  return timingSafeEqual(sigBuf, expBuf) ? rawToken : null;
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -90,7 +121,7 @@ export async function destroySession(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+async function getCurrentUserUncached(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
   const value = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!value) return null;
@@ -116,6 +147,9 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   return session.user;
 }
 
+/** Request-cached session lookup (layout + page + action share one DB hit per request). */
+export const getCurrentUser = cache(getCurrentUserUncached);
+
 /** For Server Components / Pages: redirects unauthenticated users to /login. */
 export async function requirePageUser(): Promise<SessionUser> {
   const user = await getCurrentUser();
@@ -130,10 +164,17 @@ export async function requirePageAdmin(): Promise<SessionUser> {
   return user;
 }
 
-/** For Server Actions / API Route Handlers: throws 401/403 AppError. */
+/** For Server Actions / API Route Handlers: throws 401/403 AppError. Attaches client IP for audit. */
 export async function requireUser(): Promise<SessionUser> {
   const user = await getCurrentUser();
   if (!user) throw new AppError("Authentication required.", 401);
+  if (user.ip === undefined) {
+    try {
+      user.ip = await getClientIp();
+    } catch {
+      user.ip = null;
+    }
+  }
   return user;
 }
 

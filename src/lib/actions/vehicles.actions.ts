@@ -1,8 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/auth";
-import { getErrorMessage } from "@/lib/errors";
+import { requireAdmin, requireUser } from "@/lib/auth";
+import {
+  getErrorCode,
+  getErrorMessage,
+  getErrorStatusCode,
+  validationActionError,
+} from "@/lib/errors";
 import {
   bulkStatusSchema,
   createServiceRecordSchema,
@@ -19,20 +24,27 @@ import {
 } from "@/services/vehicles.service";
 import type { ActionResult } from "@/lib/actions/stock.actions";
 
+function fail<T>(err: unknown): ActionResult<T> {
+  return {
+    ok: false,
+    error: getErrorMessage(err),
+    code: getErrorCode(err),
+    statusCode: getErrorStatusCode(err),
+  };
+}
+
 export async function createServiceRecordAction(
   input: unknown
 ): Promise<ActionResult<{ id: string }>> {
   try {
-    const user = await requireUser();
+    const actor = await requireUser();
     const parsed = createServiceRecordSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid vehicle record." };
-    }
-    const record = await createServiceRecord(parsed.data, user.id);
+    if (!parsed.success) return validationActionError(parsed.error);
+    const record = await createServiceRecord(parsed.data, actor);
     revalidatePath("/vehicles");
     return { ok: true, data: { id: record.id } };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
@@ -41,60 +53,54 @@ export async function updateServiceRecordAction(
   input: unknown
 ): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const actor = await requireUser();
     const parsed = updateServiceRecordSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid update payload." };
-    }
-    await updateServiceRecord(id, parsed.data, user.id);
+    if (!parsed.success) return validationActionError(parsed.error);
+    await updateServiceRecord(id, parsed.data, actor);
     revalidatePath("/vehicles");
     revalidatePath(`/vehicles/${id}`);
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
 export async function bulkUpdateStatusAction(input: unknown): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const actor = await requireAdmin();
     const parsed = bulkStatusSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid bulk update." };
-    }
-    await bulkUpdateServiceStatus(parsed.data.ids, parsed.data.status, user.id);
+    if (!parsed.success) return validationActionError(parsed.error);
+    await bulkUpdateServiceStatus(parsed.data.ids, parsed.data.status, actor);
     revalidatePath("/vehicles");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
 export async function deleteServiceRecordAction(id: string): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    await deleteServiceRecord(id, user.id);
+    const actor = await requireAdmin();
+    await deleteServiceRecord(id, actor);
     revalidatePath("/vehicles");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
 export async function addTimelineEntryAction(input: unknown): Promise<ActionResult> {
   try {
-    const user = await requireUser();
+    const actor = await requireUser();
     const parsed = timelineEntrySchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid timeline entry." };
-    }
-    await addTimelineEntry(parsed.data, user.id);
+    if (!parsed.success) return validationActionError(parsed.error);
+    await addTimelineEntry(parsed.data, actor);
     revalidatePath(`/vehicles/${parsed.data.serviceRecordId}`);
     revalidatePath("/vehicles");
     revalidatePath("/stock");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
@@ -103,12 +109,12 @@ export async function deleteTimelineEntryAction(
   serviceRecordId: string
 ): Promise<ActionResult> {
   try {
-    const user = await requireUser();
-    await deleteTimelineEntry(entryId, user.id);
+    const actor = await requireUser();
+    await deleteTimelineEntry(entryId, actor);
     revalidatePath(`/vehicles/${serviceRecordId}`);
     revalidatePath("/stock");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }

@@ -13,9 +13,9 @@ export interface ExpenseRow {
   amount: number;
 }
 
-export function FinanceExpensesClient({ expenses }: { expenses: ExpenseRow[] }) {
+export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expenses: ExpenseRow[]; defaultExpenseDate?: string }) {
   const router = useRouter();
-  const [date, setDate] = useState(toDateInputValue(new Date()));
+  const [date, setDate] = useState(defaultExpenseDate ?? toDateInputValue(new Date()));
   const [category, setCategory] = useState("Operations");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
@@ -39,7 +39,10 @@ export function FinanceExpensesClient({ expenses }: { expenses: ExpenseRow[] }) 
 
   async function onDelete(id: string) {
     if (!confirm("Delete this expense?")) return;
+    setError("");
+    setBusy(true);
     const res = await deleteExpenseAction(id);
+    setBusy(false);
     if (!res.ok) setError(res.error || "Delete failed.");
     else router.refresh();
   }
@@ -47,7 +50,7 @@ export function FinanceExpensesClient({ expenses }: { expenses: ExpenseRow[] }) 
   return (
     <section className="section">
       <h2 style={{ marginTop: 0 }}>Expenses</h2>
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
       <form onSubmit={onSubmit} className="row" style={{ marginBottom: "0.75rem" }}>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)} required />
@@ -75,7 +78,7 @@ export function FinanceExpensesClient({ expenses }: { expenses: ExpenseRow[] }) 
                 <td>{e.category}</td>
                 <td>{e.description}</td>
                 <td>{formatRupiah(e.amount)}</td>
-                <td><button type="button" onClick={() => onDelete(e.id)}>Delete</button></td>
+                <td><button type="button" disabled={busy} onClick={() => onDelete(e.id)}>Delete</button></td>
               </tr>
             ))
           )}

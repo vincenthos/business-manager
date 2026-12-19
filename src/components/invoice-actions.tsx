@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { InvoiceStatus } from "@prisma/client";
 import {
   deleteDraftInvoiceAction,
@@ -43,12 +44,15 @@ export function InvoiceActions({
 
   return (
     <div className="no-print" style={{ marginBottom: "1rem" }}>
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
       <div className="row">
-        <a href={`/api/invoices/${id}/pdf`} target="_blank" rel="noreferrer">
-          <button type="button">Download PDF</button>
+        <a href={`/api/invoices/${id}/pdf`} target="_blank" rel="noreferrer" className="button-link">
+          Download PDF
         </a>
-        <button type="button" onClick={() => window.print()}>Print</button>
+        <button type="button" disabled={busy} onClick={() => window.print()}>Print</button>
+        {status === InvoiceStatus.DRAFT ? (
+          <Link href={`/invoices/${id}/edit`} className="button-link">Edit Draft</Link>
+        ) : null}
         {status === InvoiceStatus.DRAFT ? (
           <>
             <button type="button" disabled={busy} onClick={() => setStatus(InvoiceStatus.ISSUED)}>
@@ -64,7 +68,7 @@ export function InvoiceActions({
             Mark Paid
           </button>
         ) : null}
-        {status !== InvoiceStatus.VOID ? (
+        {status === InvoiceStatus.DRAFT || status === InvoiceStatus.ISSUED ? (
           <button
             type="button"
             disabled={busy}

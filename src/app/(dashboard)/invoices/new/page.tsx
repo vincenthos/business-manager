@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { InvoiceItemType, TimelineEntryType } from "@prisma/client";
 import { requirePageAdmin } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
@@ -13,6 +14,7 @@ export default async function NewInvoicePage({
   await requirePageAdmin();
   const { serviceRecordId } = await searchParams;
   const sr = serviceRecordId ? await getServiceRecord(serviceRecordId) : null;
+  if (serviceRecordId && !sr) notFound();
 
   const initial = {
     serviceRecordId: sr?.id ?? null,

@@ -55,6 +55,8 @@ export function AdminPanelClient({
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>(Role.USER);
   const [shop, setShop] = useState<ShopSettingsData>(settings);
+  const [laborCostStr, setLaborCostStr] = useState(String(settings.laborCostPerMin));
+  const [markupStr, setMarkupStr] = useState(String(settings.itemMarkupPct));
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,7 +83,9 @@ export function AdminPanelClient({
     if (!confirm("Delete this user?")) return;
     setError("");
     setMessage("");
+    setBusy(true);
     const res = await deleteUserAction(id);
+    setBusy(false);
     if (!res.ok) setError(res.error || "Failed to delete user.");
     else {
       setMessage("User deleted.");
@@ -94,7 +98,7 @@ export function AdminPanelClient({
     setError("");
     setMessage("");
     setBusy(true);
-    const res = await updateShopSettingsAction(shop);
+    const res = await updateShopSettingsAction({ ...shop, laborCostPerMin: Number(laborCostStr) || 0, itemMarkupPct: Number(markupStr) || 0 });
     setBusy(false);
     if (!res.ok) setError(res.error || "Failed to save settings.");
     else {
@@ -105,8 +109,8 @@ export function AdminPanelClient({
 
   return (
     <div>
-      {error ? <p className="error">{error}</p> : null}
-      {message ? <p style={{ color: "#15803d" }}>{message}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
+      {message ? <p role="status" style={{ color: "#15803d" }}>{message}</p> : null}
 
       <section className="section">
         <h2 style={{ marginTop: 0 }}>Users</h2>
@@ -135,7 +139,7 @@ export function AdminPanelClient({
                 <td>{u.role}</td>
                 <td>{formatDateTime(u.createdAt)}</td>
                 <td>
-                  <button type="button" disabled={u.id === currentUserId} onClick={() => onDeleteUser(u.id)}>
+                  <button type="button" disabled={busy || u.id === currentUserId} onClick={() => onDeleteUser(u.id)}>
                     Delete
                   </button>
                 </td>
@@ -156,8 +160,8 @@ export function AdminPanelClient({
           </div>
           <div className="row">
             <label>Invoice Prefix: <input value={shop.invoicePrefix} onChange={(e) => setShop({ ...shop, invoicePrefix: e.target.value })} style={{ width: 90 }} /></label>
-            <label>Labor Cost/Min: <input type="number" min="0" step="0.01" value={shop.laborCostPerMin} onChange={(e) => setShop({ ...shop, laborCostPerMin: Number(e.target.value) })} style={{ width: 120 }} /></label>
-            <label>Item Markup %: <input type="number" min="0" step="0.01" value={shop.itemMarkupPct} onChange={(e) => setShop({ ...shop, itemMarkupPct: Number(e.target.value) })} style={{ width: 100 }} /></label>
+            <label>Labor Cost/Min: <input type="number" min="0" step="0.01" value={laborCostStr} onChange={(e) => setLaborCostStr(e.target.value)} style={{ width: 120 }} /></label>
+            <label>Item Markup %: <input type="number" min="0" step="0.01" value={markupStr} onChange={(e) => setMarkupStr(e.target.value)} style={{ width: 100 }} /></label>
             <label>Timezone: <input value={shop.timezone} onChange={(e) => setShop({ ...shop, timezone: e.target.value })} style={{ width: 150 }} /></label>
             <label>Currency: <input value={shop.currency} onChange={(e) => setShop({ ...shop, currency: e.target.value })} style={{ width: 75 }} /></label>
           </div>

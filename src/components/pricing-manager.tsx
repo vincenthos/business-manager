@@ -29,6 +29,7 @@ export function PricingManager({
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
+  const [active, setActive] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -37,6 +38,7 @@ export function PricingManager({
     setName("");
     setPrice("");
     setDescription("");
+    setActive(true);
   }
 
   function startEdit(p: PriceRow) {
@@ -44,13 +46,17 @@ export function PricingManager({
     setName(p.name);
     setPrice(String(p.price));
     setDescription(p.description);
+    setActive(p.active);
+    const form = document.getElementById("pricing-form");
+    form?.scrollIntoView({ behavior: "smooth", block: "start" });
+    form?.querySelector<HTMLInputElement>("input")?.focus();
   }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     setBusy(true);
-    const payload = { name, price, description, active: true };
+    const payload = { name, price, description, active };
     const res = editingId
       ? await updatePriceAction(editingId, payload)
       : await createPriceAction(payload);
@@ -65,22 +71,26 @@ export function PricingManager({
 
   async function handleDelete(id: string) {
     if (!confirm("Delete this pricing item?")) return;
+    setError("");
+    setBusy(true);
     const res = await deletePriceAction(id);
+    setBusy(false);
     if (!res.ok) setError(res.error || "Delete failed.");
     else router.refresh();
   }
 
   return (
     <div>
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
 
       {isAdmin ? (
         <section className="section">
           <h2 style={{ marginTop: 0 }}>{editingId ? "Edit Service Price" : "Add Service Price"}</h2>
-          <form onSubmit={onSubmit} className="row">
+          <form id="pricing-form" onSubmit={onSubmit} className="row">
             <input placeholder="Service name" value={name} onChange={(e) => setName(e.target.value)} required />
             <input type="number" min="0" step="0.01" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 140 }} />
             <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+            <label className="row"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Active</label>
             <button type="submit" disabled={busy}>{editingId ? "Update" : "Add"}</button>
             {editingId ? <button type="button" onClick={reset}>Cancel</button> : null}
           </form>
@@ -103,14 +113,14 @@ export function PricingManager({
             ) : (
               initialPrices.map((p) => (
                 <tr key={p.id}>
-                  <td>{p.name}</td>
+                  <td>{p.name}{p.active ? null : <span className="muted"> (inactive)</span>}</td>
                   <td>{formatRupiah(p.price)}</td>
                   <td>{p.description}</td>
                   {isAdmin ? (
                     <td>
                       <div className="row">
                         <button type="button" onClick={() => startEdit(p)}>Edit</button>
-                        <button type="button" onClick={() => handleDelete(p.id)}>Delete</button>
+                        <button type="button" disabled={busy} onClick={() => handleDelete(p.id)}>Delete</button>
                       </div>
                     </td>
                   ) : null}

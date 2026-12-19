@@ -5,12 +5,23 @@ import { useRouter } from "next/navigation";
 import { InvoiceItemType } from "@prisma/client";
 import { saveInvoiceDraftAction } from "@/lib/actions/invoice.actions";
 import { formatRupiah } from "@/lib/format";
+import { calculateInvoiceTotals } from "@/lib/invoice-math";
 
-interface LineItem {
+interface LineItemInput {
   type: InvoiceItemType;
   description: string;
   quantity: number;
   unitPrice: number;
+  stockItemId?: string | null;
+}
+
+/** Editor row: numerics stay strings while typing; keyId gives a stable React key. */
+interface EditorLineItem {
+  keyId: string;
+  type: InvoiceItemType;
+  description: string;
+  quantity: string;
+  unitPrice: string;
   stockItemId?: string | null;
 }
 
@@ -28,8 +39,32 @@ export interface InvoiceFormInitial {
   notes: string;
   discount: number;
   tax: number;
-  items: LineItem[];
+  items: LineItemInput[];
 }
+
+function newKeyId(): string {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random()}`;
+}
+
+function toEditorItem(item: LineItemInput): EditorLineItem {
+  return {
+    keyId: newKeyId(),
+    type: item.type,
+    description: item.description,
+    quantity: String(item.quantity),
+    unitPrice: String(item.unitPrice),
+    stockItemId: item.stockItemId ?? null,
+  };
+}
+
+const EMPTY_ITEM: Omit<EditorLineItem, "keyId"> = {
+  type: InvoiceItemType.SERVICE,
+  description: "",
+  quantity: "1",
+  unitPrice: "0",
+};
 
 export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
   const router = useRouter();
@@ -44,27 +79,31 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
   const [notes, setNotes] = useState(initial.notes);
   const [discount, setDiscount] = useState(String(initial.discount));
   const [tax, setTax] = useState(String(initial.tax));
-  const [items, setItems] = useState<LineItem[]>(
+  const [items, setItems] = useState<EditorLineItem[]>(() =>
     initial.items.length > 0
-      ? initial.items
-      : [{ type: InvoiceItemType.SERVICE, description: "", quantity: 1, unitPrice: 0 }]
+      ? initial.items.map(toEditorItem)
+      : [{ ...EMPTY_ITEM, keyId: newKeyId() }]
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const subtotal = items.reduce((sum, i) => sum + Math.max(1, i.quantity) * Math.max(0, i.unitPrice), 0);
-  const total = Math.max(0, subtotal - (Number(discount) || 0) + (Number(tax) || 0));
+  // Preview uses the exact server math (sanitized qty/price, clamped discount).
+  const totals = calculateInvoiceTotals(
+    items.map((i) => ({ quantity: Number(i.quantity) || 0, unitPrice: Number(i.unitPrice) || 0 })),
+    Number(discount) || 0,
+    Number(tax) || 0
+  );
 
-  function updateItem(idx: number, patch: Partial<LineItem>) {
-    setItems((prev) => prev.map((it, i) => (i === idx ? { ...it, ...patch } : it)));
+  function updateItem(keyId: string, patch: Partial<EditorLineItem>) {
+    setItems((prev) => prev.map((it) => (it.keyId === keyId ? { ...it, ...patch } : it)));
   }
 
   function addItem() {
-    setItems((prev) => [...prev, { type: InvoiceItemType.SERVICE, description: "", quantity: 1, unitPrice: 0 }]);
+    setItems((prev) => [...prev, { ...EMPTY_ITEM, keyId: newKeyId() }]);
   }
 
-  function removeItem(idx: number) {
-    setItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
+  function removeItem(keyId: string) {
+    setItems((prev) => (prev.length > 1 ? prev.filter((it) => it.keyId !== keyId) : prev));
   }
 
   async function onSubmit(e: FormEvent) {
@@ -85,7 +124,13 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
       notes,
       discount: Number(discount) || 0,
       tax: Number(tax) || 0,
-      items,
+      items: items.map((i) => ({
+        type: i.type,
+        description: i.description,
+        quantity: Number(i.quantity) || 0,
+        unitPrice: Number(i.unitPrice) || 0,
+        stockItemId: i.stockItemId ?? null,
+      })),
     });
     setBusy(false);
     if (!res.ok || !res.data) {
@@ -98,8 +143,6 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
 
   return (
     <form onSubmit={onSubmit}>
-      {error ? <p className="error">{error}</p> : null}
-
       <section className="section">
         <h2 style={{ marginTop: 0 }}>Invoice Info</h2>
         <div className="row">
@@ -125,7 +168,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.5rem" }}>
           <h2 style={{ margin: 0 }}>Line Items</h2>
-          <button type="button" onClick={addItem}>+ Add Line Item</button>
+          <button type="button" onClick={addItem} disabled={busy}>+ Add Line Item</button>
         </div>
         <table>
           <thead>
@@ -140,11 +183,11 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
           </thead>
           <tbody>
             {items.map((item, idx) => (
-              <tr key={idx}>
+              <tr key={item.keyId}>
                 <td>
                   <select
                     value={item.type}
-                    onChange={(e) => updateItem(idx, { type: e.target.value as InvoiceItemType })}
+                    onChange={(e) => updateItem(item.keyId, { type: e.target.value as InvoiceItemType })}
                   >
                     {Object.values(InvoiceItemType).map((t) => (
                       <option key={t} value={t}>{t}</option>
@@ -154,7 +197,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                 <td>
                   <input
                     value={item.description}
-                    onChange={(e) => updateItem(idx, { description: e.target.value })}
+                    onChange={(e) => updateItem(item.keyId, { description: e.target.value })}
                     required
                     style={{ width: "100%" }}
                   />
@@ -164,7 +207,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                     type="number"
                     min="1"
                     value={item.quantity}
-                    onChange={(e) => updateItem(idx, { quantity: Number(e.target.value) })}
+                    onChange={(e) => updateItem(item.keyId, { quantity: e.target.value })}
                     required
                     style={{ width: "100%" }}
                   />
@@ -175,14 +218,14 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                     min="0"
                     step="0.01"
                     value={item.unitPrice}
-                    onChange={(e) => updateItem(idx, { unitPrice: Number(e.target.value) })}
+                    onChange={(e) => updateItem(item.keyId, { unitPrice: e.target.value })}
                     required
                     style={{ width: "100%" }}
                   />
                 </td>
-                <td>{formatRupiah(item.quantity * item.unitPrice)}</td>
+                <td>{formatRupiah(totals.itemTotals[idx] ?? 0)}</td>
                 <td>
-                  <button type="button" onClick={() => removeItem(idx)}>Remove</button>
+                  <button type="button" disabled={busy || items.length === 1} onClick={() => removeItem(item.keyId)}>Remove</button>
                 </td>
               </tr>
             ))}
@@ -202,7 +245,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
           <div style={{ display: "grid", gap: "0.4rem", minWidth: 240 }}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span>Subtotal (preview):</span>
-              <strong>{formatRupiah(subtotal)}</strong>
+              <strong>{formatRupiah(totals.subtotal)}</strong>
             </div>
             <label className="row" style={{ justifyContent: "space-between" }}>
               <span>Discount:</span>
@@ -214,8 +257,9 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
             </label>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span>Total (preview):</span>
-              <strong>{formatRupiah(total)}</strong>
+              <strong>{formatRupiah(totals.total)}</strong>
             </div>
+            {error ? <p className="error" role="alert" style={{ margin: 0 }}>{error}</p> : null}
             <button type="submit" disabled={busy}>
               {busy ? "Saving..." : initial.id ? "Update Draft" : "Save Draft Invoice"}
             </button>

@@ -52,6 +52,7 @@ model User {
   passwordHash String
   role         Role       @default(USER)
   sessions     Session[]
+  stockMovements StockMovement[]
   auditLogs    AuditLog[]
   invoices     Invoice[]
   expenses     Expense[]
@@ -151,6 +152,7 @@ model TimelineEntry {
 
   @@index([serviceRecordId])
   @@index([stockItemId])
+  @@index([createdAt])
 }
 
 model StockItem {
@@ -173,7 +175,7 @@ model StockItem {
 model StockMovement {
   id          String            @id @default(cuid())
   stockItemId String
-  stockItem   StockItem         @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  stockItem   StockItem         @relation(fields: [stockItemId], references: [id], onDelete: Restrict)
   type        StockMovementType
   delta       Int
   balanceAfter Int
@@ -181,10 +183,12 @@ model StockMovement {
   refType     String?
   refId       String?
   createdById String?
+  createdBy   User?             @relation(fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime          @default(now())
 
   @@index([stockItemId])
   @@index([createdAt])
+  @@index([refType, refId])
 }
 
 model StandardPrice {
@@ -290,4 +294,5 @@ model AuditLog {
   @@index([action])
   @@index([userId])
   @@index([createdAt])
+  @@index([entityType, entityId])
 }

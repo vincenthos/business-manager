@@ -1,30 +1,53 @@
-import { Prisma, StockMovementType } from "@prisma/client";
+import { Prisma, StockItem, StockMovementType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
+import { assertAdmin, type Actor } from "@/lib/auth";
 
-export async function listStockItems(search?: string) {
-  const q = search?.trim();
-  return db.stockItem.findMany({
-    where: q
-      ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { category: { contains: q, mode: "insensitive" } },
-          ],
-        }
-      : undefined,
-    orderBy: [{ category: "asc" }, { name: "asc" }],
-  });
+export interface PageParams {
+  page?: number;
+  pageSize?: number;
 }
 
-export async function getStockItem(id: string) {
-  return db.stockItem.findUnique({
-    where: { id },
-    include: {
-      movements: { orderBy: { createdAt: "desc" }, take: 50 },
-    },
-  });
+export interface PagedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export function normalizePage(params?: PageParams, defaultPageSize = 50) {
+  const page = Math.max(1, Math.trunc(params?.page ?? 1) || 1);
+  const pageSize = Math.min(200, Math.max(1, Math.trunc(params?.pageSize ?? defaultPageSize) || defaultPageSize));
+  return { page, pageSize, skip: (page - 1) * pageSize };
+}
+
+export async function listStockItems(
+  search?: string,
+  params?: PageParams
+): Promise<PagedResult<StockItem>> {
+  const q = search?.trim();
+  const { page, pageSize, skip } = normalizePage(params, 50);
+  const where = q
+    ? {
+        OR: [
+          { name: { contains: q, mode: "insensitive" as const } },
+          { category: { contains: q, mode: "insensitive" as const } },
+        ],
+      }
+    : undefined;
+
+  const [items, total] = await Promise.all([
+    db.stockItem.findMany({
+      where,
+      orderBy: [{ category: "asc" }, { name: "asc" }],
+      skip,
+      take: pageSize,
+    }),
+    db.stockItem.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize };
 }
 
 export async function createStockItem(
@@ -35,8 +58,9 @@ export async function createStockItem(
     price: number;
     description: string;
   },
-  userId: string
+  actor: Actor
 ) {
+  assertAdmin(actor);
   if (data.quantity < 0) throw new AppError("Stock quantity cannot be negative.", 400);
 
   const item = await db.$transaction(async (tx) => {
@@ -57,19 +81,22 @@ export async function createStockItem(
           delta: data.quantity,
           balanceAfter: data.quantity,
           note: "Initial stock",
-          createdById: userId,
+          createdById: actor.id,
         },
       });
     }
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "STOCK_CREATED",
+        entityType: "StockItem",
+        entityId: created.id,
+        metadata: { name: created.name, quantity: created.quantity },
+      },
+      tx
+    );
     return created;
-  });
-
-  await logAudit({
-    userId,
-    action: "STOCK_CREATED",
-    entityType: "StockItem",
-    entityId: item.id,
-    metadata: { name: item.name, quantity: item.quantity },
   });
 
   return item;
@@ -90,6 +117,10 @@ export async function adjustStockQuantityTx(
 ) {
   const { stockItemId, delta, type, note = "", refType, refId, userId } = params;
 
+  if (!Number.isInteger(delta) || delta === 0) {
+    throw new AppError("Stock adjustment delta must be a non-zero integer.", 400);
+  }
+
   if (delta < 0) {
     const needed = Math.abs(delta);
     const updated = await tx.stockItem.updateMany({
@@ -104,7 +135,9 @@ export async function adjustStockQuantityTx(
         409
       );
     }
-  } else if (delta > 0) {
+  } else {
+    const exists = await tx.stockItem.findUnique({ where: { id: stockItemId } });
+    if (!exists) throw new AppError("Stock item not found.", 404);
     await tx.stockItem.update({
       where: { id: stockItemId },
       data: { quantity: { increment: delta } },
@@ -137,8 +170,9 @@ export async function updateStockItem(
     price: number;
     description: string;
   },
-  userId: string
+  actor: Actor
 ) {
+  assertAdmin(actor);
   if (data.quantity < 0) throw new AppError("Stock quantity cannot be negative.", 400);
 
   const item = await db.$transaction(async (tx) => {
@@ -165,19 +199,22 @@ export async function updateStockItem(
           delta,
           balanceAfter: updated.quantity,
           note: "Updated via inventory form",
-          createdById: userId,
+          createdById: actor.id,
         },
       });
     }
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "STOCK_UPDATED",
+        entityType: "StockItem",
+        entityId: id,
+        metadata: { name: updated.name, quantity: updated.quantity },
+      },
+      tx
+    );
     return updated;
-  });
-
-  await logAudit({
-    userId,
-    action: "STOCK_UPDATED",
-    entityType: "StockItem",
-    entityId: id,
-    metadata: { name: item.name, quantity: item.quantity },
   });
 
   return item;
@@ -187,36 +224,62 @@ export async function adjustStockItem(
   stockItemId: string,
   delta: number,
   note: string,
-  userId: string
+  actor: Actor
 ) {
-  const item = await db.$transaction((tx) =>
-    adjustStockQuantityTx(tx, {
+  assertAdmin(actor);
+
+  const item = await db.$transaction(async (tx) => {
+    const adjusted = await adjustStockQuantityTx(tx, {
       stockItemId,
       delta,
       type: delta > 0 ? StockMovementType.RESTOCK : StockMovementType.MANUAL_ADJUST,
       note,
-      userId,
-    })
-  );
-
-  await logAudit({
-    userId,
-    action: "STOCK_ADJUSTED",
-    entityType: "StockItem",
-    entityId: stockItemId,
-    metadata: { delta, balanceAfter: item.quantity, note },
+      userId: actor.id,
+    });
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "STOCK_ADJUSTED",
+        entityType: "StockItem",
+        entityId: stockItemId,
+        metadata: { delta, balanceAfter: adjusted.quantity, note },
+      },
+      tx
+    );
+    return adjusted;
   });
 
   return item;
 }
 
-export async function deleteStockItems(ids: string[], userId: string) {
-  const result = await db.stockItem.deleteMany({ where: { id: { in: ids } } });
-  await logAudit({
-    userId,
-    action: "STOCK_DELETED",
-    entityType: "StockItem",
-    metadata: { ids, count: result.count },
+export async function deleteStockItems(ids: string[], actor: Actor) {
+  assertAdmin(actor);
+
+  return db.$transaction(async (tx) => {
+    // Never erase the movement ledger: items with history cannot be deleted.
+    const withHistory = await tx.stockMovement.findFirst({
+      where: { stockItemId: { in: ids } },
+      select: { stockItemId: true },
+    });
+    if (withHistory) {
+      throw new AppError(
+        "One or more selected items have stock movement history and cannot be deleted.",
+        409
+      );
+    }
+
+    const result = await tx.stockItem.deleteMany({ where: { id: { in: ids } } });
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "STOCK_DELETED",
+        entityType: "StockItem",
+        metadata: { ids, count: result.count },
+      },
+      tx
+    );
+    return result.count;
   });
-  return result.count;
 }

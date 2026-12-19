@@ -13,21 +13,40 @@ export default async function FinancePage({
   const params = await searchParams;
   const now = new Date();
   const year = Number(params.year) || now.getFullYear();
-  const month = params.month ? Number(params.month) : now.getMonth() + 1;
-  const summary = await getFinanceSummary(year, month || null);
+  const rawMonth = params.month ? Number(params.month) : null;
+  const month =
+    rawMonth !== null && Number.isInteger(rawMonth) && rawMonth >= 1 && rawMonth <= 12
+      ? rawMonth
+      : rawMonth === null
+        ? now.getMonth() + 1
+        : null;
+  const summary = await getFinanceSummary(year, month);
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ];
+  const defaultExpenseDate = summary.month
+    ? `${summary.year}-${String(summary.month).padStart(2, "0")}-01`
+    : undefined;
 
   return (
     <div>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>Finance Manager</h1>
         <form method="GET" className="row">
-          <input type="number" name="year" defaultValue={year} min="2000" max="2100" style={{ width: 90 }} />
-          <select name="month" defaultValue={month ? String(month) : ""}>
-            <option value="">All months</option>
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-              <option key={m} value={m}>Month {m}</option>
-            ))}
-          </select>
+          <label>
+            <span className="muted">Year </span>
+            <input type="number" name="year" defaultValue={summary.year} min="2000" max="2100" style={{ width: 90 }} />
+          </label>
+          <label>
+            <span className="muted">Month </span>
+            <select name="month" defaultValue={summary.month ? String(summary.month) : ""}>
+              <option value="">All months</option>
+              {monthNames.map((name, i) => (
+                <option key={name} value={i + 1}>{name}</option>
+              ))}
+            </select>
+          </label>
           <button type="submit">Filter</button>
         </form>
       </div>
@@ -52,6 +71,7 @@ export default async function FinancePage({
       </div>
 
       <FinanceExpensesClient
+        defaultExpenseDate={defaultExpenseDate}
         expenses={summary.expenses.map((e) => ({
           id: e.id,
           date: e.date.toISOString(),
@@ -67,7 +87,7 @@ export default async function FinancePage({
           <thead>
             <tr>
               <th>Number</th>
-              <th>Date</th>
+              <th>Paid Date</th>
               <th>Customer</th>
               <th>Total</th>
             </tr>
@@ -79,7 +99,7 @@ export default async function FinancePage({
               summary.paidInvoices.map((inv) => (
                 <tr key={inv.id}>
                   <td><Link href={`/invoices/${inv.id}`}>{inv.invoiceNumber}</Link></td>
-                  <td>{formatDate(inv.date)}</td>
+                  <td>{inv.paidAt ? formatDate(inv.paidAt) : formatDate(inv.date)}</td>
                   <td>{inv.customerName}</td>
                   <td>{formatRupiah(inv.total)}</td>
                 </tr>

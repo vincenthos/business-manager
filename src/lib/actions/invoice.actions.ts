@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { InvoiceStatus } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth";
-import { getErrorMessage } from "@/lib/errors";
+import {
+  getErrorCode,
+  getErrorMessage,
+  getErrorStatusCode,
+  validationActionError,
+} from "@/lib/errors";
 import { saveInvoiceSchema } from "@/lib/validation/schemas";
 import {
   deleteDraftInvoice,
@@ -12,21 +17,28 @@ import {
 } from "@/services/invoice.service";
 import type { ActionResult } from "@/lib/actions/stock.actions";
 
+function fail<T>(err: unknown): ActionResult<T> {
+  return {
+    ok: false,
+    error: getErrorMessage(err),
+    code: getErrorCode(err),
+    statusCode: getErrorStatusCode(err),
+  };
+}
+
 export async function saveInvoiceDraftAction(
   input: unknown
 ): Promise<ActionResult<{ id: string; invoiceNumber: string }>> {
   try {
-    const user = await requireAdmin();
+    const actor = await requireAdmin();
     const parsed = saveInvoiceSchema.safeParse(input);
-    if (!parsed.success) {
-      return { ok: false, error: parsed.error.issues[0]?.message || "Invalid invoice data." };
-    }
-    const invoice = await saveInvoiceDraft(parsed.data, user.id);
+    if (!parsed.success) return validationActionError(parsed.error);
+    const invoice = await saveInvoiceDraft(parsed.data, actor);
     revalidatePath("/invoices");
     revalidatePath(`/invoices/${invoice.id}`);
     return { ok: true, data: { id: invoice.id, invoiceNumber: invoice.invoiceNumber } };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
@@ -35,24 +47,24 @@ export async function transitionInvoiceStatusAction(
   target: InvoiceStatus
 ): Promise<ActionResult> {
   try {
-    const user = await requireAdmin();
-    await transitionInvoiceStatus(id, target, user.id);
+    const actor = await requireAdmin();
+    await transitionInvoiceStatus(id, target, actor);
     revalidatePath("/invoices");
     revalidatePath(`/invoices/${id}`);
     revalidatePath("/finance");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }
 
 export async function deleteDraftInvoiceAction(id: string): Promise<ActionResult> {
   try {
-    const user = await requireAdmin();
-    await deleteDraftInvoice(id, user.id);
+    const actor = await requireAdmin();
+    await deleteDraftInvoice(id, actor);
     revalidatePath("/invoices");
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: getErrorMessage(err) };
+    return fail(err);
   }
 }

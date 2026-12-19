@@ -31,6 +31,21 @@ export interface ServiceDetailProps {
   stockOptions: Array<{ id: string; name: string; quantity: number; price: number }>;
 }
 
+const STATUS_LABELS: Record<ServiceStatus, string> = {
+  OQ: "On Queue",
+  IP: "In Progress",
+  DN: "Done",
+  PU: "Picked Up",
+};
+
+// Mirror of SERVICE_TRANSITIONS in vehicles.service.ts (client cannot import the service).
+const LEGAL_TRANSITIONS: Record<ServiceStatus, ServiceStatus[]> = {
+  [ServiceStatus.OQ]: [ServiceStatus.IP],
+  [ServiceStatus.IP]: [ServiceStatus.DN, ServiceStatus.OQ],
+  [ServiceStatus.DN]: [ServiceStatus.PU, ServiceStatus.IP],
+  [ServiceStatus.PU]: [],
+};
+
 export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps) {
   const router = useRouter();
   const [status, setStatus] = useState<ServiceStatus>(record.status);
@@ -86,14 +101,16 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
   async function onDeleteEntry(entryId: string) {
     if (!confirm("Delete this timeline entry? Linked stock quantity will be restored.")) return;
     setError("");
+    setBusy(true);
     const res = await deleteTimelineEntryAction(entryId, record.id);
+    setBusy(false);
     if (!res.ok) setError(res.error || "Delete failed.");
     else router.refresh();
   }
 
   return (
     <div>
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
 
       <section className="section">
         <h2 style={{ marginTop: 0 }}>Service Details</h2>
@@ -101,10 +118,9 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
           <label className="row">
             <span>Status:</span>
             <select value={status} onChange={(e) => setStatus(e.target.value as ServiceStatus)}>
-              <option value={ServiceStatus.OQ}>On Queue (OQ)</option>
-              <option value={ServiceStatus.IP}>In Progress (IP)</option>
-              <option value={ServiceStatus.DN}>Done (DN)</option>
-              <option value={ServiceStatus.PU}>Picked Up (PU)</option>
+              {([record.status, ...LEGAL_TRANSITIONS[record.status]]).filter((s, i, arr) => arr.indexOf(s) === i).map((s) => (
+                <option key={s} value={s}>{STATUS_LABELS[s]} ({s})</option>
+              ))}
             </select>
           </label>
           <textarea placeholder="Concern" value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} />
@@ -136,10 +152,10 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
                 }
               }}
             >
-              <option value="">(Optional) Pick stock item</option>
+              <option value="">Pick stock item…</option>
               {stockOptions.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} (avail: {s.quantity})
+                <option key={s.id} value={s.id} disabled={s.quantity === 0}>
+                  {s.name} (avail: {s.quantity}){s.quantity === 0 ? " — out of stock" : ""}
                 </option>
               ))}
             </select>
@@ -147,7 +163,9 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
             <input type="number" min="0" placeholder="Minutes" value={minutes} onChange={(e) => setMinutes(e.target.value)} style={{ width: 95 }} />
           )}
           <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 160 }} />
-          <input type="number" min="1" placeholder="Qty" value={quantity} onChange={(e) => setQuantity(e.target.value)} style={{ width: 70 }} />
+          {entryType === TimelineEntryType.PART ? (
+            <input type="number" min="1" placeholder="Qty" aria-label="Quantity" value={quantity} onChange={(e) => setQuantity(e.target.value)} style={{ width: 70 }} />
+          ) : null}
           <input type="number" min="0" step="0.01" placeholder="Unit price" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} style={{ width: 120 }} />
           <button type="submit" disabled={busy}>Add Entry</button>
         </form>
@@ -177,7 +195,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
                   </td>
                   <td>{t.type === TimelineEntryType.LABOR ? `${t.minutes ?? 0} min` : t.quantity}</td>
                   <td>{formatRupiah(t.unitPrice)}</td>
-                  <td><button type="button" onClick={() => onDeleteEntry(t.id)}>Delete</button></td>
+                  <td><button type="button" disabled={busy} onClick={() => onDeleteEntry(t.id)}>Delete</button></td>
                 </tr>
               ))
             )}

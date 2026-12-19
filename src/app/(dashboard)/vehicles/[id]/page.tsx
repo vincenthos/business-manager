@@ -13,7 +13,10 @@ export default async function ServiceRecordDetailPage({
 }) {
   const user = await requirePageUser();
   const { id } = await params;
-  const [record, stock] = await Promise.all([getServiceRecord(id), listStockItems()]);
+  const [record, stock] = await Promise.all([
+    getServiceRecord(id),
+    listStockItems(undefined, { page: 1, pageSize: 200 }),
+  ]);
   if (!record) notFound();
 
   return (
@@ -37,6 +40,7 @@ export default async function ServiceRecordDetailPage({
       </div>
 
       <ServiceDetailClient
+        key={record.id}
         record={{
           id: record.id,
           status: record.status,
@@ -54,7 +58,7 @@ export default async function ServiceRecordDetailPage({
             createdAt: t.createdAt.toISOString(),
           })),
         }}
-        stockOptions={stock.map((s) => ({
+        stockOptions={stock.items.map((s) => ({
           id: s.id,
           name: s.name,
           quantity: s.quantity,

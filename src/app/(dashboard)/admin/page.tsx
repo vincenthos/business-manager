@@ -14,6 +14,7 @@ export default async function AdminPage() {
     <div>
       <h1>Admin Panel</h1>
       <AdminPanelClient
+        key={settings.updatedAt.toISOString()}
         currentUserId={actor.id}
         users={users.map((u) => ({
           id: u.id,

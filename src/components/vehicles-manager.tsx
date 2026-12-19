@@ -49,7 +49,7 @@ export function VehiclesManager({
   const [color, setColor] = useState("");
   const [concern, setConcern] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [bulkStatus, setBulkStatus] = useState<ServiceStatus>(ServiceStatus.DN);
+  const [bulkStatus, setBulkStatus] = useState<ServiceStatus | "">("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -86,13 +86,22 @@ export function VehiclesManager({
     router.refresh();
   }
 
+  // Prune selection ids that no longer exist after refreshes elsewhere.
+  const visibleSelected = new Set([...selected].filter((id) => initialRecords.some((r) => r.id === id)));
+
   async function handleBulkStatus() {
-    if (selected.size === 0) return;
+    if (visibleSelected.size === 0) return;
+    if (!bulkStatus) {
+      setError("Choose a status first.");
+      return;
+    }
     setError("");
+    setBusy(true);
     const res = await bulkUpdateStatusAction({
-      ids: Array.from(selected),
+      ids: Array.from(visibleSelected),
       status: bulkStatus,
     });
+    setBusy(false);
     if (!res.ok) setError(res.error || "Bulk update failed.");
     else {
       setSelected(new Set());
@@ -101,8 +110,11 @@ export function VehiclesManager({
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this service record?")) return;
+    if (!confirm("Delete this service record? Stock used by it will be restored.")) return;
+    setError("");
+    setBusy(true);
     const res = await deleteServiceRecordAction(id);
+    setBusy(false);
     if (!res.ok) setError(res.error || "Delete failed.");
     else router.refresh();
   }
@@ -118,7 +130,7 @@ export function VehiclesManager({
 
   return (
     <div>
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <p className="error" role="alert">{error}</p> : null}
 
       <section className="section">
         <h2 style={{ marginTop: 0 }}>New Service Record</h2>
@@ -144,16 +156,19 @@ export function VehiclesManager({
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
           <h2 style={{ margin: 0 }}>Service Records ({initialRecords.length})</h2>
+          {isAdmin ? (
           <div className="row">
-            <select value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as ServiceStatus)}>
+            <select aria-label="Bulk status" value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as ServiceStatus)}>
+              <option value="" disabled>Select status…</option>
               {Object.values(ServiceStatus).map((s) => (
                 <option key={s} value={s}>{STATUS_LABELS[s]} ({s})</option>
               ))}
             </select>
-            <button type="button" onClick={handleBulkStatus} disabled={selected.size === 0}>
-              Set Status ({selected.size})
+            <button type="button" onClick={handleBulkStatus} disabled={busy || visibleSelected.size === 0}>
+              Set Status ({visibleSelected.size})
             </button>
           </div>
+          ) : null}
         </div>
         <table>
           <thead>
@@ -176,7 +191,7 @@ export function VehiclesManager({
               initialRecords.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    <input type="checkbox" checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
+                    <input type="checkbox" aria-label={"Select record " + r.plate} disabled={!isAdmin} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
                   </td>
                   <td>{formatDate(r.createdAt)}</td>
                   <td><strong>{r.plate}</strong></td>
@@ -192,7 +207,7 @@ export function VehiclesManager({
                     <div className="row">
                       <Link href={`/vehicles/${r.id}`}>Open</Link>
                       {isAdmin ? <Link href={`/invoices/new?serviceRecordId=${r.id}`}>Invoice</Link> : null}
-                      <button type="button" onClick={() => handleDelete(r.id)}>Delete</button>
+                      {isAdmin ? <button type="button" disabled={busy} onClick={() => handleDelete(r.id)}>Delete</button> : null}
                     </div>
                   </td>
                 </tr>

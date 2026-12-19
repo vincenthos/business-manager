@@ -109,6 +109,38 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+/* Anchor styled as a button (replaces invalid <Link><button> nesting). */
+.button-link {
+  display: inline-block;
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #9ca3af;
+  border-radius: 4px;
+  background: #fff;
+  color: #111827;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-link:hover {
+  background: #f3f4f6;
+}
+
+/* Visible keyboard focus everywhere (do not rely on UA defaults alone). */
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Tables scroll inside their card on small screens instead of blowing out the page. */
+@media (max-width: 700px) {
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

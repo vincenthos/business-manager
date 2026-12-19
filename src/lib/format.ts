@@ -1,19 +1,28 @@
+import { DEFAULT_TIMEZONE, toShopDateInputValue } from "@/lib/shop-time";
+
 const DEFAULT_LOCALE = "id-ID";
 const DEFAULT_CURRENCY = "IDR";
-const DEFAULT_TIMEZONE = "Asia/Jakarta";
 
-export function formatRupiah(amount: number | string | { toString(): string }): string {
+export { DEFAULT_TIMEZONE };
+
+export function formatRupiah(
+  amount: number | string | { toString(): string },
+  currency: string = DEFAULT_CURRENCY
+): string {
   const num = Number(amount);
-  if (!Number.isFinite(num)) return "Rp0";
+  if (!Number.isFinite(num)) {
+    // Never silently render Rp0 for bad data — surface the bug loudly.
+    throw new Error(`formatRupiah received a non-finite amount: ${String(amount)}`);
+  }
   return new Intl.NumberFormat(DEFAULT_LOCALE, {
     style: "currency",
-    currency: DEFAULT_CURRENCY,
+    currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(num);
 }
 
-export function formatDate(date: Date | string, timeZone = DEFAULT_TIMEZONE): string {
+export function formatDate(date: Date | string, timeZone: string = DEFAULT_TIMEZONE): string {
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "-";
   return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
@@ -22,7 +31,7 @@ export function formatDate(date: Date | string, timeZone = DEFAULT_TIMEZONE): st
   }).format(d);
 }
 
-export function formatDateTime(date: Date | string, timeZone = DEFAULT_TIMEZONE): string {
+export function formatDateTime(date: Date | string, timeZone: string = DEFAULT_TIMEZONE): string {
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "-";
   return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
@@ -32,10 +41,14 @@ export function formatDateTime(date: Date | string, timeZone = DEFAULT_TIMEZONE)
   }).format(d);
 }
 
-export function toDateInputValue(date: Date | string): string {
+/** `YYYY-MM-DD` in the shop timezone (defaults to Asia/Jakarta — see shop-time). */
+export function toDateInputValue(
+  date: Date | string,
+  timeZone: string = DEFAULT_TIMEZONE
+): string {
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "";
-  return d.toISOString().slice(0, 10);
+  return toShopDateInputValue(d, timeZone);
 }
 
 export function normalizePlate(plate: string): string {

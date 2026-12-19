@@ -96,6 +96,12 @@ describe("validation boundaries", () => {
     ).toBe(false);
   });
 
+  it("requires a stock item for OIL timeline entries", () => {
+    const base = { serviceRecordId: "sr-1", description: "Engine oil", unitPrice: 95000, quantity: 3.5 };
+    expect(timelineEntrySchema.safeParse({ ...base, type: "OIL" }).success).toBe(false);
+    expect(timelineEntrySchema.safeParse({ ...base, type: "OIL", stockItemId: "oil-1" }).success).toBe(true);
+  });
+
   it("allows fractional quantities for consumables but not for parts", () => {    const base = { serviceRecordId: "sr-1", description: "Engine oil", unitPrice: 95000 };
     expect(
       timelineEntrySchema.safeParse({ ...base, type: "CONSUMABLE", stockItemId: "oil-1", quantity: 3.5 }).success

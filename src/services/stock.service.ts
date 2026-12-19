@@ -1,11 +1,9 @@
 import { Prisma, StockItem, StockKind, StockMovementType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
+import { OIL_TERMS, isOilItem } from "@/lib/oil";
 import { logAudit } from "@/lib/audit";
 import { assertCan, type Actor } from "@/lib/auth";
-
-/** Name/category fragments that mark an item as oil or other fluid. */
-const OIL_TERMS = ["oil", "oli", "fluid"];
 
 export interface PageParams {
   page?: number;
@@ -100,8 +98,7 @@ export async function getStockSummary(): Promise<StockSummary> {
     const qty = Number(item.quantity);
     if (item.kind === StockKind.CONSUMABLE) consumableCount += 1;
     else partCount += 1;
-    const haystack = `${item.name} ${item.category}`.toLowerCase();
-    if (OIL_TERMS.some((term) => haystack.includes(term))) oilCount += 1;
+    if (isOilItem(item)) oilCount += 1;
     if (qty === 0) outCount += 1;
     else if (Number(item.minStock) > 0 && qty <= Number(item.minStock)) lowCount += 1;
     inventoryValue += qty * Number(item.price);

@@ -35,7 +35,7 @@ export default async function NewInvoicePage({
         type:
           t.type === TimelineEntryType.PART
             ? InvoiceItemType.PART
-            : t.type === TimelineEntryType.CONSUMABLE
+            : t.type === TimelineEntryType.CONSUMABLE || t.type === TimelineEntryType.OIL
               ? InvoiceItemType.CONSUMABLE
               : t.type === TimelineEntryType.OTHER
                 ? InvoiceItemType.OTHER
@@ -46,7 +46,9 @@ export default async function NewInvoicePage({
         stockItemId: t.stockItemId,
         preDeducted:
           t.stockItemId != null &&
-          (t.type === TimelineEntryType.PART || t.type === TimelineEntryType.CONSUMABLE),
+          (t.type === TimelineEntryType.PART ||
+            t.type === TimelineEntryType.CONSUMABLE ||
+            t.type === TimelineEntryType.OIL),
       })) ?? [],
   };
 

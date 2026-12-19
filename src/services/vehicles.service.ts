@@ -344,7 +344,7 @@ export async function deleteServiceRecord(id: string, actor: Actor) {
       where: { id },
       include: {
         timeline: {
-          where: { type: { in: [TimelineEntryType.PART, TimelineEntryType.CONSUMABLE] } },
+          where: { type: { in: [TimelineEntryType.PART, TimelineEntryType.CONSUMABLE, TimelineEntryType.OIL] } },
           select: { stockItemId: true, quantity: true },
         },
       },
@@ -405,6 +405,12 @@ export async function addTimelineEntry(
   if (data.type === TimelineEntryType.CONSUMABLE && !(data.quantity > 0)) {
     throw new AppError("Consumable quantity must be greater than 0.", 400);
   }
+  if (data.type === TimelineEntryType.OIL && !data.stockItemId) {
+    throw new AppError("Oil entries require a stock item.", 400);
+  }
+  if (data.type === TimelineEntryType.OIL && !(data.quantity > 0)) {
+    throw new AppError("Oil quantity must be greater than 0.", 400);
+  }
   if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
     throw new AppError("Labor entries require at least 1 minute.", 400);
   }
@@ -426,7 +432,7 @@ export async function addTimelineEntry(
     let description = data.description;
 
     if (
-      (data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE) &&
+      (data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE || data.type === TimelineEntryType.OIL) &&
       data.stockItemId
     ) {
       const stock = await adjustStockQuantityTx(tx, {
@@ -457,7 +463,7 @@ export async function addTimelineEntry(
         description,
         minutes: data.type === TimelineEntryType.LABOR ? data.minutes ?? 0 : null,
         stockItemId:
-          data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE
+          data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE || data.type === TimelineEntryType.OIL
             ? data.stockItemId ?? null
             : null,
         quantity:
@@ -490,7 +496,7 @@ export async function deleteTimelineEntry(entryId: string, actor: Actor) {
     if (!entry) throw new AppError("Timeline entry not found.", 404);
 
     if (
-      (entry.type === TimelineEntryType.PART || entry.type === TimelineEntryType.CONSUMABLE) &&
+      (entry.type === TimelineEntryType.PART || entry.type === TimelineEntryType.CONSUMABLE || entry.type === TimelineEntryType.OIL) &&
       entry.stockItemId &&
       Number(entry.quantity) > 0
     ) {

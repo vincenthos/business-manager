@@ -158,6 +158,20 @@ export const timelineEntrySchema = z
         message: "Consumable quantity must be greater than 0.",
       });
     }
+    if (data.type === TimelineEntryType.OIL && !data.stockItemId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["stockItemId"],
+        message: "Select an oil for oil entries.",
+      });
+    }
+    if (data.type === TimelineEntryType.OIL && data.quantity <= 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["quantity"],
+        message: "Oil quantity must be greater than 0.",
+      });
+    }
     if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

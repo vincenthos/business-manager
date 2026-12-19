@@ -30,6 +30,7 @@ enum TimelineEntryType {
   LABOR
   PART
   CONSUMABLE
+  OIL
   OTHER
 }
 

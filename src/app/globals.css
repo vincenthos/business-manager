@@ -313,10 +313,11 @@ button.action-btn-success:hover:not(:disabled) {
   right: 0;
   bottom: 0;
   z-index: 60;
-  padding: 0.5rem 1rem;
+  padding: 0.2rem 1rem;
   background: #1f2937; /* charcoal */
-  color: #f8fafc;
-  font-size: 0.8rem;
+  color: rgba(248, 250, 252, 0.75);
+  font-size: 0.7rem;
+  line-height: 1.3;
   text-align: center;
 }
 

@@ -42,6 +42,9 @@ export default async function NewInvoicePage({
         quantity: Number(t.quantity),
         unitPrice: Number(t.unitPrice),
         stockItemId: t.stockItemId,
+        preDeducted:
+          t.stockItemId != null &&
+          (t.type === TimelineEntryType.PART || t.type === TimelineEntryType.CONSUMABLE),
       })) ?? [],
   };
 

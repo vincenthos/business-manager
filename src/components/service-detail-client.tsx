@@ -194,7 +194,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
                   </td>
                   <td>{entry.type === TimelineEntryType.LABOR ? t.vehicleDetail.minutes(entry.minutes ?? 0) : entry.type === TimelineEntryType.CONSUMABLE ? formatQuantity(entry.quantity, entry.stockItemUnit) : entry.quantity}</td>
                   <td>{formatRupiah(entry.unitPrice, "IDR", t.locale)}</td>
-                  <td><button type="button" className="btn-danger" disabled={busy} onClick={() => onDeleteEntry(entry.id)}>{t.vehicles.delete}</button></td>
+                  <td><button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => onDeleteEntry(entry.id)}>{t.vehicles.delete}</button></td>
                 </tr>
               ))
             )}

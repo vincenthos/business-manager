@@ -3,6 +3,7 @@ import { InvoiceStatus } from "@prisma/client";
 import { requirePageAdmin } from "@/lib/auth";
 import { listInvoices } from "@/services/invoice.service";
 import { formatDate, formatRupiah } from "@/lib/format";
+import { InvoicePaidButton } from "@/components/invoice-paid-button";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function InvoicesPage({
@@ -53,11 +54,14 @@ export default async function InvoicesPage({
                   <td><span className={`badge badge-${inv.status.toLowerCase()}`}>{t.status.invoice[inv.status]}</span></td>
                   <td>
                     <div className="row">
-                      <Link href={`/invoices/${inv.id}`}>{t.invoices.view}</Link>
+                      <Link href={`/invoices/${inv.id}`} className="action-btn">{t.invoices.view}</Link>
                       {inv.status === InvoiceStatus.DRAFT ? (
-                        <Link href={`/invoices/${inv.id}/edit`}>{t.invoices.edit}</Link>
+                        <Link href={`/invoices/${inv.id}/edit`} className="action-btn">{t.invoices.edit}</Link>
                       ) : null}
-                      <a href={`/api/invoices/${inv.id}/pdf`} target="_blank" rel="noreferrer">{t.invoices.pdf}</a>
+                      <a href={`/api/invoices/${inv.id}/pdf`} target="_blank" rel="noreferrer" className="action-btn">{t.invoices.pdf}</a>
+                      {inv.status === InvoiceStatus.ISSUED ? (
+                        <InvoicePaidButton id={inv.id} invoiceNumber={inv.invoiceNumber} />
+                      ) : null}
                     </div>
                   </td>
                 </tr>

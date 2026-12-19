@@ -121,8 +121,8 @@ export function PricingManager({
                   {isAdmin ? (
                     <td>
                       <div className="row">
-                        <button type="button" onClick={() => startEdit(p)}>{t.pricing.edit}</button>
-                        <button type="button" className="btn-danger" disabled={busy} onClick={() => handleDelete(p.id)}>{t.pricing.delete}</button>
+                        <button type="button" className="action-btn" onClick={() => startEdit(p)}>{t.pricing.edit}</button>
+                        <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => handleDelete(p.id)}>{t.pricing.delete}</button>
                       </div>
                     </td>
                   ) : null}

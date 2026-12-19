@@ -166,6 +166,7 @@ export const invoiceItemInputSchema = z
     quantity: requiredNumber(z.coerce.number().min(0, "Quantity cannot be negative")),
     unitPrice: requiredNumber(z.coerce.number().min(0, "Unit price cannot be negative")),
     stockItemId: z.string().optional().nullable(),
+    preDeducted: z.boolean().default(false),
   })
   .superRefine((data, ctx) => {
     if (data.type === InvoiceItemType.CONSUMABLE) {

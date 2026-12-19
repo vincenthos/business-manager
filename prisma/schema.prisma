@@ -270,6 +270,9 @@ model InvoiceItem {
   quantity    Decimal         @default(1) @db.Decimal(12, 3)
   unitPrice   Decimal         @default(0) @db.Decimal(12, 2)
   total       Decimal         @default(0) @db.Decimal(12, 2)
+  // True when this line was copied from a timeline entry whose stock was
+  // already deducted at use time — issuing must not deduct it again.
+  preDeducted Boolean         @default(false)
   stockItemId String?
   stockItem   StockItem?      @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
 

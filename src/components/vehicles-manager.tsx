@@ -200,9 +200,9 @@ export function VehiclesManager({
                   <td>{r.timelineCount}</td>
                   <td>
                     <div className="row">
-                      <Link href={`/vehicles/${r.id}`}>{t.vehicles.open}</Link>
-                      {isAdmin ? <Link href={`/invoices/new?serviceRecordId=${r.id}`}>{t.vehicles.invoice}</Link> : null}
-                      {isAdmin ? <button type="button" className="btn-danger" disabled={busy} onClick={() => handleDelete(r.id)}>{t.vehicles.delete}</button> : null}
+                      <Link href={`/vehicles/${r.id}`} className="action-btn">{t.vehicles.open}</Link>
+                      {isAdmin ? <Link href={`/invoices/new?serviceRecordId=${r.id}`} className="action-btn">{t.vehicles.invoice}</Link> : null}
+                      {isAdmin ? <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => handleDelete(r.id)}>{t.vehicles.delete}</button> : null}
                     </div>
                   </td>
                 </tr>

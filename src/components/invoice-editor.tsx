@@ -14,6 +14,7 @@ interface LineItemInput {
   quantity: number;
   unitPrice: number;
   stockItemId?: string | null;
+  preDeducted?: boolean;
 }
 
 /** Editor row: numerics stay strings while typing; keyId gives a stable React key. */
@@ -24,6 +25,7 @@ interface EditorLineItem {
   quantity: string;
   unitPrice: string;
   stockItemId?: string | null;
+  preDeducted: boolean;
 }
 
 export interface InvoiceFormInitial {
@@ -57,6 +59,7 @@ function toEditorItem(item: LineItemInput): EditorLineItem {
     quantity: String(item.quantity),
     unitPrice: String(item.unitPrice),
     stockItemId: item.stockItemId ?? null,
+    preDeducted: item.preDeducted ?? false,
   };
 }
 
@@ -65,6 +68,7 @@ const EMPTY_ITEM: Omit<EditorLineItem, "keyId"> = {
   description: "",
   quantity: "1",
   unitPrice: "0",
+  preDeducted: false,
 };
 
 export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
@@ -132,6 +136,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
         quantity: Number(i.quantity) || 0,
         unitPrice: Number(i.unitPrice) || 0,
         stockItemId: i.stockItemId ?? null,
+        preDeducted: i.preDeducted,
       })),
     });
     setBusy(false);
@@ -228,7 +233,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                 </td>
                 <td>{formatRupiah(totals.itemTotals[idx] ?? 0, "IDR", t.locale)}</td>
                 <td>
-                  <button type="button" disabled={busy || items.length === 1} onClick={() => removeItem(item.keyId)}>{t.invoiceEditor.remove}</button>
+                  <button type="button" className="action-btn action-btn-danger" disabled={busy || items.length === 1} onClick={() => removeItem(item.keyId)}>{t.invoiceEditor.remove}</button>
                 </td>
               </tr>
             ))}

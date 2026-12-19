@@ -134,6 +134,7 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
   });
 
   it("consumable usage deducts fractional amounts and record deletion restores them", async () => {
+    let consumableInvoiceId = "";
     const consumable = await createStockItem(
       {
         name: `IT Engine Oil ${stamp}`,
@@ -181,12 +182,49 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
       const afterUse = await db.stockItem.findUniqueOrThrow({ where: { id: consumable.id } });
       expect(Number(afterUse.quantity)).toBe(16.5);
 
+      // Invoice copied from the timeline is pre-deducted: issuing and voiding
+      // it must NOT move stock again.
+      const draft = await saveInvoiceDraft(
+        {
+          date: "2026-12-01",
+          customerName: "Integration Tester",
+          customerAddress: "",
+          customerContact: "",
+          vehiclePlate: "",
+          vehicleBrand: "",
+          vehicleType: "",
+          vehicleColor: "",
+          notes: "",
+          discount: 0,
+          tax: 0,
+          items: [
+            {
+              type: "CONSUMABLE" as const,
+              description: "Engine oil 5W-30",
+              quantity: 3.5,
+              unitPrice: 95000,
+              stockItemId: consumable.id,
+              preDeducted: true,
+            },
+          ],
+        },
+        actor
+      );
+      consumableInvoiceId = draft.id;
+      await transitionInvoiceStatus(draft.id, InvoiceStatus.ISSUED, actor);
+      const afterIssue = await db.stockItem.findUniqueOrThrow({ where: { id: consumable.id } });
+      expect(Number(afterIssue.quantity)).toBe(16.5);
+      await transitionInvoiceStatus(draft.id, InvoiceStatus.VOID, actor);
+      const afterVoid = await db.stockItem.findUniqueOrThrow({ where: { id: consumable.id } });
+      expect(Number(afterVoid.quantity)).toBe(16.5);
+
       await deleteServiceRecord(record.id, actor);
 
       const afterDelete = await db.stockItem.findUniqueOrThrow({ where: { id: consumable.id } });
       expect(Number(afterDelete.quantity)).toBe(20);
     } finally {
       await db.stockMovement.deleteMany({ where: { stockItemId: consumable.id } }).catch(() => {});
+      await db.invoice.deleteMany({ where: { id: consumableInvoiceId } }).catch(() => {});
       await db.stockItem.deleteMany({ where: { id: consumable.id } }).catch(() => {});
     }
   });

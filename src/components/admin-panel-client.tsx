@@ -141,7 +141,7 @@ export function AdminPanelClient({
                 <td><span className={`badge badge-${u.role.toLowerCase()}`}>{t.status.role[u.role]}</span></td>
                 <td>{formatDateTime(u.createdAt, undefined, t.locale)}</td>
                 <td>
-                  <button type="button" className="btn-danger" disabled={busy || u.id === currentUserId} onClick={() => onDeleteUser(u.id)}>
+                  <button type="button" className="action-btn action-btn-danger" disabled={busy || u.id === currentUserId} onClick={() => onDeleteUser(u.id)}>
                     {t.admin.delete}
                   </button>
                 </td>

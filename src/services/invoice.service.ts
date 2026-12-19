@@ -87,6 +87,7 @@ export async function saveInvoiceDraft(
       quantity: number;
       unitPrice: number;
       stockItemId?: string | null;
+      preDeducted?: boolean;
     }>;
   },
   actor: Actor
@@ -132,6 +133,7 @@ export async function saveInvoiceDraft(
           description: item.description,
           quantity: sanitizeQuantity(item.quantity),
           unitPrice,
+          preDeducted: item.preDeducted ?? false,
           stockItemId: item.stockItemId ?? null,
         };
       })
@@ -246,12 +248,14 @@ export async function transitionInvoiceStatus(
     const now = new Date();
 
     // Stock moves exactly once in the lifecycle: deduct on DRAFT->ISSUED,
-    // restore on ISSUED->VOID. All inside this transaction.
+    // restore on ISSUED->VOID. Lines copied from timeline entries
+    // (preDeducted) were already deducted at use time and are skipped.
     if (target === InvoiceStatus.ISSUED) {
       for (const item of existing.items) {
         if (
           (item.type === InvoiceItemType.PART || item.type === InvoiceItemType.CONSUMABLE) &&
-          item.stockItemId
+          item.stockItemId &&
+          !item.preDeducted
         ) {
           await adjustStockQuantityTx(tx, {
             stockItemId: item.stockItemId,
@@ -269,7 +273,8 @@ export async function transitionInvoiceStatus(
       for (const item of existing.items) {
         if (
           (item.type === InvoiceItemType.PART || item.type === InvoiceItemType.CONSUMABLE) &&
-          item.stockItemId
+          item.stockItemId &&
+          !item.preDeducted
         ) {
           await adjustStockQuantityTx(tx, {
             stockItemId: item.stockItemId,

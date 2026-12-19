@@ -43,6 +43,7 @@ export default async function EditInvoicePage({
             quantity: Number(item.quantity),
             unitPrice: Number(item.unitPrice),
             stockItemId: item.stockItemId,
+            preDeducted: item.preDeducted,
           })),
         }}
       />

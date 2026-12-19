@@ -80,7 +80,7 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
                 <td>{e.category}</td>
                 <td>{e.description}</td>
                 <td>{formatRupiah(e.amount, "IDR", t.locale)}</td>
-                <td><button type="button" className="btn-danger" disabled={busy} onClick={() => onDelete(e.id)}>{t.finance.delete}</button></td>
+                <td><button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => onDelete(e.id)}>{t.finance.delete}</button></td>
               </tr>
             ))
           )}

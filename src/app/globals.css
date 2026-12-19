@@ -203,6 +203,44 @@ button:disabled, .button-link:disabled {
   border-color: var(--color-danger-border);
 }
 
+/* Inline row actions: bold colored text, no border/box. */
+.action-btn {
+  display: inline-block;
+  background: none;
+  border: none;
+  padding: 0.2rem 0.4rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+a.action-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+button.action-btn:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  border-color: transparent;
+}
+
+.action-btn-danger {
+  color: var(--color-danger);
+}
+
+button.action-btn-danger:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+}
+
+.action-btn-success {
+  color: var(--color-success);
+}
+
+button.action-btn-success:hover:not(:disabled) {
+  background: var(--color-success-bg);
+}
+
 /* Anchor styled as a button (replaces invalid <Link><button> nesting). */
 .button-link {
   display: inline-block;

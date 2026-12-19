@@ -236,7 +236,7 @@ export function StockManager({
                   <td>{formatRupiah(item.quantity * item.price, "IDR", t.locale)}</td>
                   <td>{item.description}</td>
                   <td>
-                    {isAdmin ? <button type="button" disabled={busy} onClick={() => startEdit(item)}>Edit</button> : <span className="muted">{t.stock.readOnly}</span>}
+                    {isAdmin ? <button type="button" className="action-btn" disabled={busy} onClick={() => startEdit(item)}>{t.stock.edit}</button> : <span className="muted">{t.stock.readOnly}</span>}
                   </td>
                 </tr>
               ))

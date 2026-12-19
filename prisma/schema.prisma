@@ -24,6 +24,7 @@ enum ServiceStatus {
 enum StockKind {
   PART
   CONSUMABLE
+  OIL
 }
 
 enum TimelineEntryType {

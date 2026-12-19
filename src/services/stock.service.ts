@@ -1,7 +1,6 @@
 import { Prisma, StockItem, StockKind, StockMovementType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { OIL_TERMS, isOilItem } from "@/lib/oil";
 import { logAudit } from "@/lib/audit";
 import { assertCan, type Actor } from "@/lib/auth";
 
@@ -9,8 +8,6 @@ export interface PageParams {
   page?: number;
   pageSize?: number;
   kind?: StockKind;
-  /** Restrict to oil/fluid items (name or category mentions oil, oli or fluid). */
-  oil?: boolean;
 }
 
 export interface PagedResult<T> {
@@ -33,21 +30,8 @@ export async function listStockItems(
   const q = search?.trim();
   const { page, pageSize, skip } = normalizePage(params, 50);
   const kindWhere = params?.kind ? { kind: params.kind } : {};
-  const oilWhere = params?.oil
-    ? {
-        AND: [
-          {
-            OR: OIL_TERMS.flatMap((term) => [
-              { name: { contains: term, mode: "insensitive" as const } },
-              { category: { contains: term, mode: "insensitive" as const } },
-            ]),
-          },
-        ],
-      }
-    : {};
   const where = {
     ...kindWhere,
-    ...oilWhere,
     ...(q
       ? {
           OR: [
@@ -84,7 +68,7 @@ export interface StockSummary {
 /** Aggregate counts + valuation across all stock (bounded scan; fine at workshop scale). */
 export async function getStockSummary(): Promise<StockSummary> {
   const items = await db.stockItem.findMany({
-    select: { kind: true, quantity: true, price: true, minStock: true, name: true, category: true },
+    select: { kind: true, quantity: true, price: true, minStock: true },
     take: 5000,
   });
 
@@ -96,9 +80,9 @@ export async function getStockSummary(): Promise<StockSummary> {
   let inventoryValue = 0;
   for (const item of items) {
     const qty = Number(item.quantity);
-    if (item.kind === StockKind.CONSUMABLE) consumableCount += 1;
+    if (item.kind === StockKind.OIL) oilCount += 1;
+    else if (item.kind === StockKind.CONSUMABLE) consumableCount += 1;
     else partCount += 1;
-    if (isOilItem(item)) oilCount += 1;
     if (qty === 0) outCount += 1;
     else if (Number(item.minStock) > 0 && qty <= Number(item.minStock)) lowCount += 1;
     inventoryValue += qty * Number(item.price);

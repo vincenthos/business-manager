@@ -17,15 +17,13 @@ export default async function StockPage({
   const params = await searchParams;
   const page = Math.max(1, Math.trunc(Number(params.page)) || 1);
   const q = params.q?.trim() || undefined;
-  const kindParam =
-    params.kind === StockKind.PART || params.kind === StockKind.CONSUMABLE || params.kind === "OIL"
-      ? params.kind
+  const kind =
+    params.kind && (Object.values(StockKind) as string[]).includes(params.kind)
+      ? (params.kind as StockKind)
       : undefined;
-  const oil = kindParam === "OIL";
-  const kind = oil ? undefined : (kindParam as StockKind | undefined);
 
   const [result, summary] = await Promise.all([
-    listStockItems(q, { page, pageSize: 50, kind, oil }),
+    listStockItems(q, { page, pageSize: 50, kind }),
     getStockSummary(),
   ]);
   const rows = result.items.map((i) => ({
@@ -44,7 +42,7 @@ export default async function StockPage({
   const pagerHref = (p: number) => {
     const sp = new URLSearchParams();
     if (q) sp.set("q", q);
-    if (kindParam) sp.set("kind", kindParam);
+    if (kind) sp.set("kind", kind);
     sp.set("page", String(p));
     return `/stock?${sp.toString()}`;
   };
@@ -54,7 +52,7 @@ export default async function StockPage({
       <StockManager
         initialItems={rows}
         canManage={can(user.role, "stock:manage")}
-        kindFilter={kindParam ?? "ALL"}
+        kindFilter={kind ?? "ALL"}
         searchQuery={q ?? ""}
         counts={{ all: summary.totalItems, part: summary.partCount, consumable: summary.consumableCount, oil: summary.oilCount }}
       >
@@ -82,7 +80,7 @@ export default async function StockPage({
           <span className="muted">{t.stock.searchLabel} </span>
           <input type="search" name="q" defaultValue={q ?? ""} placeholder={t.stock.searchPlaceholder} />
         </label>
-        {kindParam ? <input type="hidden" name="kind" value={kindParam} /> : null}
+        {kind ? <input type="hidden" name="kind" value={kind} /> : null}
         <button type="submit">{t.common.search}</button>
       </form>
       </StockManager>

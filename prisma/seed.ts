@@ -57,7 +57,7 @@ async function main() {
   if (existingStock === 0) {
     await prisma.stockItem.createMany({
       data: [
-        { name: "Synthetic Engine Oil 5W-30 (1L)", category: "Fluids", kind: "CONSUMABLE", unit: "L", quantity: 24, minStock: 4, price: 95000, description: "Full synthetic motor oil" },
+        { name: "Synthetic Engine Oil 5W-30 (1L)", category: "Fluids", kind: "OIL", unit: "L", quantity: 24, minStock: 4, price: 95000, description: "Full synthetic motor oil" },
         { name: "Oil Filter (Universal)", category: "Filters", kind: "PART", unit: "pcs", quantity: 15, minStock: 5, price: 45000, description: "Standard spin-on oil filter" },
         { name: "Brake Pad Set (Front)", category: "Brakes", kind: "PART", unit: "pcs", quantity: 8, minStock: 2, price: 280000, description: "Ceramic front brake pad set" },
       ],

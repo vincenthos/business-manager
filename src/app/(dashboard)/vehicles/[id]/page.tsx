@@ -69,7 +69,6 @@ export default async function ServiceRecordDetailPage({
         stockOptions={stock.items.map((s) => ({
           id: s.id,
           name: s.name,
-          category: s.category,
           quantity: Number(s.quantity),
           price: Number(s.price),
           kind: s.kind,

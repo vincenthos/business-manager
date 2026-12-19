@@ -12,7 +12,6 @@ import {
 import { formatDateTime, formatQuantity, formatRupiah } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/context";
 import { can } from "@/lib/permissions";
-import { isOilItem } from "@/lib/oil";
 
 export interface ServiceDetailProps {
   record: {
@@ -40,7 +39,7 @@ export interface ServiceDetailProps {
       createdAt: string;
     }>;
   };
-  stockOptions: Array<{ id: string; name: string; category: string; quantity: number; price: number; kind: StockKind; unit: string }>;
+  stockOptions: Array<{ id: string; name: string; quantity: number; price: number; kind: StockKind; unit: string }>;
   role: Role;
 }
 
@@ -266,8 +265,8 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
               {stockOptions
                 .filter((s) => {
                   if (entryType === TimelineEntryType.PART) return s.kind === "PART";
-                  if (s.kind !== "CONSUMABLE") return false;
-                  return entryType === TimelineEntryType.OIL ? isOilItem(s) : !isOilItem(s);
+                  if (entryType === TimelineEntryType.OIL) return s.kind === "OIL";
+                  return s.kind === "CONSUMABLE";
                 })
                 .map((s) => (
                   <option key={s.id} value={s.id} disabled={s.quantity === 0}>

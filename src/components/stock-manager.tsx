@@ -24,7 +24,7 @@ export interface StockRow {
   description: string;
 }
 
-export type StockKindFilter = StockKind | "ALL" | "OIL";
+export type StockKindFilter = StockKind | "ALL";
 
 export function StockManager({
   initialItems,
@@ -108,7 +108,7 @@ export function StockManager({
 
   /** Deliberate quantity stepping in the edit form (saved only on Update). */
   function stepQuantity(delta: number) {
-    const step = kind === "CONSUMABLE" ? 0.5 : 1;
+    const step = kind === "PART" ? 1 : 0.5;
     const next = Math.round(((Number(quantity) || 0) + delta * step) * 1000) / 1000;
     setQuantity(String(Math.max(0, next)));
   }
@@ -187,16 +187,17 @@ export function StockManager({
           <select name="kind" aria-label={t.stock.kindLabel} value={kind} onChange={(e) => setKind(e.target.value as StockKind)}>
             <option value="PART">{t.stock.kindPart}</option>
             <option value="CONSUMABLE">{t.stock.kindConsumable}</option>
+            <option value="OIL">{t.stock.kindOil}</option>
           </select>
           <input name="unit" placeholder={t.stock.unitPlaceholder} value={unit} onChange={(e) => setUnit(e.target.value)} required style={{ width: 130 }} />
           {editingId ? (
             <button type="button" aria-label={t.stock.stepDown} disabled={busy} onClick={() => stepQuantity(-1)}>-</button>
           ) : null}
-          <input name="quantity" type="number" min="0" step={kind === "CONSUMABLE" ? "0.5" : "1"} placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
+          <input name="quantity" type="number" min="0" step={kind === "PART" ? "1" : "0.5"} placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
           {editingId ? (
             <button type="button" aria-label={t.stock.stepUp} disabled={busy} onClick={() => stepQuantity(1)}>+</button>
           ) : null}
-          <input name="minStock" type="number" min="0" step={kind === "CONSUMABLE" ? "0.5" : "1"} placeholder={t.stock.minStockPlaceholder} value={minStock} onChange={(e) => setMinStock(e.target.value)} style={{ width: 110 }} />
+          <input name="minStock" type="number" min="0" step={kind === "PART" ? "1" : "0.5"} placeholder={t.stock.minStockPlaceholder} value={minStock} onChange={(e) => setMinStock(e.target.value)} style={{ width: 110 }} />
           <input name="price" type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
           <input name="description" placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.stock.update : t.stock.add}</button>
@@ -244,8 +245,8 @@ export function StockManager({
                   <td>{item.name}</td>
                   <td>{item.category}</td>
                   <td>
-                    <span className={`badge ${item.kind === "CONSUMABLE" ? "badge-oq" : "badge-ip"}`}>
-                      {item.kind === "CONSUMABLE" ? t.stock.kindConsumable : t.stock.kindPart}
+                    <span className={`badge ${item.kind === "PART" ? "badge-ip" : "badge-oq"}`}>
+                      {item.kind === "PART" ? t.stock.kindPart : item.kind === "OIL" ? t.stock.kindOil : t.stock.kindConsumable}
                     </span>
                   </td>
                   <td>

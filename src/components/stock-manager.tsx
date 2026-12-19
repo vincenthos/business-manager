@@ -28,14 +28,14 @@ export type StockKindFilter = StockKind | "ALL";
 
 export function StockManager({
   initialItems,
-  isAdmin,
+  canManage,
   kindFilter,
   searchQuery,
   counts,
   children,
 }: {
   initialItems: StockRow[];
-  isAdmin: boolean;
+  canManage: boolean;
   kindFilter: StockKindFilter;
   searchQuery: string;
   counts: { all: number; part: number; consumable: number };
@@ -140,7 +140,7 @@ export function StockManager({
     <div>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>{t.stock.title}</h1>
-        {isAdmin ? (
+        {canManage ? (
           <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
             + {t.stock.newItemBtn}
           </button>
@@ -172,7 +172,7 @@ export function StockManager({
         </Link>
       </div>
 
-      {isAdmin && showForm ? (
+      {canManage && showForm ? (
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{editingId ? t.stock.editTitle : t.stock.addTitle}</h2>
         <form id="stock-item-form" onSubmit={onSubmit} className="row">
@@ -202,7 +202,7 @@ export function StockManager({
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
           <h2 style={{ margin: 0 }}>{t.stock.inventory(initialItems.length)}</h2>
-          {isAdmin ? <button type="button" className="btn-danger" onClick={handleBulkDelete} disabled={busy || selected.size === 0}>
+          {canManage ? <button type="button" className="btn-danger" onClick={handleBulkDelete} disabled={busy || selected.size === 0}>
             {t.stock.deleteSelected(selected.size)}
           </button> : null}
         </div>
@@ -230,7 +230,7 @@ export function StockManager({
                     <input name="selected"
                       type="checkbox"
                       aria-label={t.stock.selectItem(item.name)}
-                      disabled={!isAdmin}
+                      disabled={!canManage}
                       checked={selected.has(item.id)}
                       onChange={() => toggleOne(item.id)}
                     />
@@ -256,7 +256,7 @@ export function StockManager({
                   <td>{formatRupiah(item.quantity * item.price, "IDR", t.locale)}</td>
                   <td>{item.description}</td>
                   <td>
-                    {isAdmin ? <button type="button" className="action-btn" disabled={busy} onClick={() => startEdit(item)}>{t.stock.edit}</button> : <span className="muted">{t.stock.readOnly}</span>}
+                    {canManage ? <button type="button" className="action-btn" disabled={busy} onClick={() => startEdit(item)}>{t.stock.edit}</button> : <span className="muted">{t.stock.readOnly}</span>}
                   </td>
                 </tr>
               ))

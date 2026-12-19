@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
+import { can, type Permission } from "@/lib/permissions";
 
 export const SESSION_COOKIE_NAME = "bm_session";
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -29,9 +30,11 @@ export interface SessionUser {
 /** The authenticated actor passed into services; services enforce permissions on it. */
 export type Actor = SessionUser;
 
-/** Throw 403 unless the actor is an ADMIN. Services call this as their authoritative check. */
-export function assertAdmin(actor: Actor, message = "Admin access required."): void {
-  if (actor.role !== Role.ADMIN) throw new AppError(message, 403);
+/** Throw 403 unless the actor's role grants the permission. Services call this as their authoritative check. */
+export function assertCan(actor: Actor, permission: Permission): void {
+  if (!can(actor.role, permission)) {
+    throw new AppError("You do not have permission for this action.", 403);
+  }
 }
 
 /**
@@ -157,10 +160,10 @@ export async function requirePageUser(): Promise<SessionUser> {
   return user;
 }
 
-/** For Admin Server Components / Pages: redirects non-admins to /. */
-export async function requirePageAdmin(): Promise<SessionUser> {
+/** For Server Components / Pages: redirects users without the permission to /. */
+export async function requirePagePermission(permission: Permission): Promise<SessionUser> {
   const user = await requirePageUser();
-  if (user.role !== Role.ADMIN) redirect("/");
+  if (!can(user.role, permission)) redirect("/");
   return user;
 }
 
@@ -178,8 +181,11 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
-export async function requireAdmin(): Promise<SessionUser> {
+/** For Server Actions / API Route Handlers: throws 403 unless the actor has the permission. */
+export async function requirePermission(permission: Permission): Promise<SessionUser> {
   const user = await requireUser();
-  if (user.role !== Role.ADMIN) throw new AppError("Admin access required.", 403);
+  if (!can(user.role, permission)) {
+    throw new AppError("You do not have permission for this action.", 403);
+  }
   return user;
 }

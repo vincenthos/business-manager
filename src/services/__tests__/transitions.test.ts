@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { InvoiceStatus, Role, ServiceStatus } from "@prisma/client";
 import { INVOICE_TRANSITIONS } from "@/services/invoice.service";
 import { assertServiceTransition } from "@/services/vehicles.service";
-import { assertAdmin, type Actor } from "@/lib/auth";
+import { assertCan, type Actor } from "@/lib/auth";
 
 describe("invoice lifecycle transitions", () => {
   it("allows DRAFT->ISSUED->PAID and VOID from DRAFT/ISSUED", () => {
@@ -37,14 +37,19 @@ describe("service record transitions", () => {
 });
 
 describe("service-layer authorization", () => {
-  const userActor: Actor = { id: "u1", username: "mech", role: Role.USER };
+  const mechanicActor: Actor = { id: "m1", username: "mech", role: Role.MECHANIC };
+  const operatorActor: Actor = { id: "o1", username: "desk", role: Role.OPERATOR };
   const adminActor: Actor = { id: "a1", username: "boss", role: Role.ADMIN };
 
-  it("assertAdmin rejects USER actors with 403 semantics", () => {
-    expect(() => assertAdmin(userActor)).toThrow(/Admin access required/);
+  it("assertCan rejects roles without the permission (403 semantics)", () => {
+    expect(() => assertCan(mechanicActor, "users:manage")).toThrow(/permission/);
+    expect(() => assertCan(operatorActor, "users:manage")).toThrow(/permission/);
+    expect(() => assertCan(mechanicActor, "invoice:manage")).toThrow(/permission/);
   });
 
-  it("assertAdmin accepts ADMIN actors", () => {
-    expect(() => assertAdmin(adminActor)).not.toThrow();
+  it("assertCan accepts roles that hold the permission", () => {
+    expect(() => assertCan(adminActor, "users:manage")).not.toThrow();
+    expect(() => assertCan(operatorActor, "invoice:manage")).not.toThrow();
+    expect(() => assertCan(mechanicActor, "timeline:write")).not.toThrow();
   });
 });

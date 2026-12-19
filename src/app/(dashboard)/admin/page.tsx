@@ -1,10 +1,10 @@
-import { requirePageAdmin } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { getShopSettings, listAuditLogs, listUsers } from "@/services/admin.service";
 import { AdminPanelClient } from "@/components/admin-panel-client";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function AdminPage() {
-  const actor = await requirePageAdmin();
+  const actor = await requirePagePermission("users:manage");
   const t = await getDictionary();
   const [users, settings, logs] = await Promise.all([
     listUsers(),

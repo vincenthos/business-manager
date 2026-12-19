@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { requirePageAdmin } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { getInvoice } from "@/services/invoice.service";
 import { formatDate, formatRupiah } from "@/lib/format";
 import { InvoiceActions } from "@/components/invoice-actions";
@@ -10,7 +10,7 @@ export default async function InvoiceDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requirePageAdmin();
+  await requirePagePermission("invoice:manage");
   const t = await getDictionary();
   const { id } = await params;
   const invoice = await getInvoice(id);

@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
-import { assertAdmin, type Actor } from "@/lib/auth";
+import { assertCan, type Actor } from "@/lib/auth";
 
 export async function listStandardPrices(includeInactive = true) {
   return db.standardPrice.findMany({
@@ -15,7 +15,7 @@ export async function createStandardPrice(
   data: { name: string; price: number; description: string; active: boolean },
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "pricing:manage");
 
   return db.$transaction(async (tx) => {
     const created = await tx.standardPrice.create({ data });
@@ -39,7 +39,7 @@ export async function updateStandardPrice(
   data: { name: string; price: number; description: string; active: boolean },
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "pricing:manage");
 
   return db.$transaction(async (tx) => {
     const existing = await tx.standardPrice.findUnique({ where: { id } });
@@ -61,7 +61,7 @@ export async function updateStandardPrice(
 }
 
 export async function deleteStandardPrice(id: string, actor: Actor) {
-  assertAdmin(actor);
+  assertCan(actor, "pricing:manage");
 
   await db.$transaction(async (tx) => {
     const deleted = await tx.standardPrice.deleteMany({ where: { id } });

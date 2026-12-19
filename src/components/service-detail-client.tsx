@@ -2,7 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ServiceStatus, TimelineEntryType, type StockKind } from "@prisma/client";
+import { ServiceStatus, TimelineEntryType, type Role, type StockKind } from "@prisma/client";
 import {
   addTimelineEntryAction,
   deleteTimelineEntryAction,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/actions/vehicles.actions";
 import { formatDateTime, formatQuantity, formatRupiah } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/context";
+import { can } from "@/lib/permissions";
 
 export interface ServiceDetailProps {
   record: {
@@ -39,6 +40,7 @@ export interface ServiceDetailProps {
     }>;
   };
   stockOptions: Array<{ id: string; name: string; quantity: number; price: number; kind: StockKind; unit: string }>;
+  role: Role;
 }
 
 // Mirror of SERVICE_TRANSITIONS in vehicles.service.ts (client cannot import the service).
@@ -49,9 +51,11 @@ const LEGAL_TRANSITIONS: Record<ServiceStatus, ServiceStatus[]> = {
   [ServiceStatus.PU]: [],
 };
 
-export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps) {
+export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetailProps) {
   const router = useRouter();
   const { t } = useLocale();
+  const canWriteTimeline = can(role, "timeline:write");
+  const canEditDetails = can(role, "record:details");
   const [status, setStatus] = useState<ServiceStatus>(record.status);
   const [concern, setConcern] = useState(record.concern);
   const [findings, setFindings] = useState(record.findings);
@@ -170,11 +174,11 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
             <button type="submit" form="owner-vehicle-form" className="action-btn" disabled={busy}>
               {t.vehicleDetail.save}
             </button>
-          ) : (
+          ) : canEditDetails ? (
             <button type="button" className="action-btn" disabled={busy} onClick={() => setEditingOwner(true)}>
               {t.vehicleDetail.edit}
             </button>
-          )}
+          ) : null}
         </div>
         {editingOwner ? (
           <form id="owner-vehicle-form" onSubmit={onSaveOwnerVehicle} style={{ display: "grid", gap: "0.5rem" }}>
@@ -232,6 +236,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
 
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{t.vehicleDetail.timeline}</h2>
+        {canWriteTimeline ? (
         <form onSubmit={onAddEntry} className="row" style={{ marginBottom: "0.75rem" }}>
           <select name="entryType" value={entryType} onChange={(e) => setEntryType(e.target.value as TimelineEntryType)}>
             <option value={TimelineEntryType.LABOR}>{t.vehicleDetail.labor}</option>
@@ -270,6 +275,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
           <input name="unitPrice" type="number" min="0" step="0.01" placeholder={t.vehicleDetail.unitPricePlaceholder} value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} style={{ width: 120 }} />
           <button type="submit" className="btn-primary" disabled={busy}>{t.vehicleDetail.addEntry}</button>
         </form>
+        ) : null}
 
         <table>
           <thead>
@@ -296,7 +302,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
                   </td>
                   <td>{entry.type === TimelineEntryType.LABOR ? t.vehicleDetail.minutes(entry.minutes ?? 0) : entry.type === TimelineEntryType.CONSUMABLE ? formatQuantity(entry.quantity, entry.stockItemUnit) : entry.quantity}</td>
                   <td>{formatRupiah(entry.unitPrice, "IDR", t.locale)}</td>
-                  <td><button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => onDeleteEntry(entry.id)}>{t.vehicles.delete}</button></td>
+                  <td>{canWriteTimeline ? <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => onDeleteEntry(entry.id)}>{t.vehicles.delete}</button> : null}</td>
                 </tr>
               ))
             )}

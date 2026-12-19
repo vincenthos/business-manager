@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import {
   getErrorCode,
   getErrorMessage,
@@ -27,7 +27,7 @@ function fail<T>(err: unknown): ActionResult<T> {
 
 export async function createPriceAction(input: unknown): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("pricing:manage");
     const parsed = standardPriceSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     await createStandardPrice(parsed.data, actor);
@@ -40,7 +40,7 @@ export async function createPriceAction(input: unknown): Promise<ActionResult> {
 
 export async function updatePriceAction(id: string, input: unknown): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("pricing:manage");
     const parsed = standardPriceSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     await updateStandardPrice(id, parsed.data, actor);
@@ -53,7 +53,7 @@ export async function updatePriceAction(id: string, input: unknown): Promise<Act
 
 export async function deletePriceAction(id: string): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("pricing:manage");
     await deleteStandardPrice(id, actor);
     revalidatePath("/pricing");
     return { ok: true };

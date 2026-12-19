@@ -2,7 +2,7 @@ import { Prisma, StockItem, StockKind, StockMovementType } from "@prisma/client"
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
-import { assertAdmin, type Actor } from "@/lib/auth";
+import { assertCan, type Actor } from "@/lib/auth";
 
 export interface PageParams {
   page?: number;
@@ -108,7 +108,7 @@ export async function createStockItem(
   },
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "stock:manage");
   if (data.quantity < 0) throw new AppError("Stock quantity cannot be negative.", 400);
   if (data.kind === StockKind.PART && !Number.isInteger(data.quantity)) {
     throw new AppError("Spare-part quantities must be whole numbers.", 400);
@@ -229,7 +229,7 @@ export async function updateStockItem(
   },
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "stock:manage");
   if (data.quantity < 0) throw new AppError("Stock quantity cannot be negative.", 400);
   if (data.kind === StockKind.PART && !Number.isInteger(data.quantity)) {
     throw new AppError("Spare-part quantities must be whole numbers.", 400);
@@ -289,7 +289,7 @@ export async function adjustStockItem(
   note: string,
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "stock:manage");
 
   const item = await db.$transaction(async (tx) => {
     const adjusted = await adjustStockQuantityTx(tx, {
@@ -317,7 +317,7 @@ export async function adjustStockItem(
 }
 
 export async function deleteStockItems(ids: string[], actor: Actor) {
-  assertAdmin(actor);
+  assertCan(actor, "stock:manage");
 
   return db.$transaction(async (tx) => {
     // Never erase the movement ledger: items with history cannot be deleted.

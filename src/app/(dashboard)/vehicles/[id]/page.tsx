@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Role } from "@prisma/client";
+import { can } from "@/lib/permissions";
 import { requirePageUser } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
 import { listStockItems } from "@/services/stock.service";
@@ -33,13 +33,14 @@ export default async function ServiceRecordDetailPage({
             {record.vehicle.customer.contact ? ` | ${record.vehicle.customer.contact}` : ""}
           </p>
         </div>
-        {user.role === Role.ADMIN ? (
+        {can(user.role, "invoice:manage") ? (
           <Link href={`/invoices/new?serviceRecordId=${record.id}`}>{t.common.createInvoice}</Link>
         ) : null}
       </div>
 
       <ServiceDetailClient
         key={record.id}
+        role={user.role}
         record={{
           id: record.id,
           status: record.status,

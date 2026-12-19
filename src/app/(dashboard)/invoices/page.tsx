@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InvoiceStatus } from "@prisma/client";
-import { requirePageAdmin } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { listInvoices } from "@/services/invoice.service";
 import { formatDate, formatRupiah } from "@/lib/format";
 import { InvoicePaidButton } from "@/components/invoice-paid-button";
@@ -11,7 +11,7 @@ export default async function InvoicesPage({
 }: {
   searchParams: Promise<{ page?: string }>;
 }) {
-  await requirePageAdmin();
+  await requirePagePermission("invoice:manage");
   const t = await getDictionary();
   const params = await searchParams;
   const page = Math.max(1, Math.trunc(Number(params.page)) || 1);

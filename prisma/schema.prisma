@@ -10,7 +10,8 @@ datasource db {
 
 enum Role {
   ADMIN
-  USER
+  OPERATOR
+  MECHANIC
 }
 
 enum ServiceStatus {
@@ -57,7 +58,7 @@ model User {
   id           String     @id @default(cuid())
   username     String     @unique
   passwordHash String
-  role         Role       @default(USER)
+  role         Role       @default(MECHANIC)
   sessions     Session[]
   stockMovements StockMovement[]
   auditLogs    AuditLog[]

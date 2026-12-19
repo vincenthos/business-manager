@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import {
   getErrorCode,
   getErrorMessage,
@@ -23,7 +23,7 @@ function fail<T>(err: unknown): ActionResult<T> {
 
 export async function createExpenseAction(input: unknown): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("finance:manage");
     const parsed = expenseSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     await createExpense(parsed.data, actor);
@@ -36,7 +36,7 @@ export async function createExpenseAction(input: unknown): Promise<ActionResult>
 
 export async function deleteExpenseAction(id: string): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("finance:manage");
     await deleteExpense(id, actor);
     revalidatePath("/finance");
     return { ok: true };

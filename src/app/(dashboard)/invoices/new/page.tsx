@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { InvoiceItemType, TimelineEntryType } from "@prisma/client";
-import { requirePageAdmin } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
 import { toDateInputValue } from "@/lib/format";
 import { InvoiceEditor } from "@/components/invoice-editor";
@@ -11,7 +11,7 @@ export default async function NewInvoicePage({
 }: {
   searchParams: Promise<{ serviceRecordId?: string }>;
 }) {
-  await requirePageAdmin();
+  await requirePagePermission("invoice:manage");
   const t = await getDictionary();
   const { serviceRecordId } = await searchParams;
   const sr = serviceRecordId ? await getServiceRecord(serviceRecordId) : null;

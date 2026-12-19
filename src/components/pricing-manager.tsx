@@ -20,10 +20,10 @@ export interface PriceRow {
 
 export function PricingManager({
   initialPrices,
-  isAdmin,
+  canManage,
 }: {
   initialPrices: PriceRow[];
-  isAdmin: boolean;
+  canManage: boolean;
 }) {
   const router = useRouter();
   const { t } = useLocale();
@@ -92,14 +92,14 @@ export function PricingManager({
 
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>{t.pricing.title}</h1>
-        {isAdmin ? (
+        {canManage ? (
           <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
             + {t.pricing.newPriceBtn}
           </button>
         ) : null}
       </div>
 
-      {isAdmin && showForm ? (
+      {canManage && showForm ? (
         <section className="section">
           <h2 style={{ marginTop: 0 }}>{editingId ? t.pricing.editTitle : t.pricing.addTitle}</h2>
           <form id="pricing-form" onSubmit={onSubmit} className="row">
@@ -120,19 +120,19 @@ export function PricingManager({
               <th>{t.pricing.headers.service}</th>
               <th>{t.pricing.headers.price}</th>
               <th>{t.pricing.headers.description}</th>
-              {isAdmin ? <th>{t.pricing.headers.actions}</th> : null}
+              {canManage ? <th>{t.pricing.headers.actions}</th> : null}
             </tr>
           </thead>
           <tbody>
             {initialPrices.length === 0 ? (
-              <tr><td colSpan={isAdmin ? 4 : 3} className="muted">{t.pricing.empty}</td></tr>
+              <tr><td colSpan={canManage ? 4 : 3} className="muted">{t.pricing.empty}</td></tr>
             ) : (
               initialPrices.map((p) => (
                 <tr key={p.id}>
                   <td>{p.name}{p.active ? null : <span className="muted">{t.pricing.inactive}</span>}</td>
                   <td>{formatRupiah(p.price, "IDR", t.locale)}</td>
                   <td>{p.description}</td>
-                  {isAdmin ? (
+                  {canManage ? (
                     <td>
                       <div className="row">
                         <button type="button" className="action-btn" onClick={() => startEdit(p)}>{t.pricing.edit}</button>

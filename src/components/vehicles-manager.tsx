@@ -3,13 +3,14 @@
 import { useState, FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ServiceStatus } from "@prisma/client";
+import { ServiceStatus, type Role } from "@prisma/client";
 import {
   bulkUpdateStatusAction,
   createServiceRecordAction,
   deleteServiceRecordAction,
 } from "@/lib/actions/vehicles.actions";
 import { formatDate } from "@/lib/format";
+import { can } from "@/lib/permissions";
 import { useLocale } from "@/lib/i18n/context";
 
 export interface VehicleRecordRow {
@@ -28,15 +29,18 @@ export interface VehicleRecordRow {
 
 export function VehiclesManager({
   initialRecords,
-  isAdmin,
+  role,
   children,
 }: {
   initialRecords: VehicleRecordRow[];
-  isAdmin: boolean;
+  role: Role;
   children?: ReactNode;
 }) {
   const router = useRouter();
   const { t } = useLocale();
+  const canBulkStatus = can(role, "record:bulk-status");
+  const canInvoice = can(role, "invoice:manage");
+  const canDelete = can(role, "record:delete");
   const [ownerName, setOwnerName] = useState("");
   const [ownerAddress, setOwnerAddress] = useState("");
   const [ownerContact, setOwnerContact] = useState("");
@@ -167,7 +171,7 @@ export function VehiclesManager({
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
           <h2 style={{ margin: 0 }}>{t.vehicles.listTitle(initialRecords.length)}</h2>
-          {isAdmin ? (
+          {canBulkStatus ? (
           <div className="row">
             <select name="bulkStatus" aria-label={t.vehicles.statusFilter} value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as ServiceStatus)}>
               <option value="" disabled>{t.vehicles.selectStatus}</option>
@@ -200,7 +204,7 @@ export function VehiclesManager({
               initialRecords.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    <input name="selected" type="checkbox" aria-label={t.vehicles.selectRecord(r.plate)} disabled={!isAdmin} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
+                    <input name="selected" type="checkbox" aria-label={t.vehicles.selectRecord(r.plate)} disabled={!canBulkStatus} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
                   </td>
                   <td>{formatDate(r.createdAt, undefined, t.locale)}</td>
                   <td><strong>{r.plate}</strong></td>
@@ -213,8 +217,8 @@ export function VehiclesManager({
                   <td>
                     <div className="row">
                       <Link href={`/vehicles/${r.id}`} className="action-btn">{t.vehicles.open}</Link>
-                      {isAdmin ? <Link href={`/invoices/new?serviceRecordId=${r.id}`} className="action-btn">{t.vehicles.invoice}</Link> : null}
-                      {isAdmin ? <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => handleDelete(r.id)}>{t.vehicles.delete}</button> : null}
+                      {canInvoice ? <Link href={`/invoices/new?serviceRecordId=${r.id}`} className="action-btn">{t.vehicles.invoice}</Link> : null}
+                      {canDelete ? <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => handleDelete(r.id)}>{t.vehicles.delete}</button> : null}
                     </div>
                   </td>
                 </tr>

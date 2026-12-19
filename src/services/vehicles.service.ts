@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { normalizePlate } from "@/lib/format";
 import { logAudit } from "@/lib/audit";
-import { assertAdmin, type Actor } from "@/lib/auth";
+import { assertCan, type Actor } from "@/lib/auth";
 import { adjustStockQuantityTx, normalizePage, type PageParams, type PagedResult } from "@/services/stock.service";
 
 /** Legal service-record status transitions (PU is terminal). */
@@ -99,6 +99,7 @@ export async function createServiceRecord(
   },
   actor: Actor
 ) {
+  assertCan(actor, "record:create");
   const plate = normalizePlate(data.plate);
 
   const attempt = () =>
@@ -196,6 +197,7 @@ export async function updateServiceRecord(
   },
   actor: Actor
 ) {
+  assertCan(actor, "record:workflow");
   return db.$transaction(async (tx) => {
     const existing = await tx.serviceRecord.findUnique({ where: { id } });
     if (!existing) throw new AppError("Service record not found.", 404);
@@ -242,6 +244,7 @@ export async function updateServiceRecordDetails(
   },
   actor: Actor
 ) {
+  assertCan(actor, "record:details");
   return db.$transaction(async (tx) => {
     const existing = await tx.serviceRecord.findUnique({
       where: { id },
@@ -288,7 +291,7 @@ export async function bulkUpdateServiceStatus(
   status: ServiceStatus,
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "record:bulk-status");
 
   return db.$transaction(async (tx) => {
     const records = await tx.serviceRecord.findMany({
@@ -321,7 +324,7 @@ export async function bulkUpdateServiceStatus(
 }
 
 export async function deleteServiceRecord(id: string, actor: Actor) {
-  assertAdmin(actor);
+  assertCan(actor, "record:delete");
 
   await db.$transaction(async (tx) => {
     const record = await tx.serviceRecord.findUnique({
@@ -376,6 +379,7 @@ export async function addTimelineEntry(
   },
   actor: Actor
 ) {
+  assertCan(actor, "timeline:write");
   if (data.type === TimelineEntryType.PART && !data.stockItemId) {
     throw new AppError("Part entries require a stock item.", 400);
   }
@@ -461,6 +465,7 @@ export async function addTimelineEntry(
 }
 
 export async function deleteTimelineEntry(entryId: string, actor: Actor) {
+  assertCan(actor, "timeline:write");
   await db.$transaction(async (tx) => {
     const entry = await tx.timelineEntry.findUnique({ where: { id: entryId } });
     if (!entry) throw new AppError("Timeline entry not found.", 404);

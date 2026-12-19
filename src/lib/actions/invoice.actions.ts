@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { InvoiceStatus } from "@prisma/client";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import {
   getErrorCode,
   getErrorMessage,
@@ -30,7 +30,7 @@ export async function saveInvoiceDraftAction(
   input: unknown
 ): Promise<ActionResult<{ id: string; invoiceNumber: string }>> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("invoice:manage");
     const parsed = saveInvoiceSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     const invoice = await saveInvoiceDraft(parsed.data, actor);
@@ -47,7 +47,7 @@ export async function transitionInvoiceStatusAction(
   target: InvoiceStatus
 ): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("invoice:manage");
     await transitionInvoiceStatus(id, target, actor);
     revalidatePath("/invoices");
     revalidatePath(`/invoices/${id}`);
@@ -60,7 +60,7 @@ export async function transitionInvoiceStatusAction(
 
 export async function deleteDraftInvoiceAction(id: string): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("invoice:manage");
     await deleteDraftInvoice(id, actor);
     revalidatePath("/invoices");
     return { ok: true };

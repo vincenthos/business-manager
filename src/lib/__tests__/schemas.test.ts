@@ -69,7 +69,7 @@ describe("validation boundaries", () => {
     const res = createUserSchema.safeParse({
       username: "mechanic1",
       password: "x".repeat(73),
-      role: "USER",
+      role: "OPERATOR",
     });
     expect(res.success).toBe(false);
   });
@@ -132,7 +132,7 @@ describe("validation boundaries", () => {
     const res = createUserSchema.safeParse({
       username: "  MixedCase ",
       password: "password123",
-      role: "USER",
+      role: "OPERATOR",
     });
     expect(res.success).toBe(true);
     if (res.success) expect(res.data.username).toBe("mixedcase");

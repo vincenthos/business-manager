@@ -413,9 +413,16 @@ button.action-btn-success:hover:not(:disabled) {
   color: #ffffff;
 }
 
-.badge-user {
-  background: #f1f5f9;
-  color: var(--color-text-muted);
+.badge-operator {
+  background: var(--color-primary-soft);
+  border-color: #c7d5e6;
+  color: var(--color-primary);
+}
+
+.badge-mechanic {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
 }
 
 .badge-ip, .badge-issued {

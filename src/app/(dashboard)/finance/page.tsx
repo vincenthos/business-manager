@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requirePageAdmin } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { getFinanceSummary } from "@/services/finance.service";
 import { formatDate, formatRupiah } from "@/lib/format";
 import { FinanceExpensesClient } from "@/components/finance-expenses-client";
@@ -10,7 +10,7 @@ export default async function FinancePage({
 }: {
   searchParams: Promise<{ year?: string; month?: string }>;
 }) {
-  await requirePageAdmin();
+  await requirePagePermission("finance:manage");
   const t = await getDictionary();
   const params = await searchParams;
   const now = new Date();

@@ -2,7 +2,7 @@ import { InvoiceStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
-import { assertAdmin, type Actor } from "@/lib/auth";
+import { assertCan, type Actor } from "@/lib/auth";
 import { buildShopPeriodRange, getShopTimezone, DEFAULT_TIMEZONE } from "@/lib/shop-time";
 
 export interface PeriodRange {
@@ -84,7 +84,7 @@ export async function createExpense(
   data: { date: string; category: string; description: string; amount: number },
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "finance:manage");
 
   const parsedDate = new Date(`${data.date}T00:00:00.000Z`);
   if (Number.isNaN(parsedDate.getTime())) throw new AppError("Invalid expense date.", 400);
@@ -115,7 +115,7 @@ export async function createExpense(
 }
 
 export async function deleteExpense(id: string, actor: Actor) {
-  assertAdmin(actor);
+  assertCan(actor, "finance:manage");
 
   await db.$transaction(async (tx) => {
     const deleted = await tx.expense.deleteMany({ where: { id } });

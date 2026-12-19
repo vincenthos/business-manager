@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Role, StockKind } from "@prisma/client";
+import { StockKind } from "@prisma/client";
 import { requirePageUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { getStockSummary, listStockItems } from "@/services/stock.service";
 import { StockManager } from "@/components/stock-manager";
 import { formatRupiah } from "@/lib/format";
@@ -50,7 +51,7 @@ export default async function StockPage({
     <div>
       <StockManager
         initialItems={rows}
-        isAdmin={user.role === Role.ADMIN}
+        canManage={can(user.role, "stock:manage")}
         kindFilter={kind ?? "ALL"}
         searchQuery={q ?? ""}
         counts={{ all: summary.totalItems, part: summary.partCount, consumable: summary.consumableCount }}

@@ -87,7 +87,7 @@ describe("admin user deletion guard", () => {
       assertCanDeleteUser({
         actorId: "u1",
         targetId: "u2",
-        targetRole: Role.USER,
+        targetRole: Role.MECHANIC,
         adminCount: 1,
       })
     ).not.toThrow();

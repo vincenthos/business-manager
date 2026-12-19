@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin, requireUser } from "@/lib/auth";
+import { requirePermission, requireUser } from "@/lib/auth";
 import {
   getErrorCode,
   getErrorMessage,
@@ -85,7 +85,7 @@ export async function updateServiceRecordDetailsAction(
 }
 export async function bulkUpdateStatusAction(input: unknown): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("record:bulk-status");
     const parsed = bulkStatusSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     await bulkUpdateServiceStatus(parsed.data.ids, parsed.data.status, actor);
@@ -98,7 +98,7 @@ export async function bulkUpdateStatusAction(input: unknown): Promise<ActionResu
 
 export async function deleteServiceRecordAction(id: string): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("record:delete");
     await deleteServiceRecord(id, actor);
     revalidatePath("/vehicles");
     return { ok: true };

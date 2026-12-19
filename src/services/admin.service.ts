@@ -1,7 +1,7 @@
 import { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { assertAdmin, hashPassword, type Actor } from "@/lib/auth";
+import { assertCan, hashPassword, type Actor } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 
 export async function listUsers() {
@@ -15,7 +15,7 @@ export async function createUser(
   data: { username: string; password: string; role: Role },
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "users:manage");
   const username = data.username.trim().toLowerCase();
 
   const existing = await db.user.findFirst({
@@ -67,7 +67,7 @@ export function assertCanDeleteUser(params: {
 }
 
 export async function deleteUser(targetId: string, actor: Actor) {
-  assertAdmin(actor);
+  assertCan(actor, "users:manage");
 
   await db.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: targetId } });
@@ -96,6 +96,33 @@ export async function deleteUser(targetId: string, actor: Actor) {
   });
 }
 
+export async function updateUserRole(targetId: string, role: Role, actor: Actor) {
+  assertCan(actor, "users:manage");
+
+  await db.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({ where: { id: targetId } });
+    if (!user) throw new AppError("User not found.", 404);
+    if (user.role === role) return;
+
+    if (user.role === Role.ADMIN) {
+      const adminCount = await tx.user.count({ where: { role: Role.ADMIN } });
+      if (adminCount <= 1) throw new AppError("Cannot demote the last admin account.", 403);
+    }
+
+    await tx.user.update({ where: { id: targetId }, data: { role } });
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "USER_ROLE_UPDATED",
+        entityType: "User",
+        entityId: targetId,
+        metadata: { username: user.username, from: user.role, to: role },
+      },
+      tx
+    );
+  });
+}
 export async function getShopSettings() {
   return db.shopSettings.upsert({
     where: { id: 1 },
@@ -118,7 +145,7 @@ export async function updateShopSettings(
   },
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "settings:manage");
 
   return db.$transaction(async (tx) => {
     const updated = await tx.shopSettings.upsert({

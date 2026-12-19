@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import {
   getErrorCode,
   getErrorMessage,
@@ -39,7 +39,7 @@ function fail<T>(err: unknown): ActionResult<T> {
 
 export async function createStockAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("stock:manage");
     const parsed = stockItemSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     const item = await createStockItem(parsed.data, actor);
@@ -55,7 +55,7 @@ export async function updateStockAction(
   input: unknown
 ): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("stock:manage");
     const parsed = stockItemSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     await updateStockItem(id, parsed.data, actor);
@@ -69,7 +69,7 @@ export async function updateStockAction(
 
 export async function adjustStockAction(input: unknown): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("stock:manage");
     const parsed = stockAdjustSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     await adjustStockItem(parsed.data.stockItemId, parsed.data.delta, parsed.data.note, actor);
@@ -82,7 +82,7 @@ export async function adjustStockAction(input: unknown): Promise<ActionResult> {
 
 export async function deleteStockAction(ids: string[]): Promise<ActionResult> {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("stock:manage");
     const parsed = stockDeleteSchema.safeParse({ ids });
     if (!parsed.success) return validationActionError(parsed.error);
     await deleteStockItems(parsed.data.ids, actor);

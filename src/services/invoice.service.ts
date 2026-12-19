@@ -2,7 +2,7 @@ import { InvoiceItemType, InvoiceStatus, Prisma, StockMovementType } from "@pris
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
-import { assertAdmin, type Actor } from "@/lib/auth";
+import { assertCan, type Actor } from "@/lib/auth";
 import { shopYear, DEFAULT_TIMEZONE } from "@/lib/shop-time";
 import {
   calculateInvoiceTotals,
@@ -92,7 +92,7 @@ export async function saveInvoiceDraft(
   },
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "invoice:manage");
 
   const parsedDate = new Date(`${data.date}T00:00:00.000Z`);
   if (Number.isNaN(parsedDate.getTime())) throw new AppError("Invalid invoice date.", 400);
@@ -229,7 +229,7 @@ export async function transitionInvoiceStatus(
   target: InvoiceStatus,
   actor: Actor
 ) {
-  assertAdmin(actor);
+  assertCan(actor, "invoice:manage");
 
   return db.$transaction(async (tx) => {
     const existing = await tx.invoice.findUnique({
@@ -334,7 +334,7 @@ export async function transitionInvoiceStatus(
 }
 
 export async function deleteDraftInvoice(id: string, actor: Actor) {
-  assertAdmin(actor);
+  assertCan(actor, "invoice:manage");
 
   await db.$transaction(async (tx) => {
     const existing = await tx.invoice.findUnique({ where: { id } });

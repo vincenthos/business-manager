@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Role, ServiceStatus } from "@prisma/client";
+import { ServiceStatus } from "@prisma/client";
 import { requirePageUser } from "@/lib/auth";
 import { listServiceRecords } from "@/services/vehicles.service";
 import { VehiclesManager } from "@/components/vehicles-manager";
@@ -46,7 +46,7 @@ export default async function VehiclesPage({
 
   return (
     <div>
-      <VehiclesManager initialRecords={rows} isAdmin={user.role === Role.ADMIN}>
+      <VehiclesManager initialRecords={rows} role={user.role}>
       <form method="GET" className="row" style={{ marginBottom: "1rem" }}>
         <label>
           <span className="muted">{t.common.search} </span>

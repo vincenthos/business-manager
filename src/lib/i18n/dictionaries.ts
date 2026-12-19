@@ -64,7 +64,7 @@ const en = {
   status: {
     service: { OQ: "On Queue", IP: "In Progress", DN: "Done", PU: "Picked Up" },
     invoice: { DRAFT: "Draft", ISSUED: "Issued", PAID: "Paid", VOID: "Void" },
-    role: { ADMIN: "ADMIN", USER: "USER" },
+    role: { ADMIN: "ADMIN", OPERATOR: "OPERATOR", MECHANIC: "MECHANIC" },
   },
   vehicles: {
     title: "Vehicles & Service Records",
@@ -321,6 +321,8 @@ const en = {
     emptyAudit: "No audit events recorded yet.",
     userCreated: "User created.",
     userDeleted: "User deleted.",
+    roleUpdated: "User role updated.",
+    roleUpdateFailed: "Failed to update user role.",
     settingsSaved: "Shop settings saved.",
     deleteUserConfirm: "Delete this user?",
     delete: "Delete",
@@ -411,7 +413,7 @@ const id: Dictionary = {
   status: {
     service: { OQ: "Dalam Antrean", IP: "Dikerjakan", DN: "Selesai", PU: "Sudah Diambil" },
     invoice: { DRAFT: "Draf", ISSUED: "Diterbitkan", PAID: "Lunas", VOID: "Batal" },
-    role: { ADMIN: "ADMIN", USER: "PENGGUNA" },
+    role: { ADMIN: "ADMIN", OPERATOR: "OPERATOR", MECHANIC: "MEKANIK" },
   },
   vehicles: {
     title: "Kendaraan & Catatan Servis",
@@ -668,6 +670,8 @@ const id: Dictionary = {
     emptyAudit: "Belum ada peristiwa audit.",
     userCreated: "Pengguna dibuat.",
     userDeleted: "Pengguna dihapus.",
+    roleUpdated: "Peran pengguna diperbarui.",
+    roleUpdateFailed: "Gagal memperbarui peran pengguna.",
     settingsSaved: "Pengaturan bengkel disimpan.",
     deleteUserConfirm: "Hapus pengguna ini?",
     delete: "Hapus",

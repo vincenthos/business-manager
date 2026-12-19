@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { InvoiceStatus } from "@prisma/client";
-import { requirePageAdmin } from "@/lib/auth";
+import { requirePagePermission } from "@/lib/auth";
 import { getInvoice } from "@/services/invoice.service";
 import { toDateInputValue } from "@/lib/format";
 import { InvoiceEditor } from "@/components/invoice-editor";
@@ -11,7 +11,7 @@ export default async function EditInvoicePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requirePageAdmin();
+  await requirePagePermission("invoice:manage");
   const t = await getDictionary();
   const { id } = await params;
   const invoice = await getInvoice(id);

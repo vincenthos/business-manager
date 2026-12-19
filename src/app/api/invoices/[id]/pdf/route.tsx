@@ -1,7 +1,7 @@
 import React from "react";
 import { NextRequest, NextResponse } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
-import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { AppError, getErrorMessage, getErrorStatusCode } from "@/lib/errors";
 import { getInvoice } from "@/services/invoice.service";
@@ -13,7 +13,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const actor = await requireAdmin();
+    const actor = await requirePermission("invoice:manage");
     const { id } = await context.params;
     const invoice = await getInvoice(id);
     if (!invoice) {

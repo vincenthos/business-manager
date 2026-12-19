@@ -44,7 +44,12 @@ export const createUserSchema = z.object({
     .min(8, "Password must be at least 8 characters")
     .max(200)
     .refine(hasPasswordByteLengthOk, "Password must be at most 72 bytes"),
-  role: z.nativeEnum(Role).default(Role.USER),
+  role: z.nativeEnum(Role).default(Role.MECHANIC),
+});
+
+export const updateUserRoleSchema = z.object({
+  targetId: z.string().min(1),
+  role: z.nativeEnum(Role),
 });
 
 export const stockItemSchema = z

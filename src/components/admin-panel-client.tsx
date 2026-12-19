@@ -7,6 +7,7 @@ import {
   createUserAction,
   deleteUserAction,
   updateShopSettingsAction,
+  updateUserRoleAction,
 } from "@/lib/actions/admin.actions";
 import { formatDateTime } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/context";
@@ -55,7 +56,7 @@ export function AdminPanelClient({
   const { t } = useLocale();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<Role>(Role.USER);
+  const [role, setRole] = useState<Role>(Role.MECHANIC);
   const [shop, setShop] = useState<ShopSettingsData>(settings);
   const [laborCostStr, setLaborCostStr] = useState(String(settings.laborCostPerMin));
   const [markupStr, setMarkupStr] = useState(String(settings.itemMarkupPct));
@@ -77,10 +78,23 @@ export function AdminPanelClient({
     }
     setUsername("");
     setPassword("");
-    setRole(Role.USER);
+    setRole(Role.MECHANIC);
     setShowUserForm(false);
     setMessage(t.admin.userCreated);
     router.refresh();
+  }
+
+  async function onChangeRole(id: string, nextRole: Role) {
+    setError("");
+    setMessage("");
+    setBusy(true);
+    const res = await updateUserRoleAction(id, nextRole);
+    setBusy(false);
+    if (!res.ok) setError(res.error || t.admin.roleUpdateFailed);
+    else {
+      setMessage(t.admin.roleUpdated);
+      router.refresh();
+    }
   }
 
   async function onDeleteUser(id: string) {
@@ -128,8 +142,9 @@ export function AdminPanelClient({
           <input name="username" placeholder={t.admin.usernamePlaceholder} value={username} onChange={(e) => setUsername(e.target.value)} required />
           <input name="password" type="password" placeholder={t.admin.passwordPlaceholder} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
           <select name="role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            <option value={Role.USER}>USER</option>
-            <option value={Role.ADMIN}>ADMIN</option>
+            {Object.values(Role).map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
           </select>
           <button type="submit" className="btn-primary" disabled={busy}>{t.admin.addUser}</button>
           <button type="button" disabled={busy} onClick={() => setShowUserForm(false)}>{t.common.cancel}</button>
@@ -148,7 +163,19 @@ export function AdminPanelClient({
             {users.map((u) => (
               <tr key={u.id}>
                 <td>{u.username} {u.id === currentUserId ? <span className="muted">{t.admin.you}</span> : null}</td>
-                <td><span className={`badge badge-${u.role.toLowerCase()}`}>{t.status.role[u.role]}</span></td>
+                <td>
+                  <select
+                    name="role"
+                    aria-label={t.admin.headers.role}
+                    value={u.role}
+                    disabled={busy}
+                    onChange={(e) => onChangeRole(u.id, e.target.value as Role)}
+                  >
+                    {Object.values(Role).map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
+                </td>
                 <td>{formatDateTime(u.createdAt, undefined, t.locale)}</td>
                 <td>
                   <button type="button" className="action-btn action-btn-danger" disabled={busy || u.id === currentUserId} onClick={() => onDeleteUser(u.id)}>

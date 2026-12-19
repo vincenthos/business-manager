@@ -12,7 +12,7 @@ export function HeaderBackButton() {
   if (pathname === "/") return null;
 
   return (
-    <button type="button" onClick={() => router.back()}>
+    <button type="button" onClick={() => router.push("/")}>
       &larr; {t.common.back}
     </button>
   );

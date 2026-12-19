@@ -56,7 +56,7 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
         <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)} required />
         <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 180 }} />
         <input type="number" min="0.01" step="0.01" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} required style={{ width: 130 }} />
-        <button type="submit" disabled={busy}>Add Expense</button>
+        <button type="submit" className="btn-primary" disabled={busy}>Add Expense</button>
       </form>
       <table>
         <thead>
@@ -78,7 +78,7 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
                 <td>{e.category}</td>
                 <td>{e.description}</td>
                 <td>{formatRupiah(e.amount)}</td>
-                <td><button type="button" disabled={busy} onClick={() => onDelete(e.id)}>Delete</button></td>
+                <td><button type="button" className="btn-danger" disabled={busy} onClick={() => onDelete(e.id)}>Delete</button></td>
               </tr>
             ))
           )}

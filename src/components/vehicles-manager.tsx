@@ -148,7 +148,7 @@ export function VehiclesManager({
           </div>
           <div className="row">
             <textarea placeholder="Customer concern" value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} style={{ flex: 1 }} />
-            <button type="submit" disabled={busy}>Create Record</button>
+            <button type="submit" className="btn-primary" disabled={busy}>Create Record</button>
           </div>
         </form>
       </section>
@@ -200,14 +200,14 @@ export function VehiclesManager({
                     {r.ownerName}
                     {r.ownerContact ? <div className="muted">{r.ownerContact}</div> : null}
                   </td>
-                  <td>{STATUS_LABELS[r.status]} ({r.status})</td>
+                  <td><span className={`badge badge-${r.status.toLowerCase()}`}>{STATUS_LABELS[r.status]} ({r.status})</span></td>
                   <td>{r.concern}</td>
                   <td>{r.timelineCount}</td>
                   <td>
                     <div className="row">
                       <Link href={`/vehicles/${r.id}`}>Open</Link>
                       {isAdmin ? <Link href={`/invoices/new?serviceRecordId=${r.id}`}>Invoice</Link> : null}
-                      {isAdmin ? <button type="button" disabled={busy} onClick={() => handleDelete(r.id)}>Delete</button> : null}
+                      {isAdmin ? <button type="button" className="btn-danger" disabled={busy} onClick={() => handleDelete(r.id)}>Delete</button> : null}
                     </div>
                   </td>
                 </tr>

@@ -16,9 +16,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </strong>
         </nav>
         <div className="row">
-          <span className="muted">
-            {user.username} ({user.role})
-          </span>
+          <span className="muted">{user.username}</span>
+          <span className={`badge badge-${user.role.toLowerCase()}`}>{user.role}</span>
           <LogoutButton />
         </div>
       </header>

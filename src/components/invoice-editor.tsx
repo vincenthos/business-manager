@@ -252,7 +252,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
               <input type="number" min="0" step="0.01" value={discount} onChange={(e) => setDiscount(e.target.value)} style={{ width: 120 }} />
             </label>
             <label className="row" style={{ justifyContent: "space-between" }}>
-              <span>Tax:</span>
+              <span>Tax (flat):</span>
               <input type="number" min="0" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} style={{ width: 120 }} />
             </label>
             <div className="row" style={{ justifyContent: "space-between" }}>
@@ -260,7 +260,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
               <strong>{formatRupiah(totals.total)}</strong>
             </div>
             {error ? <p className="error" role="alert" style={{ margin: 0 }}>{error}</p> : null}
-            <button type="submit" disabled={busy}>
+            <button type="submit" className="btn-primary" disabled={busy}>
               {busy ? "Saving..." : initial.id ? "Update Draft" : "Save Draft Invoice"}
             </button>
           </div>

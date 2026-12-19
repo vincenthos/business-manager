@@ -110,7 +110,7 @@ export function AdminPanelClient({
   return (
     <div>
       {error ? <p className="error" role="alert">{error}</p> : null}
-      {message ? <p role="status" style={{ color: "#15803d" }}>{message}</p> : null}
+      {message ? <p role="status" className="success">{message}</p> : null}
 
       <section className="section">
         <h2 style={{ marginTop: 0 }}>Users</h2>
@@ -121,7 +121,7 @@ export function AdminPanelClient({
             <option value={Role.USER}>USER</option>
             <option value={Role.ADMIN}>ADMIN</option>
           </select>
-          <button type="submit" disabled={busy}>Add User</button>
+          <button type="submit" className="btn-primary" disabled={busy}>Add User</button>
         </form>
         <table>
           <thead>
@@ -136,10 +136,10 @@ export function AdminPanelClient({
             {users.map((u) => (
               <tr key={u.id}>
                 <td>{u.username} {u.id === currentUserId ? <span className="muted">(you)</span> : null}</td>
-                <td>{u.role}</td>
+                <td><span className={`badge badge-${u.role.toLowerCase()}`}>{u.role}</span></td>
                 <td>{formatDateTime(u.createdAt)}</td>
                 <td>
-                  <button type="button" disabled={busy || u.id === currentUserId} onClick={() => onDeleteUser(u.id)}>
+                  <button type="button" className="btn-danger" disabled={busy || u.id === currentUserId} onClick={() => onDeleteUser(u.id)}>
                     Delete
                   </button>
                 </td>
@@ -166,7 +166,7 @@ export function AdminPanelClient({
             <label>Currency: <input value={shop.currency} onChange={(e) => setShop({ ...shop, currency: e.target.value })} style={{ width: 75 }} /></label>
           </div>
           <div>
-            <button type="submit" disabled={busy}>Save Settings</button>
+            <button type="submit" className="btn-primary" disabled={busy}>Save Settings</button>
           </div>
         </form>
       </section>

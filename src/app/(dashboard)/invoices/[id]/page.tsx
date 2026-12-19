@@ -31,7 +31,7 @@ export default async function InvoiceDetailPage({
           <div style={{ textAlign: "right" }}>
             <h2 style={{ margin: 0 }}>{invoice.invoiceNumber}</h2>
             <div>Date: {formatDate(invoice.date)}</div>
-            <div>Status: <strong>{invoice.status}</strong></div>
+            <div>Status: <span className={`badge badge-${invoice.status.toLowerCase()}`}>{invoice.status}</span></div>
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export default async function InvoiceDetailPage({
           ) : null}
           {Number(invoice.tax) > 0 ? (
             <div className="row" style={{ justifyContent: "space-between" }}>
-              <span>Tax</span><span>{formatRupiah(invoice.tax)}</span>
+              <span>Tax (flat)</span><span>{formatRupiah(invoice.tax)}</span>
             </div>
           ) : null}
           <div className="row" style={{ justifyContent: "space-between", borderTop: "1px solid #111827", paddingTop: "0.4rem" }}>

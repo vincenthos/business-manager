@@ -55,22 +55,23 @@ export function InvoiceActions({
         ) : null}
         {status === InvoiceStatus.DRAFT ? (
           <>
-            <button type="button" disabled={busy} onClick={() => setStatus(InvoiceStatus.ISSUED)}>
+            <button type="button" className="btn-primary" disabled={busy} onClick={() => setStatus(InvoiceStatus.ISSUED)}>
               Issue Invoice
             </button>
-            <button type="button" disabled={busy} onClick={handleDelete}>
+            <button type="button" className="btn-danger" disabled={busy} onClick={handleDelete}>
               Delete Draft
             </button>
           </>
         ) : null}
         {status === InvoiceStatus.ISSUED ? (
-          <button type="button" disabled={busy} onClick={() => setStatus(InvoiceStatus.PAID)}>
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => setStatus(InvoiceStatus.PAID)}>
             Mark Paid
           </button>
         ) : null}
         {status === InvoiceStatus.DRAFT || status === InvoiceStatus.ISSUED ? (
           <button
             type="button"
+            className="btn-danger"
             disabled={busy}
             onClick={() => {
               if (confirm("Void this invoice?")) void setStatus(InvoiceStatus.VOID);

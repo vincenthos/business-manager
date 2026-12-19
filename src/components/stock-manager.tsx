@@ -114,7 +114,7 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
           <input type="number" min="0" placeholder="Qty" value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
           <input type="number" min="0" step="0.01" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
           <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
-          <button type="submit" disabled={busy}>{editingId ? "Update" : "Add"}</button>
+          <button type="submit" className="btn-primary" disabled={busy}>{editingId ? "Update" : "Add"}</button>
           {editingId ? <button type="button" onClick={resetForm}>Cancel</button> : null}
         </form>
       </section>
@@ -122,7 +122,7 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
           <h2 style={{ margin: 0 }}>Inventory ({initialItems.length})</h2>
-          {isAdmin ? <button type="button" onClick={handleBulkDelete} disabled={busy || selected.size === 0}>
+          {isAdmin ? <button type="button" className="btn-danger" onClick={handleBulkDelete} disabled={busy || selected.size === 0}>
             Delete Selected ({selected.size})
           </button> : null}
         </div>

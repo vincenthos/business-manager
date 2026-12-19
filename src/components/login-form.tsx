@@ -58,7 +58,7 @@ export function LoginForm() {
           autoComplete="current-password"
         />
       </label>
-      <button type="submit" disabled={loading}>
+      <button type="submit" className="btn-primary" disabled={loading}>
         {loading ? "Signing in..." : "Sign In"}
       </button>
     </form>

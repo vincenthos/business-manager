@@ -91,7 +91,7 @@ export function PricingManager({
             <input type="number" min="0" step="0.01" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 140 }} />
             <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
             <label className="row"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Active</label>
-            <button type="submit" disabled={busy}>{editingId ? "Update" : "Add"}</button>
+            <button type="submit" className="btn-primary" disabled={busy}>{editingId ? "Update" : "Add"}</button>
             {editingId ? <button type="button" onClick={reset}>Cancel</button> : null}
           </form>
         </section>
@@ -120,7 +120,7 @@ export function PricingManager({
                     <td>
                       <div className="row">
                         <button type="button" onClick={() => startEdit(p)}>Edit</button>
-                        <button type="button" disabled={busy} onClick={() => handleDelete(p.id)}>Delete</button>
+                        <button type="button" className="btn-danger" disabled={busy} onClick={() => handleDelete(p.id)}>Delete</button>
                       </div>
                     </td>
                   ) : null}

@@ -20,7 +20,7 @@ export default async function InvoicesPage({
     <div>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>Invoices</h1>
-        <Link href="/invoices/new" className="button-link">+ New Invoice</Link>
+        <Link href="/invoices/new" className="button-link btn-primary">+ New Invoice</Link>
       </div>
       <section className="section">
         <table>
@@ -48,7 +48,7 @@ export default async function InvoicesPage({
                   <td>{inv.vehiclePlate || "-"}</td>
                   <td>{inv._count.items}</td>
                   <td>{formatRupiah(inv.total)}</td>
-                  <td>{inv.status}</td>
+                  <td><span className={`badge badge-${inv.status.toLowerCase()}`}>{inv.status}</span></td>
                   <td>
                     <div className="row">
                       <Link href={`/invoices/${inv.id}`}>View</Link>

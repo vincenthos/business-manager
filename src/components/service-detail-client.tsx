@@ -127,7 +127,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
           <textarea placeholder="Findings" value={findings} onChange={(e) => setFindings(e.target.value)} rows={2} />
           <textarea placeholder="Handled / work performed" value={handled} onChange={(e) => setHandled(e.target.value)} rows={2} />
           <div>
-            <button type="submit" disabled={busy}>Save Details</button>
+            <button type="submit" className="btn-primary" disabled={busy}>Save Details</button>
           </div>
         </form>
       </section>
@@ -167,7 +167,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
             <input type="number" min="1" placeholder="Qty" aria-label="Quantity" value={quantity} onChange={(e) => setQuantity(e.target.value)} style={{ width: 70 }} />
           ) : null}
           <input type="number" min="0" step="0.01" placeholder="Unit price" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} style={{ width: 120 }} />
-          <button type="submit" disabled={busy}>Add Entry</button>
+          <button type="submit" className="btn-primary" disabled={busy}>Add Entry</button>
         </form>
 
         <table>
@@ -195,7 +195,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
                   </td>
                   <td>{t.type === TimelineEntryType.LABOR ? `${t.minutes ?? 0} min` : t.quantity}</td>
                   <td>{formatRupiah(t.unitPrice)}</td>
-                  <td><button type="button" disabled={busy} onClick={() => onDeleteEntry(t.id)}>Delete</button></td>
+                  <td><button type="button" className="btn-danger" disabled={busy} onClick={() => onDeleteEntry(t.id)}>Delete</button></td>
                 </tr>
               ))
             )}

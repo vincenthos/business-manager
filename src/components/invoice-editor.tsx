@@ -236,15 +236,15 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
       </section>
 
       <section className="section">
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+        <div style={{ display: "grid", gap: "1rem" }}>
           <textarea
             placeholder={t.invoiceEditor.notesPlaceholder}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            style={{ flex: 1, minWidth: 220 }}
+            style={{ width: "100%" }}
           />
-          <div style={{ display: "grid", gap: "0.4rem", minWidth: 240 }}>
+          <div style={{ display: "grid", gap: "0.4rem", marginLeft: "auto", width: "100%", maxWidth: 320 }}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span>{t.invoiceEditor.subtotalPreview}</span>
               <strong>{formatRupiah(totals.subtotal, "IDR", t.locale)}</strong>

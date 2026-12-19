@@ -18,7 +18,7 @@ export default async function LoginPage() {
     <main className="login-card">
       <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
         <Image src={logo} alt="" width={48} height={48} priority />
-        <h1 style={{ marginTop: 0 }}>{t.brand}</h1>
+        <h1 style={{ margin: 0 }}>{t.brand}</h1>
         <div style={{ marginLeft: "auto" }}>
           <LanguageToggle />
         </div>

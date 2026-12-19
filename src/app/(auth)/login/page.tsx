@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
 import logo from "../../icon.jpeg";
 import { getCurrentUser } from "@/lib/auth";
@@ -25,6 +26,9 @@ export default async function LoginPage() {
       </div>
       <p className="muted">{t.login.subtitle}</p>
       <LoginForm />
+      <div style={{ marginTop: "1rem", textAlign: "center" }}>
+        <Link href="/catalog" className="muted">{t.catalog.viewCatalog}</Link>
+      </div>
     </main>
   );
 }

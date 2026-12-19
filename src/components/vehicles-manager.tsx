@@ -206,7 +206,7 @@ export function VehiclesManager({
                   <td><strong>{r.plate}</strong></td>
                   <td>{[r.brand, r.type, r.color].filter(Boolean).join(" ")}</td>
                   <td>
-                    {r.ownerName}
+                    <span title={r.ownerName}>{r.ownerName.trim().split(/\s+/)[0]}</span>
                     {r.ownerContact ? <div className="muted">{r.ownerContact}</div> : null}
                   </td>
                   <td><span className={`badge badge-${r.status.toLowerCase()}`}>{t.status.service[r.status]} ({r.status})</span></td>

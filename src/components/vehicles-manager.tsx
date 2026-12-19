@@ -30,16 +30,10 @@ export interface VehicleRecordRow {
 export function VehiclesManager({
   initialRecords,
   role,
-  tab,
-  statusCounts,
-  lotCapacity,
   children,
 }: {
   initialRecords: VehicleRecordRow[];
   role: Role;
-  tab: "overview" | "records";
-  statusCounts: Record<ServiceStatus, number>;
-  lotCapacity: number;
   children?: ReactNode;
 }) {
   const router = useRouter();
@@ -47,10 +41,6 @@ export function VehiclesManager({
   const canBulkStatus = can(role, "record:bulk-status");
   const canInvoice = can(role, "invoice:manage");
   const canDelete = can(role, "record:delete");
-  // A car still occupies the lot until it is picked up.
-  const occupied = statusCounts.OQ + statusCounts.IP + statusCounts.DN;
-  const capacityPct =
-    lotCapacity > 0 ? Math.min(100, Math.round((occupied / lotCapacity) * 100)) : 0;
   const [ownerName, setOwnerName] = useState("");
   const [ownerAddress, setOwnerAddress] = useState("");
   const [ownerContact, setOwnerContact] = useState("");
@@ -150,25 +140,6 @@ export function VehiclesManager({
         </button>
       </div>
 
-      <div className="row" style={{ marginBottom: "1rem" }} role="tablist">
-        <Link
-          href="/vehicles"
-          role="tab"
-          aria-selected={tab === "overview"}
-          className={`button-link${tab === "overview" ? " btn-primary" : ""}`}
-        >
-          {t.vehicles.tabs.overview}
-        </Link>
-        <Link
-          href="/vehicles?tab=records"
-          role="tab"
-          aria-selected={tab === "records"}
-          className={`button-link${tab === "records" ? " btn-primary" : ""}`}
-        >
-          {t.vehicles.tabs.records}
-        </Link>
-      </div>
-
       {children}
 
       {error ? <p className="error" role="alert">{error}</p> : null}
@@ -197,45 +168,6 @@ export function VehiclesManager({
       </section>
       ) : null}
 
-      {tab === "overview" ? (
-        <section className="section">
-          <h2 style={{ marginTop: 0 }}>{t.vehicles.overviewTitle}</h2>
-          <div className="grid-cards" style={{ marginBottom: "1.25rem" }}>
-            {Object.values(ServiceStatus).map((s) => (
-              <div key={s} className="section" style={{ margin: 0 }}>
-                <div className="muted">{t.status.service[s]}</div>
-                <h2 style={{ margin: "0.25rem 0 0" }}>{statusCounts[s] ?? 0}</h2>
-              </div>
-            ))}
-          </div>
-          <div className="section" style={{ marginBottom: 0 }}>
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <span className="muted">{t.vehicles.lotOccupied}</span>
-              <strong>{occupied} / {lotCapacity}</strong>
-            </div>
-            <div
-              style={{ height: 10, borderRadius: 999, background: "var(--color-border-row)", marginTop: "0.5rem", overflow: "hidden" }}
-              role="progressbar"
-              aria-valuenow={occupied}
-              aria-valuemin={0}
-              aria-valuemax={lotCapacity}
-            >
-              <div
-                style={{
-                  width: `${capacityPct}%`,
-                  height: "100%",
-                  background: occupied >= lotCapacity ? "var(--color-danger)" : "var(--color-primary)",
-                }}
-              />
-            </div>
-            <div className="muted" style={{ marginTop: "0.35rem" }}>
-              {t.vehicles.lotFree}: {Math.max(0, lotCapacity - occupied)}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {tab === "records" ? (
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
           <h2 style={{ margin: 0 }}>{t.vehicles.listTitle(initialRecords.length)}</h2>
@@ -295,7 +227,6 @@ export function VehiclesManager({
           </tbody>
         </table>
       </section>
-      ) : null}
     </div>
   );
 }

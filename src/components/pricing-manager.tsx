@@ -89,10 +89,10 @@ export function PricingManager({
         <section className="section">
           <h2 style={{ marginTop: 0 }}>{editingId ? t.pricing.editTitle : t.pricing.addTitle}</h2>
           <form id="pricing-form" onSubmit={onSubmit} className="row">
-            <input placeholder={t.pricing.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required />
-            <input type="number" min="0" step="0.01" placeholder={t.pricing.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 140 }} />
-            <input placeholder={t.pricing.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
-            <label className="row"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> {t.pricing.active}</label>
+            <input name="name" placeholder={t.pricing.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required />
+            <input name="price" type="number" min="0" step="0.01" placeholder={t.pricing.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 140 }} />
+            <input name="description" placeholder={t.pricing.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+            <label className="row"><input name="active" type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> {t.pricing.active}</label>
             <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.pricing.update : t.pricing.add}</button>
             {editingId ? <button type="button" onClick={reset}>{t.pricing.cancel}</button> : null}
           </form>

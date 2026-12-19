@@ -117,9 +117,9 @@ export function AdminPanelClient({
       <section className="section">
         <h2 style={{ margin: 0 }}>{t.admin.users}</h2>
         <form onSubmit={onCreateUser} className="row" style={{ marginBottom: "0.75rem" }}>
-          <input placeholder={t.admin.usernamePlaceholder} value={username} onChange={(e) => setUsername(e.target.value)} required />
-          <input type="password" placeholder={t.admin.passwordPlaceholder} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
-          <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+          <input name="username" placeholder={t.admin.usernamePlaceholder} value={username} onChange={(e) => setUsername(e.target.value)} required />
+          <input name="password" type="password" placeholder={t.admin.passwordPlaceholder} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+          <select name="role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
             <option value={Role.USER}>USER</option>
             <option value={Role.ADMIN}>ADMIN</option>
           </select>
@@ -155,17 +155,17 @@ export function AdminPanelClient({
         <h2 style={{ marginTop: 0 }}>{t.admin.settingsTitle}</h2>
         <form onSubmit={onSaveSettings} style={{ display: "grid", gap: "0.5rem" }}>
           <div className="row">
-            <input placeholder={t.admin.shopNamePlaceholder} value={shop.name} onChange={(e) => setShop({ ...shop, name: e.target.value })} required />
-            <input placeholder={t.admin.phonePlaceholder} value={shop.phone} onChange={(e) => setShop({ ...shop, phone: e.target.value })} />
-            <input placeholder={t.admin.cityPlaceholder} value={shop.city} onChange={(e) => setShop({ ...shop, city: e.target.value })} />
-            <input placeholder={t.admin.streetPlaceholder} value={shop.street} onChange={(e) => setShop({ ...shop, street: e.target.value })} style={{ flex: 1, minWidth: 180 }} />
+            <input name="name" placeholder={t.admin.shopNamePlaceholder} value={shop.name} onChange={(e) => setShop({ ...shop, name: e.target.value })} required />
+            <input name="phone" placeholder={t.admin.phonePlaceholder} value={shop.phone} onChange={(e) => setShop({ ...shop, phone: e.target.value })} />
+            <input name="city" placeholder={t.admin.cityPlaceholder} value={shop.city} onChange={(e) => setShop({ ...shop, city: e.target.value })} />
+            <input name="street" placeholder={t.admin.streetPlaceholder} value={shop.street} onChange={(e) => setShop({ ...shop, street: e.target.value })} style={{ flex: 1, minWidth: 180 }} />
           </div>
           <div className="row">
-            <label>{t.admin.invoicePrefix} <input value={shop.invoicePrefix} onChange={(e) => setShop({ ...shop, invoicePrefix: e.target.value })} style={{ width: 90 }} /></label>
-            <label>{t.admin.laborCostPerMin} <input type="number" min="0" step="0.01" value={laborCostStr} onChange={(e) => setLaborCostStr(e.target.value)} style={{ width: 120 }} /></label>
-            <label>{t.admin.itemMarkup} <input type="number" min="0" step="0.01" value={markupStr} onChange={(e) => setMarkupStr(e.target.value)} style={{ width: 100 }} /></label>
-            <label>{t.admin.timezone} <input value={shop.timezone} onChange={(e) => setShop({ ...shop, timezone: e.target.value })} style={{ width: 150 }} /></label>
-            <label>{t.admin.currency} <input value={shop.currency} onChange={(e) => setShop({ ...shop, currency: e.target.value })} style={{ width: 75 }} /></label>
+            <label>{t.admin.invoicePrefix} <input name="invoicePrefix" value={shop.invoicePrefix} onChange={(e) => setShop({ ...shop, invoicePrefix: e.target.value })} style={{ width: 90 }} /></label>
+            <label>{t.admin.laborCostPerMin} <input name="laborCostStr" type="number" min="0" step="0.01" value={laborCostStr} onChange={(e) => setLaborCostStr(e.target.value)} style={{ width: 120 }} /></label>
+            <label>{t.admin.itemMarkup} <input name="markupStr" type="number" min="0" step="0.01" value={markupStr} onChange={(e) => setMarkupStr(e.target.value)} style={{ width: 100 }} /></label>
+            <label>{t.admin.timezone} <input name="timezone" value={shop.timezone} onChange={(e) => setShop({ ...shop, timezone: e.target.value })} style={{ width: 150 }} /></label>
+            <label>{t.admin.currency} <input name="currency" value={shop.currency} onChange={(e) => setShop({ ...shop, currency: e.target.value })} style={{ width: 75 }} /></label>
           </div>
           <div>
             <button type="submit" className="btn-primary" disabled={busy}>{t.admin.saveSettings}</button>

@@ -41,7 +41,7 @@ export function LoginForm() {
       {error ? <p className="error" role="alert">{error}</p> : null}
       <label style={{ display: "grid", gap: "0.25rem" }}>
         <span>{t.login.username}</span>
-        <input
+        <input name="username"
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
@@ -52,7 +52,7 @@ export function LoginForm() {
       </label>
       <label style={{ display: "grid", gap: "0.25rem" }}>
         <span>{t.login.password}</span>
-        <input
+        <input name="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

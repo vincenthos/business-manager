@@ -148,22 +148,22 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{t.invoiceEditor.info}</h2>
         <div className="row">
-          <label>{t.invoiceEditor.dateLabel} <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
+          <label>{t.invoiceEditor.dateLabel} <input name="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
         </div>
       </section>
 
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{t.invoiceEditor.customerVehicle}</h2>
         <div className="row" style={{ marginBottom: "0.5rem" }}>
-          <input placeholder={t.invoiceEditor.customerName} value={customerName} onChange={(e) => setCustomerName(e.target.value)} required />
-          <input placeholder={t.invoiceEditor.contact} value={customerContact} onChange={(e) => setCustomerContact(e.target.value)} />
-          <input placeholder={t.invoiceEditor.address} value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <input name="customerName" placeholder={t.invoiceEditor.customerName} value={customerName} onChange={(e) => setCustomerName(e.target.value)} required />
+          <input name="customerContact" placeholder={t.invoiceEditor.contact} value={customerContact} onChange={(e) => setCustomerContact(e.target.value)} />
+          <input name="customerAddress" placeholder={t.invoiceEditor.address} value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
         </div>
         <div className="row">
-          <input placeholder={t.invoiceEditor.plate} value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} />
-          <input placeholder={t.invoiceEditor.brand} value={vehicleBrand} onChange={(e) => setVehicleBrand(e.target.value)} />
-          <input placeholder={t.invoiceEditor.type} value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} />
-          <input placeholder={t.invoiceEditor.color} value={vehicleColor} onChange={(e) => setVehicleColor(e.target.value)} />
+          <input name="vehiclePlate" placeholder={t.invoiceEditor.plate} value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} />
+          <input name="vehicleBrand" placeholder={t.invoiceEditor.brand} value={vehicleBrand} onChange={(e) => setVehicleBrand(e.target.value)} />
+          <input name="vehicleType" placeholder={t.invoiceEditor.type} value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} />
+          <input name="vehicleColor" placeholder={t.invoiceEditor.color} value={vehicleColor} onChange={(e) => setVehicleColor(e.target.value)} />
         </div>
       </section>
 
@@ -187,7 +187,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
             {items.map((item, idx) => (
               <tr key={item.keyId}>
                 <td>
-                  <select
+                  <select name="type"
                     value={item.type}
                     onChange={(e) => updateItem(item.keyId, { type: e.target.value as InvoiceItemType })}
                   >
@@ -197,7 +197,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                   </select>
                 </td>
                 <td>
-                  <input
+                  <input name="description"
                     value={item.description}
                     onChange={(e) => updateItem(item.keyId, { description: e.target.value })}
                     required
@@ -205,7 +205,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                   />
                 </td>
                 <td>
-                  <input
+                  <input name="quantity"
                     type="number"
                     min="1"
                     value={item.quantity}
@@ -215,7 +215,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                   />
                 </td>
                 <td>
-                  <input
+                  <input name="unitPrice"
                     type="number"
                     min="0"
                     step="0.01"
@@ -237,7 +237,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
 
       <section className="section">
         <div style={{ display: "grid", gap: "1rem" }}>
-          <textarea
+          <textarea name="notes"
             placeholder={t.invoiceEditor.notesPlaceholder}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -251,11 +251,11 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
             </div>
             <label className="row" style={{ justifyContent: "space-between" }}>
               <span>{t.invoiceEditor.discount}</span>
-              <input type="number" min="0" step="0.01" value={discount} onChange={(e) => setDiscount(e.target.value)} style={{ width: 120 }} />
+              <input name="discount" type="number" min="0" step="0.01" value={discount} onChange={(e) => setDiscount(e.target.value)} style={{ width: 120 }} />
             </label>
             <label className="row" style={{ justifyContent: "space-between" }}>
               <span>{t.invoiceEditor.taxFlat}</span>
-              <input type="number" min="0" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} style={{ width: 120 }} />
+              <input name="tax" type="number" min="0" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} style={{ width: 120 }} />
             </label>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span>{t.invoiceEditor.totalPreview}</span>

@@ -54,10 +54,10 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
       <h2 style={{ marginTop: 0 }}>{t.finance.expensesTitle}</h2>
       {error ? <p className="error" role="alert">{error}</p> : null}
       <form onSubmit={onSubmit} className="row" style={{ marginBottom: "0.75rem" }}>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-        <input placeholder={t.finance.categoryPlaceholder} value={category} onChange={(e) => setCategory(e.target.value)} required />
-        <input placeholder={t.finance.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 180 }} />
-        <input type="number" min="0.01" step="0.01" placeholder={t.finance.amountPlaceholder} value={amount} onChange={(e) => setAmount(e.target.value)} required style={{ width: 130 }} />
+        <input name="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+        <input name="category" placeholder={t.finance.categoryPlaceholder} value={category} onChange={(e) => setCategory(e.target.value)} required />
+        <input name="description" placeholder={t.finance.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 180 }} />
+        <input name="amount" type="number" min="0.01" step="0.01" placeholder={t.finance.amountPlaceholder} value={amount} onChange={(e) => setAmount(e.target.value)} required style={{ width: 130 }} />
         <button type="submit" className="btn-primary" disabled={busy}>{t.finance.addExpense}</button>
       </form>
       <table>

@@ -111,11 +111,11 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{editingId ? t.stock.editTitle : t.stock.addTitle}</h2>
         <form id="stock-item-form" onSubmit={onSubmit} className="row">
-          <input placeholder={t.stock.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required />
-          <input placeholder={t.stock.categoryPlaceholder} value={category} onChange={(e) => setCategory(e.target.value)} required />
-          <input type="number" min="0" placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
-          <input type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
-          <input placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <input name="name" placeholder={t.stock.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required />
+          <input name="category" placeholder={t.stock.categoryPlaceholder} value={category} onChange={(e) => setCategory(e.target.value)} required />
+          <input name="quantity" type="number" min="0" placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
+          <input name="price" type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
+          <input name="description" placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.stock.update : t.stock.add}</button>
           {editingId ? <button type="button" onClick={resetForm}>{t.stock.cancel}</button> : null}
         </form>
@@ -147,7 +147,7 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
               initialItems.map((item) => (
                 <tr key={item.id}>
                   <td>
-                    <input
+                    <input name="selected"
                       type="checkbox"
                       aria-label={t.stock.selectItem(item.name)}
                       disabled={!isAdmin}

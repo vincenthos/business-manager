@@ -112,15 +112,15 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
         <form onSubmit={onSaveDetails} style={{ display: "grid", gap: "0.5rem" }}>
           <label className="row">
             <span>{t.vehicleDetail.statusLabel}</span>
-            <select value={status} onChange={(e) => setStatus(e.target.value as ServiceStatus)}>
+            <select name="status" value={status} onChange={(e) => setStatus(e.target.value as ServiceStatus)}>
               {([record.status, ...LEGAL_TRANSITIONS[record.status]]).filter((s, i, arr) => arr.indexOf(s) === i).map((s) => (
                 <option key={s} value={s}>{t.status.service[s]} ({s})</option>
               ))}
             </select>
           </label>
-          <textarea placeholder={t.vehicleDetail.concernPlaceholder} value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} />
-          <textarea placeholder={t.vehicleDetail.findingsPlaceholder} value={findings} onChange={(e) => setFindings(e.target.value)} rows={2} />
-          <textarea placeholder={t.vehicleDetail.handledPlaceholder} value={handled} onChange={(e) => setHandled(e.target.value)} rows={2} />
+          <textarea name="concern" placeholder={t.vehicleDetail.concernPlaceholder} value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} />
+          <textarea name="findings" placeholder={t.vehicleDetail.findingsPlaceholder} value={findings} onChange={(e) => setFindings(e.target.value)} rows={2} />
+          <textarea name="handled" placeholder={t.vehicleDetail.handledPlaceholder} value={handled} onChange={(e) => setHandled(e.target.value)} rows={2} />
           <div>
             <button type="submit" className="btn-primary" disabled={busy}>{t.vehicleDetail.saveDetails}</button>
           </div>
@@ -130,12 +130,12 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{t.vehicleDetail.timeline}</h2>
         <form onSubmit={onAddEntry} className="row" style={{ marginBottom: "0.75rem" }}>
-          <select value={entryType} onChange={(e) => setEntryType(e.target.value as TimelineEntryType)}>
+          <select name="entryType" value={entryType} onChange={(e) => setEntryType(e.target.value as TimelineEntryType)}>
             <option value={TimelineEntryType.LABOR}>{t.vehicleDetail.labor}</option>
             <option value={TimelineEntryType.PART}>{t.vehicleDetail.part}</option>
           </select>
           {entryType === TimelineEntryType.PART ? (
-            <select
+            <select name="stockItemId"
               value={stockItemId}
               onChange={(e) => {
                 const id = e.target.value;
@@ -155,13 +155,13 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
               ))}
             </select>
           ) : (
-            <input type="number" min="0" placeholder={t.vehicleDetail.minutesPlaceholder} value={minutes} onChange={(e) => setMinutes(e.target.value)} style={{ width: 95 }} />
+            <input name="minutes" type="number" min="0" placeholder={t.vehicleDetail.minutesPlaceholder} value={minutes} onChange={(e) => setMinutes(e.target.value)} style={{ width: 95 }} />
           )}
-          <input placeholder={t.vehicleDetail.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 160 }} />
+          <input name="description" placeholder={t.vehicleDetail.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 160 }} />
           {entryType === TimelineEntryType.PART ? (
-            <input type="number" min="1" placeholder="Qty" aria-label={t.vehicleDetail.qtyLabel} value={quantity} onChange={(e) => setQuantity(e.target.value)} style={{ width: 70 }} />
+            <input name="quantity" type="number" min="1" placeholder="Qty" aria-label={t.vehicleDetail.qtyLabel} value={quantity} onChange={(e) => setQuantity(e.target.value)} style={{ width: 70 }} />
           ) : null}
-          <input type="number" min="0" step="0.01" placeholder={t.vehicleDetail.unitPricePlaceholder} value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} style={{ width: 120 }} />
+          <input name="unitPrice" type="number" min="0" step="0.01" placeholder={t.vehicleDetail.unitPricePlaceholder} value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} style={{ width: 120 }} />
           <button type="submit" className="btn-primary" disabled={busy}>{t.vehicleDetail.addEntry}</button>
         </form>
 

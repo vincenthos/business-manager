@@ -131,18 +131,18 @@ export function VehiclesManager({
         <h2 style={{ marginTop: 0 }}>{t.vehicles.newRecord}</h2>
         <form onSubmit={onCreate} style={{ display: "grid", gap: "0.5rem" }}>
           <div className="row">
-            <input placeholder={t.vehicles.ownerName} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
-            <input placeholder={t.vehicles.contact} value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
-            <input placeholder={t.vehicles.address} value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+            <input name="ownerName" placeholder={t.vehicles.ownerName} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+            <input name="ownerContact" placeholder={t.vehicles.contact} value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
+            <input name="ownerAddress" placeholder={t.vehicles.address} value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           </div>
           <div className="row">
-            <input placeholder={t.vehicles.plate} value={plate} onChange={(e) => setPlate(e.target.value)} required />
-            <input placeholder={t.vehicles.brand} value={brand} onChange={(e) => setBrand(e.target.value)} />
-            <input placeholder={t.vehicles.vehicleType} value={type} onChange={(e) => setType(e.target.value)} />
-            <input placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
+            <input name="plate" placeholder={t.vehicles.plate} value={plate} onChange={(e) => setPlate(e.target.value)} required />
+            <input name="brand" placeholder={t.vehicles.brand} value={brand} onChange={(e) => setBrand(e.target.value)} />
+            <input name="type" placeholder={t.vehicles.vehicleType} value={type} onChange={(e) => setType(e.target.value)} />
+            <input name="color" placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
           </div>
           <div className="row">
-            <textarea placeholder={t.vehicles.concern} value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} style={{ flex: 1 }} />
+            <textarea name="concern" placeholder={t.vehicles.concern} value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} style={{ flex: 1 }} />
             <button type="submit" className="btn-primary" disabled={busy}>{t.vehicles.createRecord}</button>
           </div>
         </form>
@@ -153,7 +153,7 @@ export function VehiclesManager({
           <h2 style={{ margin: 0 }}>{t.vehicles.listTitle(initialRecords.length)}</h2>
           {isAdmin ? (
           <div className="row">
-            <select aria-label={t.vehicles.statusFilter} value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as ServiceStatus)}>
+            <select name="bulkStatus" aria-label={t.vehicles.statusFilter} value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as ServiceStatus)}>
               <option value="" disabled>{t.vehicles.selectStatus}</option>
               {Object.values(ServiceStatus).map((s) => (
                 <option key={s} value={s}>{t.status.service[s]} ({s})</option>
@@ -186,7 +186,7 @@ export function VehiclesManager({
               initialRecords.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    <input type="checkbox" aria-label={t.vehicles.selectRecord(r.plate)} disabled={!isAdmin} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
+                    <input name="selected" type="checkbox" aria-label={t.vehicles.selectRecord(r.plate)} disabled={!isAdmin} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
                   </td>
                   <td>{formatDate(r.createdAt, undefined, t.locale)}</td>
                   <td><strong>{r.plate}</strong></td>

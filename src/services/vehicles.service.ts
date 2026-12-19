@@ -230,6 +230,59 @@ export async function updateServiceRecord(
   });
 }
 
+export async function updateServiceRecordDetails(
+  id: string,
+  data: {
+    ownerName: string;
+    ownerAddress: string;
+    ownerContact: string;
+    brand: string;
+    type: string;
+    color: string;
+  },
+  actor: Actor
+) {
+  return db.$transaction(async (tx) => {
+    const existing = await tx.serviceRecord.findUnique({
+      where: { id },
+      include: { vehicle: { include: { customer: true } } },
+    });
+    if (!existing) throw new AppError("Service record not found.", 404);
+
+    await tx.customer.update({
+      where: { id: existing.vehicle.customer.id },
+      data: {
+        name: data.ownerName,
+        address: data.ownerAddress,
+        contact: data.ownerContact,
+      },
+    });
+    await tx.vehicle.update({
+      where: { id: existing.vehicle.id },
+      data: { brand: data.brand, type: data.type, color: data.color },
+    });
+
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "SERVICE_RECORD_DETAILS_UPDATED",
+        entityType: "ServiceRecord",
+        entityId: id,
+        metadata: {
+          ownerName: { from: existing.vehicle.customer.name, to: data.ownerName },
+          ownerContact: { from: existing.vehicle.customer.contact, to: data.ownerContact },
+          ownerAddress: { from: existing.vehicle.customer.address, to: data.ownerAddress },
+          brand: { from: existing.vehicle.brand, to: data.brand },
+          type: { from: existing.vehicle.type, to: data.type },
+          color: { from: existing.vehicle.color, to: data.color },
+        },
+      },
+      tx
+    );
+    return tx.serviceRecord.findUniqueOrThrow({ where: { id } });
+  });
+}
 export async function bulkUpdateServiceStatus(
   ids: string[],
   status: ServiceStatus,

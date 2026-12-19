@@ -46,6 +46,13 @@ export default async function ServiceRecordDetailPage({
           concern: record.concern,
           findings: record.findings,
           handled: record.handled,
+          ownerName: record.vehicle.customer.name,
+          ownerAddress: record.vehicle.customer.address,
+          ownerContact: record.vehicle.customer.contact,
+          plate: record.vehicle.plate,
+          brand: record.vehicle.brand,
+          type: record.vehicle.type,
+          color: record.vehicle.color,
           timeline: record.timeline.map((t) => ({
             id: t.id,
             type: t.type,

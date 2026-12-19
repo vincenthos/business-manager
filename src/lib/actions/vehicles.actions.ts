@@ -12,6 +12,7 @@ import {
   bulkStatusSchema,
   createServiceRecordSchema,
   timelineEntrySchema,
+  updateServiceRecordDetailsSchema,
   updateServiceRecordSchema,
 } from "@/lib/validation/schemas";
 import {
@@ -21,6 +22,7 @@ import {
   deleteServiceRecord,
   deleteTimelineEntry,
   updateServiceRecord,
+  updateServiceRecordDetails,
 } from "@/services/vehicles.service";
 import type { ActionResult } from "@/lib/actions/stock.actions";
 
@@ -65,6 +67,22 @@ export async function updateServiceRecordAction(
   }
 }
 
+export async function updateServiceRecordDetailsAction(
+  id: string,
+  input: unknown
+): Promise<ActionResult> {
+  try {
+    const actor = await requireUser();
+    const parsed = updateServiceRecordDetailsSchema.safeParse(input);
+    if (!parsed.success) return validationActionError(parsed.error);
+    await updateServiceRecordDetails(id, parsed.data, actor);
+    revalidatePath("/vehicles");
+    revalidatePath(`/vehicles/${id}`);
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
 export async function bulkUpdateStatusAction(input: unknown): Promise<ActionResult> {
   try {
     const actor = await requireAdmin();

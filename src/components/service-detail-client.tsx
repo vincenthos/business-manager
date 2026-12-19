@@ -7,6 +7,7 @@ import {
   addTimelineEntryAction,
   deleteTimelineEntryAction,
   updateServiceRecordAction,
+  updateServiceRecordDetailsAction,
 } from "@/lib/actions/vehicles.actions";
 import { formatDateTime, formatQuantity, formatRupiah } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/context";
@@ -18,6 +19,13 @@ export interface ServiceDetailProps {
     concern: string;
     findings: string;
     handled: string;
+    ownerName: string;
+    ownerAddress: string;
+    ownerContact: string;
+    plate: string;
+    brand: string;
+    type: string;
+    color: string;
     timeline: Array<{
       id: string;
       type: TimelineEntryType;
@@ -49,6 +57,13 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
   const [findings, setFindings] = useState(record.findings);
   const [handled, setHandled] = useState(record.handled);
 
+  const [ownerName, setOwnerName] = useState(record.ownerName);
+  const [ownerAddress, setOwnerAddress] = useState(record.ownerAddress);
+  const [ownerContact, setOwnerContact] = useState(record.ownerContact);
+  const [brand, setBrand] = useState(record.brand);
+  const [vehicleType, setVehicleType] = useState(record.type);
+  const [color, setColor] = useState(record.color);
+
   const [entryType, setEntryType] = useState<TimelineEntryType>(TimelineEntryType.LABOR);
   const [description, setDescription] = useState("");
   const [minutes, setMinutes] = useState("0");
@@ -63,6 +78,23 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
     setError("");
     setBusy(true);
     const res = await updateServiceRecordAction(record.id, { status, concern, findings, handled });
+    setBusy(false);
+    if (!res.ok) setError(res.error || t.vehicleDetail.updateFailed);
+    else router.refresh();
+  }
+
+  async function onSaveOwnerVehicle(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    const res = await updateServiceRecordDetailsAction(record.id, {
+      ownerName,
+      ownerAddress,
+      ownerContact,
+      brand,
+      type: vehicleType,
+      color,
+    });
     setBusy(false);
     if (!res.ok) setError(res.error || t.vehicleDetail.updateFailed);
     else router.refresh();
@@ -107,6 +139,26 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
   return (
     <div>
       {error ? <p className="error" role="alert">{error}</p> : null}
+
+      <section className="section">
+        <h2 style={{ marginTop: 0 }}>{t.vehicleDetail.ownerVehicle}</h2>
+        <form onSubmit={onSaveOwnerVehicle} style={{ display: "grid", gap: "0.5rem" }}>
+          <div className="row">
+            <input name="ownerName" placeholder={t.vehicles.ownerName} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+            <input name="ownerContact" placeholder={t.vehicles.contact} value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
+            <input name="ownerAddress" placeholder={t.vehicles.address} value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          </div>
+          <div className="row">
+            <input name="plate" value={record.plate} disabled title={t.vehicleDetail.plateImmutable} />
+            <input name="brand" placeholder={t.vehicles.brand} value={brand} onChange={(e) => setBrand(e.target.value)} />
+            <input name="type" placeholder={t.vehicles.vehicleType} value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} />
+            <input name="color" placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
+          </div>
+          <div>
+            <button type="submit" className="btn-primary" disabled={busy}>{t.vehicleDetail.saveOwnerVehicle}</button>
+          </div>
+        </form>
+      </section>
 
       <section className="section">
         <h2 style={{ marginTop: 0 }}>Service Details</h2>

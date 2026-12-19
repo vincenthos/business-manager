@@ -99,7 +99,17 @@ export const updateServiceRecordSchema = z.object({
   handled: z.string().trim().max(2000).default(""),
 });
 
+export const updateServiceRecordDetailsSchema = z.object({
+  ownerName: z.string().trim().min(1, "Owner name is required").max(200),
+  ownerAddress: z.string().trim().max(500).default(""),
+  ownerContact: z.string().trim().max(100).default(""),
+  brand: z.string().trim().max(100).default(""),
+  type: z.string().trim().max(100).default(""),
+  color: z.string().trim().max(50).default(""),
+});
+
 export const bulkStatusSchema = z.object({
+
   ids: z.array(z.string().min(1)).min(1, "Select at least one record.").max(100),
   status: z.nativeEnum(ServiceStatus),
 });

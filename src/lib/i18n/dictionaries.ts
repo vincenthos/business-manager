@@ -106,6 +106,9 @@ const en = {
     selectRecord: (plate: string) => `Select record ${plate}`,
   },
   vehicleDetail: {
+    ownerVehicle: "Owner & Vehicle",
+    saveOwnerVehicle: "Save Owner & Vehicle",
+    plateImmutable: "Plate cannot be changed.",
     consumable: "Consumable",
     back: "Back to Vehicles",
     details: "Service Details",
@@ -448,6 +451,9 @@ const id: Dictionary = {
     selectRecord: (plate: string) => `Pilih catatan ${plate}`,
   },
   vehicleDetail: {
+    ownerVehicle: "Pemilik & Kendaraan",
+    saveOwnerVehicle: "Simpan Pemilik & Kendaraan",
+    plateImmutable: "Plat tidak dapat diubah.",
     consumable: "Bahan Habis Pakai",
     back: "Kembali ke Kendaraan",
     details: "Detail Servis",

@@ -408,6 +408,9 @@ export async function addTimelineEntry(
   if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
     throw new AppError("Labor entries require at least 1 minute.", 400);
   }
+  if (data.type !== TimelineEntryType.OTHER && !(data.unitPrice > 0)) {
+    throw new AppError("Only 'Other' entries may have a 0 price.", 400);
+  }
 
   return db.$transaction(async (tx) => {
     const sr = await tx.serviceRecord.findUnique({ where: { id: data.serviceRecordId } });
@@ -457,7 +460,10 @@ export async function addTimelineEntry(
           data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE
             ? data.stockItemId ?? null
             : null,
-        quantity: data.type === TimelineEntryType.LABOR ? 1 : data.quantity,
+        quantity:
+          data.type === TimelineEntryType.LABOR || data.type === TimelineEntryType.OTHER
+            ? 1
+            : data.quantity,
         unitPrice,
       },
     });

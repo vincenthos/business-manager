@@ -30,6 +30,7 @@ enum TimelineEntryType {
   LABOR
   PART
   CONSUMABLE
+  OTHER
 }
 
 enum StockMovementType {

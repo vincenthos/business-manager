@@ -37,7 +37,9 @@ export default async function NewInvoicePage({
             ? InvoiceItemType.PART
             : t.type === TimelineEntryType.CONSUMABLE
               ? InvoiceItemType.CONSUMABLE
-              : InvoiceItemType.LABOR,
+              : t.type === TimelineEntryType.OTHER
+                ? InvoiceItemType.OTHER
+                : InvoiceItemType.LABOR,
         description: t.description,
         quantity: Number(t.quantity),
         unitPrice: Number(t.unitPrice),

@@ -74,8 +74,29 @@ describe("validation boundaries", () => {
     expect(res.success).toBe(false);
   });
 
-  it("allows fractional quantities for consumables but not for parts", () => {
-    const base = { serviceRecordId: "sr-1", description: "Engine oil", unitPrice: 95000 };
+  it("only allows a 0 price on OTHER timeline entries", () => {
+    const base = { serviceRecordId: "sr-1", description: "Misc note" };
+    expect(
+      timelineEntrySchema.safeParse({ ...base, type: "OTHER", unitPrice: 0 }).success
+    ).toBe(true);
+    expect(
+      timelineEntrySchema.safeParse({ ...base, type: "OTHER", unitPrice: 15000 }).success
+    ).toBe(true);
+    expect(
+      timelineEntrySchema.safeParse({ ...base, type: "LABOR", minutes: 30, unitPrice: 0 }).success
+    ).toBe(false);
+    expect(
+      timelineEntrySchema.safeParse({
+        ...base,
+        type: "PART",
+        stockItemId: "filter-1",
+        quantity: 1,
+        unitPrice: 0,
+      }).success
+    ).toBe(false);
+  });
+
+  it("allows fractional quantities for consumables but not for parts", () => {    const base = { serviceRecordId: "sr-1", description: "Engine oil", unitPrice: 95000 };
     expect(
       timelineEntrySchema.safeParse({ ...base, type: "CONSUMABLE", stockItemId: "oil-1", quantity: 3.5 }).success
     ).toBe(true);

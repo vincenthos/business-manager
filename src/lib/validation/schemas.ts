@@ -165,6 +165,13 @@ export const timelineEntrySchema = z
         message: "Labor entries need at least 1 minute.",
       });
     }
+    if (data.type !== TimelineEntryType.OTHER && !(data.unitPrice > 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["unitPrice"],
+        message: "Only 'Other' entries may have a 0 price.",
+      });
+    }
   });
 
 export const standardPriceSchema = z.object({

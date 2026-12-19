@@ -46,7 +46,7 @@ export default async function VehiclesPage({
 
   return (
     <div>
-      <h1>{t.vehicles.title}</h1>
+      <VehiclesManager initialRecords={rows} isAdmin={user.role === Role.ADMIN}>
       <form method="GET" className="row" style={{ marginBottom: "1rem" }}>
         <label>
           <span className="muted">{t.common.search} </span>
@@ -63,7 +63,7 @@ export default async function VehiclesPage({
         </label>
         <button type="submit">{t.common.search}</button>
       </form>
-      <VehiclesManager initialRecords={rows} isAdmin={user.role === Role.ADMIN} />
+      </VehiclesManager>
       {totalPages > 1 ? (
         <div className="row" style={{ marginTop: "0.75rem" }}>
           {page > 1 ? <Link href={pagerHref(page - 1)}>&larr; {t.common.previous}</Link> : null}

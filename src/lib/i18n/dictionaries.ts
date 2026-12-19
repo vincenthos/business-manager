@@ -71,6 +71,7 @@ const en = {
     searchPlaceholder: "Plate, brand, owner, concern",
     statusFilter: "Status",
     newRecord: "New Service Record",
+    newRecordBtn: "New Record",
     ownerName: "Owner name *",
     contact: "Contact / phone",
     address: "Address",
@@ -134,6 +135,7 @@ const en = {
   },
   stock: {
     title: "Stock Inventory",
+    newItemBtn: "New Item",
     tabs: { all: "All Items", spareParts: "Spare Parts", consumables: "Consumables" },
     kindPart: "Spare Part",
     kindConsumable: "Consumable",
@@ -179,6 +181,7 @@ const en = {
   },
   pricing: {
     title: "Standard Pricing",
+    newPriceBtn: "New Price",
     addTitle: "Add Service Price",
     editTitle: "Edit Service Price",
     namePlaceholder: "Service name",
@@ -263,6 +266,7 @@ const en = {
   },
   finance: {
     title: "Finance Manager",
+    newExpenseBtn: "New Expense",
     year: "Year",
     month: "Month",
     allMonths: "All months",
@@ -289,6 +293,7 @@ const en = {
   },
   admin: {
     title: "Admin Panel",
+    newUserBtn: "New User",
     users: "Users",
     usernamePlaceholder: "Username",
     passwordPlaceholder: "Password (min 8 chars)",
@@ -408,6 +413,7 @@ const id: Dictionary = {
     searchPlaceholder: "Plat, merek, pemilik, keluhan",
     statusFilter: "Status",
     newRecord: "Catatan Servis Baru",
+    newRecordBtn: "Catatan Baru",
     ownerName: "Nama pemilik *",
     contact: "Kontak / telepon",
     address: "Alamat",
@@ -471,6 +477,7 @@ const id: Dictionary = {
   },
   stock: {
     title: "Inventaris Stok",
+    newItemBtn: "Item Baru",
     tabs: { all: "Semua Item", spareParts: "Suku Cadang", consumables: "Bahan Habis Pakai" },
     kindPart: "Suku Cadang",
     kindConsumable: "Habis Pakai",
@@ -516,6 +523,7 @@ const id: Dictionary = {
   },
   pricing: {
     title: "Harga Standar",
+    newPriceBtn: "Harga Baru",
     addTitle: "Tambah Harga Servis",
     editTitle: "Ubah Harga Servis",
     namePlaceholder: "Nama servis",
@@ -600,6 +608,7 @@ const id: Dictionary = {
   },
   finance: {
     title: "Manajer Keuangan",
+    newExpenseBtn: "Pengeluaran Baru",
     year: "Tahun",
     month: "Bulan",
     allMonths: "Semua bulan",
@@ -626,6 +635,7 @@ const id: Dictionary = {
   },
   admin: {
     title: "Panel Admin",
+    newUserBtn: "Pengguna Baru",
     users: "Pengguna",
     usernamePlaceholder: "Nama pengguna",
     passwordPlaceholder: "Kata sandi (min 8 karakter)",

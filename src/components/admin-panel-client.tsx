@@ -120,7 +120,7 @@ export function AdminPanelClient({
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
           <h2 style={{ margin: 0 }}>{t.admin.users}</h2>
           <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowUserForm((v) => !v)}>
-            + {t.common.new}
+            + {t.admin.newUserBtn}
           </button>
         </div>
         {showUserForm ? (

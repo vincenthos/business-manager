@@ -90,13 +90,14 @@ export function PricingManager({
     <div>
       {error ? <p className="error" role="alert">{error}</p> : null}
 
-      {isAdmin ? (
-        <div style={{ marginBottom: "1rem" }}>
+      <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
+        <h1 style={{ margin: 0 }}>{t.pricing.title}</h1>
+        {isAdmin ? (
           <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
-            + {t.common.new}
+            + {t.pricing.newPriceBtn}
           </button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
       {isAdmin && showForm ? (
         <section className="section">

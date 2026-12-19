@@ -56,7 +56,7 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
         <h2 style={{ margin: 0 }}>{t.finance.expensesTitle}</h2>
         <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
-          + {t.common.new}
+          + {t.finance.newExpenseBtn}
         </button>
       </div>
       {error ? <p className="error" role="alert">{error}</p> : null}

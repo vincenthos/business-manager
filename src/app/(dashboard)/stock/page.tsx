@@ -48,8 +48,13 @@ export default async function StockPage({
 
   return (
     <div>
-      <h1>{t.stock.title}</h1>
-
+      <StockManager
+        initialItems={rows}
+        isAdmin={user.role === Role.ADMIN}
+        kindFilter={kind ?? "ALL"}
+        searchQuery={q ?? ""}
+        counts={{ all: summary.totalItems, part: summary.partCount, consumable: summary.consumableCount }}
+      >
       <div className="grid-cards" style={{ marginBottom: "1.25rem" }}>
         <div className="section" style={{ margin: 0 }}>
           <div className="muted">{t.stock.kpi.items}</div>
@@ -77,13 +82,7 @@ export default async function StockPage({
         {kind ? <input type="hidden" name="kind" value={kind} /> : null}
         <button type="submit">{t.common.search}</button>
       </form>
-      <StockManager
-        initialItems={rows}
-        isAdmin={user.role === Role.ADMIN}
-        kindFilter={kind ?? "ALL"}
-        searchQuery={q ?? ""}
-        counts={{ all: summary.totalItems, part: summary.partCount, consumable: summary.consumableCount }}
-      />
+      </StockManager>
       {totalPages > 1 ? (
         <div className="row" style={{ marginTop: "0.75rem" }}>
           {page > 1 ? <Link href={pagerHref(page - 1)}>&larr; {t.common.previous}</Link> : null}

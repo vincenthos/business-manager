@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ServiceStatus } from "@prisma/client";
@@ -29,9 +29,11 @@ export interface VehicleRecordRow {
 export function VehiclesManager({
   initialRecords,
   isAdmin,
+  children,
 }: {
   initialRecords: VehicleRecordRow[];
   isAdmin: boolean;
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const { t } = useLocale();
@@ -127,13 +129,16 @@ export function VehiclesManager({
 
   return (
     <div>
-      {error ? <p className="error" role="alert">{error}</p> : null}
-
-      <div style={{ marginBottom: "1rem" }}>
+      <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
+        <h1 style={{ margin: 0 }}>{t.vehicles.title}</h1>
         <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
-          + {t.common.new}
+          + {t.vehicles.newRecordBtn}
         </button>
       </div>
+
+      {children}
+
+      {error ? <p className="error" role="alert">{error}</p> : null}
 
       {showForm ? (
       <section className="section">

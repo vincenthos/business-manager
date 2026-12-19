@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { StockKind } from "@prisma/client";
@@ -32,12 +32,14 @@ export function StockManager({
   kindFilter,
   searchQuery,
   counts,
+  children,
 }: {
   initialItems: StockRow[];
   isAdmin: boolean;
   kindFilter: StockKindFilter;
   searchQuery: string;
   counts: { all: number; part: number; consumable: number };
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const { t } = useLocale();
@@ -136,6 +138,17 @@ export function StockManager({
 
   return (
     <div>
+      <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
+        <h1 style={{ margin: 0 }}>{t.stock.title}</h1>
+        {isAdmin ? (
+          <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
+            + {t.stock.newItemBtn}
+          </button>
+        ) : null}
+      </div>
+
+      {children}
+
       {error ? <p className="error" role="alert">{error}</p> : null}
 
       <div className="row" style={{ marginBottom: "1rem" }} role="group" aria-label={t.stock.kindLabel}>
@@ -158,14 +171,6 @@ export function StockManager({
           {t.stock.tabs.all} ({counts.all})
         </Link>
       </div>
-
-      {isAdmin ? (
-        <div style={{ marginBottom: "1rem" }}>
-          <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
-            + {t.common.new}
-          </button>
-        </div>
-      ) : null}
 
       {isAdmin && showForm ? (
       <section className="section">

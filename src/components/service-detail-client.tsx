@@ -157,14 +157,18 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h2 style={{ marginTop: 0 }}>{t.vehicleDetail.ownerVehicle}</h2>
-          {!editingOwner ? (
+          {editingOwner ? (
+            <button type="submit" form="owner-vehicle-form" className="btn-primary" disabled={busy}>
+              {t.vehicleDetail.save}
+            </button>
+          ) : (
             <button type="button" className="action-btn" disabled={busy} onClick={() => setEditingOwner(true)}>
               {t.vehicleDetail.edit}
             </button>
-          ) : null}
+          )}
         </div>
         {editingOwner ? (
-          <form onSubmit={onSaveOwnerVehicle} style={{ display: "grid", gap: "0.5rem" }}>
+          <form id="owner-vehicle-form" onSubmit={onSaveOwnerVehicle} style={{ display: "grid", gap: "0.5rem" }}>
             <div className="row">
               <input name="ownerName" placeholder={t.vehicles.ownerName} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
               <input name="ownerContact" placeholder={t.vehicles.contact} value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
@@ -177,7 +181,6 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
               <input name="color" placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
             </div>
             <div className="row">
-              <button type="submit" className="btn-primary" disabled={busy}>{t.vehicleDetail.saveOwnerVehicle}</button>
               <button type="button" disabled={busy} onClick={cancelOwnerEdit}>{t.vehicleDetail.cancel}</button>
             </div>
           </form>

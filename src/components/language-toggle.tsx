@@ -1,14 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/context";
 
 const LABELS: Record<Locale, string> = { en: "EN", id: "ID" };
 
-export function LanguageToggle() {
+export function LanguageToggle({ homeOnly = false }: { homeOnly?: boolean }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { locale } = useLocale();
+
+  if (homeOnly && pathname !== "/") return null;
 
   function switchTo(next: Locale) {
     if (next === locale) return;

@@ -3,7 +3,6 @@ import { Role, ServiceStatus } from "@prisma/client";
 import { requirePageUser } from "@/lib/auth";
 import { listServiceRecords } from "@/services/vehicles.service";
 import { VehiclesManager } from "@/components/vehicles-manager";
-import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function VehiclesPage({
@@ -47,7 +46,6 @@ export default async function VehiclesPage({
 
   return (
     <div>
-      <BackLink href="/">{t.system.backToDashboard}</BackLink>
       <h1>{t.vehicles.title}</h1>
       <form method="GET" className="row" style={{ marginBottom: "1rem" }}>
         <label>

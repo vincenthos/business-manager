@@ -4,7 +4,6 @@ import { requirePageAdmin } from "@/lib/auth";
 import { getInvoice } from "@/services/invoice.service";
 import { toDateInputValue } from "@/lib/format";
 import { InvoiceEditor } from "@/components/invoice-editor";
-import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function EditInvoicePage({
@@ -21,7 +20,6 @@ export default async function EditInvoicePage({
 
   return (
     <div>
-      <BackLink href={`/invoices/${invoice.id}`}>{t.invoices.backToInvoice}</BackLink>
       <h1>{t.invoices.editTitle(invoice.invoiceNumber)}</h1>
       <InvoiceEditor
         key={invoice.id}

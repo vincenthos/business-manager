@@ -2,7 +2,6 @@ import { Role } from "@prisma/client";
 import { requirePageUser } from "@/lib/auth";
 import { listStandardPrices } from "@/services/pricing.service";
 import { PricingManager } from "@/components/pricing-manager";
-import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function PricingPage() {
@@ -19,7 +18,6 @@ export default async function PricingPage() {
 
   return (
     <div>
-      <BackLink href="/">{t.system.backToDashboard}</BackLink>
       <h1>{t.pricing.title}</h1>
       <PricingManager initialPrices={rows} isAdmin={user.role === Role.ADMIN} />
     </div>

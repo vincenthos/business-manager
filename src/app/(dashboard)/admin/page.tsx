@@ -1,7 +1,6 @@
 import { requirePageAdmin } from "@/lib/auth";
 import { getShopSettings, listAuditLogs, listUsers } from "@/services/admin.service";
 import { AdminPanelClient } from "@/components/admin-panel-client";
-import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function AdminPage() {
@@ -15,7 +14,6 @@ export default async function AdminPage() {
 
   return (
     <div>
-      <BackLink href="/">{t.system.backToDashboard}</BackLink>
       <h1>{t.admin.title}</h1>
       <AdminPanelClient
         key={settings.updatedAt.toISOString()}

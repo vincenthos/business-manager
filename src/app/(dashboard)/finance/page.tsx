@@ -3,7 +3,6 @@ import { requirePageAdmin } from "@/lib/auth";
 import { getFinanceSummary } from "@/services/finance.service";
 import { formatDate, formatRupiah } from "@/lib/format";
 import { FinanceExpensesClient } from "@/components/finance-expenses-client";
-import { BackLink } from "@/components/back-link";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function FinancePage({
@@ -31,7 +30,6 @@ export default async function FinancePage({
 
   return (
     <div>
-      <BackLink href="/">{t.system.backToDashboard}</BackLink>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>{t.finance.title}</h1>
         <form method="GET" className="row">

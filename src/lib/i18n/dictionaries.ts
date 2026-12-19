@@ -157,7 +157,7 @@ const en = {
   stock: {
     title: "Stock Inventory",
     newItemBtn: "New Item",
-    tabs: { all: "All Items", spareParts: "Spare Parts", consumables: "Consumables" },
+    tabs: { all: "All Items", spareParts: "Spare Parts", consumables: "Consumables", oil: "Oil" },
     kindPart: "Spare Part",
     kindConsumable: "Consumable",
     kindLabel: "Type",
@@ -523,7 +523,7 @@ const id: Dictionary = {
   stock: {
     title: "Inventaris Stok",
     newItemBtn: "Item Baru",
-    tabs: { all: "Semua Item", spareParts: "Suku Cadang", consumables: "Bahan Habis Pakai" },
+    tabs: { all: "Semua Item", spareParts: "Suku Cadang", consumables: "Bahan Habis Pakai", oil: "Oli" },
     kindPart: "Suku Cadang",
     kindConsumable: "Habis Pakai",
     kindLabel: "Jenis",

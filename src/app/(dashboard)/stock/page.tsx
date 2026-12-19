@@ -17,13 +17,15 @@ export default async function StockPage({
   const params = await searchParams;
   const page = Math.max(1, Math.trunc(Number(params.page)) || 1);
   const q = params.q?.trim() || undefined;
-  const kind =
-    params.kind === StockKind.PART || params.kind === StockKind.CONSUMABLE
+  const kindParam =
+    params.kind === StockKind.PART || params.kind === StockKind.CONSUMABLE || params.kind === "OIL"
       ? params.kind
       : undefined;
+  const oil = kindParam === "OIL";
+  const kind = oil ? undefined : (kindParam as StockKind | undefined);
 
   const [result, summary] = await Promise.all([
-    listStockItems(q, { page, pageSize: 50, kind }),
+    listStockItems(q, { page, pageSize: 50, kind, oil }),
     getStockSummary(),
   ]);
   const rows = result.items.map((i) => ({
@@ -42,7 +44,7 @@ export default async function StockPage({
   const pagerHref = (p: number) => {
     const sp = new URLSearchParams();
     if (q) sp.set("q", q);
-    if (kind) sp.set("kind", kind);
+    if (kindParam) sp.set("kind", kindParam);
     sp.set("page", String(p));
     return `/stock?${sp.toString()}`;
   };
@@ -52,9 +54,9 @@ export default async function StockPage({
       <StockManager
         initialItems={rows}
         canManage={can(user.role, "stock:manage")}
-        kindFilter={kind ?? "ALL"}
+        kindFilter={kindParam ?? "ALL"}
         searchQuery={q ?? ""}
-        counts={{ all: summary.totalItems, part: summary.partCount, consumable: summary.consumableCount }}
+        counts={{ all: summary.totalItems, part: summary.partCount, consumable: summary.consumableCount, oil: summary.oilCount }}
       >
       <div className="grid-cards" style={{ marginBottom: "1.25rem" }}>
         <div className="section" style={{ margin: 0 }}>
@@ -80,7 +82,7 @@ export default async function StockPage({
           <span className="muted">{t.stock.searchLabel} </span>
           <input type="search" name="q" defaultValue={q ?? ""} placeholder={t.stock.searchPlaceholder} />
         </label>
-        {kind ? <input type="hidden" name="kind" value={kind} /> : null}
+        {kindParam ? <input type="hidden" name="kind" value={kindParam} /> : null}
         <button type="submit">{t.common.search}</button>
       </form>
       </StockManager>

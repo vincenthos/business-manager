@@ -24,7 +24,7 @@ export interface StockRow {
   description: string;
 }
 
-export type StockKindFilter = StockKind | "ALL";
+export type StockKindFilter = StockKind | "ALL" | "OIL";
 
 export function StockManager({
   initialItems,
@@ -38,7 +38,7 @@ export function StockManager({
   canManage: boolean;
   kindFilter: StockKindFilter;
   searchQuery: string;
-  counts: { all: number; part: number; consumable: number };
+  counts: { all: number; part: number; consumable: number; oil: number };
   children?: ReactNode;
 }) {
   const router = useRouter();
@@ -163,6 +163,12 @@ export function StockManager({
           className={`button-link${kindFilter === "CONSUMABLE" ? " btn-primary" : ""}`}
         >
           {t.stock.tabs.consumables} ({counts.consumable})
+        </Link>
+        <Link
+          href={`/stock?${searchQuery ? `q=${encodeURIComponent(searchQuery)}&` : ""}kind=OIL`}
+          className={`button-link${kindFilter === "OIL" ? " btn-primary" : ""}`}
+        >
+          {t.stock.tabs.oil} ({counts.oil})
         </Link>
         <Link
           href={`/stock${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ""}`}

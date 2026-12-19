@@ -4,10 +4,15 @@ import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
 import { assertCan, type Actor } from "@/lib/auth";
 
+/** Name/category fragments that mark an item as oil or other fluid. */
+const OIL_TERMS = ["oil", "oli", "fluid"];
+
 export interface PageParams {
   page?: number;
   pageSize?: number;
   kind?: StockKind;
+  /** Restrict to oil/fluid items (name or category mentions oil, oli or fluid). */
+  oil?: boolean;
 }
 
 export interface PagedResult<T> {
@@ -30,8 +35,21 @@ export async function listStockItems(
   const q = search?.trim();
   const { page, pageSize, skip } = normalizePage(params, 50);
   const kindWhere = params?.kind ? { kind: params.kind } : {};
+  const oilWhere = params?.oil
+    ? {
+        AND: [
+          {
+            OR: OIL_TERMS.flatMap((term) => [
+              { name: { contains: term, mode: "insensitive" as const } },
+              { category: { contains: term, mode: "insensitive" as const } },
+            ]),
+          },
+        ],
+      }
+    : {};
   const where = {
     ...kindWhere,
+    ...oilWhere,
     ...(q
       ? {
           OR: [
@@ -59,6 +77,7 @@ export interface StockSummary {
   totalItems: number;
   partCount: number;
   consumableCount: number;
+  oilCount: number;
   lowCount: number;
   outCount: number;
   inventoryValue: number;
@@ -67,12 +86,13 @@ export interface StockSummary {
 /** Aggregate counts + valuation across all stock (bounded scan; fine at workshop scale). */
 export async function getStockSummary(): Promise<StockSummary> {
   const items = await db.stockItem.findMany({
-    select: { kind: true, quantity: true, price: true, minStock: true },
+    select: { kind: true, quantity: true, price: true, minStock: true, name: true, category: true },
     take: 5000,
   });
 
   let partCount = 0;
   let consumableCount = 0;
+  let oilCount = 0;
   let lowCount = 0;
   let outCount = 0;
   let inventoryValue = 0;
@@ -80,6 +100,8 @@ export async function getStockSummary(): Promise<StockSummary> {
     const qty = Number(item.quantity);
     if (item.kind === StockKind.CONSUMABLE) consumableCount += 1;
     else partCount += 1;
+    const haystack = `${item.name} ${item.category}`.toLowerCase();
+    if (OIL_TERMS.some((term) => haystack.includes(term))) oilCount += 1;
     if (qty === 0) outCount += 1;
     else if (Number(item.minStock) > 0 && qty <= Number(item.minStock)) lowCount += 1;
     inventoryValue += qty * Number(item.price);
@@ -89,6 +111,7 @@ export async function getStockSummary(): Promise<StockSummary> {
     totalItems: items.length,
     partCount,
     consumableCount,
+    oilCount,
     lowCount,
     outCount,
     inventoryValue: Math.round(inventoryValue * 100) / 100,

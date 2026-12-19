@@ -419,6 +419,12 @@ button.action-btn-success:hover:not(:disabled) {
   color: var(--color-primary);
 }
 
+.badge-manager {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning);
+}
+
 .badge-mechanic {
   background: var(--color-success-bg);
   border-color: var(--color-success-border);

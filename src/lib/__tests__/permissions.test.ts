@@ -9,6 +9,23 @@ describe("role permission matrix", () => {
     }
   });
 
+  it("gives managers everything except the admin panel", () => {
+    expect(can(Role.MANAGER, "users:manage")).toBe(false);
+    expect(can(Role.MANAGER, "settings:manage")).toBe(false);
+    expect(can(Role.MANAGER, "audit:view")).toBe(false);
+
+    expect(can(Role.MANAGER, "invoice:manage")).toBe(true);
+    expect(can(Role.MANAGER, "finance:manage")).toBe(true);
+    expect(can(Role.MANAGER, "pricing:manage")).toBe(true);
+    expect(can(Role.MANAGER, "stock:manage")).toBe(true);
+    expect(can(Role.MANAGER, "record:create")).toBe(true);
+    expect(can(Role.MANAGER, "record:delete")).toBe(true);
+    expect(can(Role.MANAGER, "record:bulk-status")).toBe(true);
+    expect(can(Role.MANAGER, "record:details")).toBe(true);
+    expect(can(Role.MANAGER, "record:workflow")).toBe(true);
+    expect(can(Role.MANAGER, "timeline:write")).toBe(true);
+  });
+
   it("lets operators manage invoices and records but not admin areas", () => {
     expect(can(Role.OPERATOR, "invoice:manage")).toBe(true);
     expect(can(Role.OPERATOR, "record:create")).toBe(true);

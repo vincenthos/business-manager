@@ -37,6 +37,19 @@ export const ALL_PERMISSIONS: readonly Permission[] = [
 
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   ADMIN: ALL_PERMISSIONS,
+  // Everything except the admin panel (user/settings/audit management).
+  MANAGER: [
+    "pricing:manage",
+    "stock:manage",
+    "finance:manage",
+    "invoice:manage",
+    "record:create",
+    "record:delete",
+    "record:bulk-status",
+    "record:details",
+    "record:workflow",
+    "timeline:write",
+  ],
   OPERATOR: ["record:create", "record:details", "record:workflow", "invoice:manage"],
   MECHANIC: ["record:workflow", "timeline:write"],
 };

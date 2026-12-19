@@ -79,7 +79,7 @@ const en = {
   status: {
     service: { OQ: "On Queue", IP: "In Progress", DN: "Done", PU: "Picked Up" },
     invoice: { DRAFT: "Draft", ISSUED: "Issued", PAID: "Paid", VOID: "Void" },
-    role: { ADMIN: "ADMIN", OPERATOR: "OPERATOR", MECHANIC: "MECHANIC" },
+    role: { ADMIN: "ADMIN", MANAGER: "MANAGER", OPERATOR: "OPERATOR", MECHANIC: "MECHANIC" },
   },
   vehicles: {
     title: "Vehicles & Service Records",
@@ -447,7 +447,7 @@ const id: Dictionary = {
   status: {
     service: { OQ: "Dalam Antrean", IP: "Dikerjakan", DN: "Selesai", PU: "Sudah Diambil" },
     invoice: { DRAFT: "Draf", ISSUED: "Diterbitkan", PAID: "Lunas", VOID: "Batal" },
-    role: { ADMIN: "ADMIN", OPERATOR: "OPERATOR", MECHANIC: "MEKANIK" },
+    role: { ADMIN: "ADMIN", MANAGER: "MANAJER", OPERATOR: "OPERATOR", MECHANIC: "MEKANIK" },
   },
   vehicles: {
     title: "Kendaraan & Catatan Servis",

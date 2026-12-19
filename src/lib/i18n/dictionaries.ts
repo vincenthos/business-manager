@@ -107,6 +107,8 @@ const en = {
   },
   vehicleDetail: {
     ownerVehicle: "Owner & Vehicle",
+    edit: "Edit",
+    cancel: "Cancel",
     saveOwnerVehicle: "Save Owner & Vehicle",
     plateImmutable: "Plate cannot be changed.",
     consumable: "Consumable",
@@ -452,6 +454,8 @@ const id: Dictionary = {
   },
   vehicleDetail: {
     ownerVehicle: "Pemilik & Kendaraan",
+    edit: "Ubah",
+    cancel: "Batal",
     saveOwnerVehicle: "Simpan Pemilik & Kendaraan",
     plateImmutable: "Plat tidak dapat diubah.",
     consumable: "Bahan Habis Pakai",

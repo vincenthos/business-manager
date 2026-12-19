@@ -190,14 +190,12 @@ export function VehiclesManager({
               <th>{t.vehicles.headers.vehicle}</th>
               <th>{t.vehicles.headers.owner}</th>
               <th>{t.vehicles.headers.status}</th>
-              <th>{t.vehicles.headers.concern}</th>
-              <th>{t.vehicles.headers.timeline}</th>
               <th>{t.vehicles.headers.actions}</th>
             </tr>
           </thead>
           <tbody>
             {initialRecords.length === 0 ? (
-              <tr><td colSpan={9} className="muted">{t.vehicles.empty}</td></tr>
+              <tr><td colSpan={7} className="muted">{t.vehicles.empty}</td></tr>
             ) : (
               initialRecords.map((r) => (
                 <tr key={r.id}>
@@ -212,8 +210,6 @@ export function VehiclesManager({
                     {r.ownerContact ? <div className="muted">{r.ownerContact}</div> : null}
                   </td>
                   <td><span className={`badge badge-${r.status.toLowerCase()}`}>{t.status.service[r.status]} ({r.status})</span></td>
-                  <td>{r.concern}</td>
-                  <td>{r.timelineCount}</td>
                   <td>
                     <div className="row">
                       <Link href={`/vehicles/${r.id}`} className="action-btn">{t.vehicles.open}</Link>

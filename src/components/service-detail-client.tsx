@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, useTransition, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ServiceStatus, TimelineEntryType, type StockKind } from "@prisma/client";
 import {
@@ -73,6 +73,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
   const [unitPrice, setUnitPrice] = useState("0");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   async function onSaveDetails(e: FormEvent) {
     e.preventDefault();
@@ -99,8 +100,10 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
     setBusy(false);
     if (!res.ok) setError(res.error || t.vehicleDetail.updateFailed);
     else {
-      setEditingOwner(false);
-      router.refresh();
+      startTransition(() => {
+        setEditingOwner(false);
+        router.refresh();
+      });
     }
   }
 
@@ -158,11 +161,11 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h2 style={{ marginTop: 0 }}>{t.vehicleDetail.ownerVehicle}</h2>
           {editingOwner ? (
-            <button type="submit" form="owner-vehicle-form" className="btn-primary" disabled={busy}>
+            <button type="submit" form="owner-vehicle-form" className="action-btn" disabled={busy || isPending}>
               {t.vehicleDetail.save}
             </button>
           ) : (
-            <button type="button" className="action-btn" disabled={busy} onClick={() => setEditingOwner(true)}>
+            <button type="button" className="action-btn" disabled={busy || isPending} onClick={() => setEditingOwner(true)}>
               {t.vehicleDetail.edit}
             </button>
           )}
@@ -181,7 +184,7 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
               <input name="color" placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
             </div>
             <div className="row">
-              <button type="button" disabled={busy} onClick={cancelOwnerEdit}>{t.vehicleDetail.cancel}</button>
+              <button type="button" className="action-btn" disabled={busy} onClick={cancelOwnerEdit}>{t.vehicleDetail.cancel}</button>
             </div>
           </form>
         ) : (

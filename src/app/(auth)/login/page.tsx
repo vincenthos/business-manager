@@ -16,12 +16,12 @@ export default async function LoginPage() {
 
   return (
     <main className="login-card">
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: "1rem" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
         <Image src={logo} alt="" width={48} height={48} priority />
-      </div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h1 style={{ marginTop: 0 }}>{t.brand}</h1>
-        <LanguageToggle />
+        <div style={{ marginLeft: "auto" }}>
+          <LanguageToggle />
+        </div>
       </div>
       <p className="muted">{t.login.subtitle}</p>
       <LoginForm />

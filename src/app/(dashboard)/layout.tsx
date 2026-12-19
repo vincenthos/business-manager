@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { LogoutButton } from "@/components/logout-button";
 import { LanguageToggle } from "@/components/language-toggle";
 import { HeaderBackButton } from "@/components/header-back-button";
+import { SiteFooter } from "@/components/site-footer";
 import { getDictionary } from "@/lib/i18n/locale";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
       </header>
       <main className="shell-main">{children}</main>
+      <SiteFooter shopName={shopName} />
     </div>
   );
 }

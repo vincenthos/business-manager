@@ -303,7 +303,21 @@ button.action-btn-success:hover:not(:disabled) {
 .shell-main {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 2.5rem;
+  padding: 1.5rem 1.25rem 3.5rem;
+}
+
+/* Fixed bottom bar: "<Shop name> All Rights Reserved <year>". */
+.site-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 0.5rem 1rem;
+  background: #1f2937; /* charcoal */
+  color: #f8fafc;
+  font-size: 0.8rem;
+  text-align: center;
 }
 
 /* Panels and cards: white surface, 1px light border, radius, whisper shadow */

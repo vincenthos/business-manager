@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Image from "next/image";
+import logo from "../../shop-logo-light.png";
 import { getCurrentUser } from "@/lib/auth";
 import { LoginForm } from "@/components/login-form";
 import { LanguageToggle } from "@/components/language-toggle";
@@ -14,6 +16,9 @@ export default async function LoginPage() {
 
   return (
     <main className="login-card">
+      <div style={{ display: "flex", justifyContent: "center", marginBottom: "1rem" }}>
+        <Image src={logo} alt="" width={48} height={48} priority />
+      </div>
       <h1 style={{ marginTop: 0 }}>{t.brand}</h1>
       <p className="muted">{t.login.subtitle}</p>
       <LoginForm />

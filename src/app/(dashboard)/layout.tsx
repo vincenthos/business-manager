@@ -28,7 +28,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </div>
         <nav className="shell-nav shell-header-center">
           <div className="row" style={{ gap: "0.5rem", alignItems: "center" }}>
-            <Image src={logo} alt="" priority />
+            <Image src={logo} alt="" width={32} height={32} priority />
             <strong>
               <Link href="/">{shopName || t.brand}</Link>
             </strong>

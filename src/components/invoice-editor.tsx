@@ -244,7 +244,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
             rows={3}
             style={{ width: "100%" }}
           />
-          <div style={{ display: "grid", gap: "0.4rem", marginLeft: "auto", width: "100%", maxWidth: 320 }}>
+          <div style={{ display: "grid", gap: "0.5rem", marginLeft: "auto", width: "100%", maxWidth: 560 }}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span>{t.invoiceEditor.subtotalPreview}</span>
               <strong>{formatRupiah(totals.subtotal, "IDR", t.locale)}</strong>

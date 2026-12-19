@@ -51,17 +51,20 @@ export default async function ServiceRecordDetailPage({
             type: t.type,
             description: t.description,
             minutes: t.minutes,
-            quantity: t.quantity,
+            quantity: Number(t.quantity),
             unitPrice: Number(t.unitPrice),
             stockItemName: t.stockItem?.name ?? null,
+            stockItemUnit: t.stockItem?.unit ?? null,
             createdAt: t.createdAt.toISOString(),
           })),
         }}
         stockOptions={stock.items.map((s) => ({
           id: s.id,
           name: s.name,
-          quantity: s.quantity,
+          quantity: Number(s.quantity),
           price: Number(s.price),
+          kind: s.kind,
+          unit: s.unit,
         }))}
       />
     </div>

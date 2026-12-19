@@ -48,7 +48,7 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
 
   it("PART timeline use deducts stock and record deletion restores it", async () => {
     const item = await createStockItem(
-      { name: `IT Oil ${stamp}`, category: "Test", quantity: 10, price: 95000, description: "" },
+      { name: `IT Oil ${stamp}`, category: "Test", kind: "PART" as const, unit: "pcs", quantity: 10, minStock: 0, price: 95000, description: "" },
       actor
     );
     stockId = item.id;
@@ -84,13 +84,13 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
     );
 
     const afterUse = await db.stockItem.findUniqueOrThrow({ where: { id: stockId } });
-    expect(afterUse.quantity).toBe(8);
+    expect(Number(afterUse.quantity)).toBe(8);
 
     await deleteServiceRecord(record.id, actor);
     recordId = "";
 
     const afterDelete = await db.stockItem.findUniqueOrThrow({ where: { id: stockId } });
-    expect(afterDelete.quantity).toBe(10);
+    expect(Number(afterDelete.quantity)).toBe(10);
   });
 
   it("issuing an invoice deducts PART stock and voiding restores it", async () => {
@@ -123,13 +123,71 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
 
     await transitionInvoiceStatus(invoice.id, InvoiceStatus.ISSUED, actor);
     const afterIssue = await db.stockItem.findUniqueOrThrow({ where: { id: stockId } });
-    expect(afterIssue.quantity).toBe(7);
+    expect(Number(afterIssue.quantity)).toBe(7);
 
     await transitionInvoiceStatus(invoice.id, InvoiceStatus.VOID, actor);
     const afterVoid = await db.stockItem.findUniqueOrThrow({ where: { id: stockId } });
-    expect(afterVoid.quantity).toBe(10);
+    expect(Number(afterVoid.quantity)).toBe(10);
 
     // PAID is terminal: PAID->VOID must be rejected.
     await expect(transitionInvoiceStatus(invoice.id, InvoiceStatus.PAID, actor)).rejects.toThrow();
+  });
+
+  it("consumable usage deducts fractional amounts and record deletion restores them", async () => {
+    const consumable = await createStockItem(
+      {
+        name: `IT Engine Oil ${stamp}`,
+        category: "Fluids",
+        kind: "CONSUMABLE" as const,
+        unit: "L",
+        quantity: 20,
+        minStock: 4,
+        price: 95000,
+        description: "",
+      },
+      actor
+    );
+
+    try {
+      const record = await createServiceRecord(
+        {
+          ownerName: "Integration Tester",
+          ownerAddress: "",
+          ownerContact: "",
+          plate: `IT OIL ${stamp}`,
+          brand: "TestBrand",
+          type: "Hatchback",
+          color: "Black",
+          status: ServiceStatus.IP,
+          concern: "oil change",
+          findings: "",
+          handled: "",
+        },
+        actor
+      );
+
+      await addTimelineEntry(
+        {
+          serviceRecordId: record.id,
+          type: TimelineEntryType.CONSUMABLE,
+          description: "Engine oil 5W-30",
+          stockItemId: consumable.id,
+          quantity: 3.5,
+          unitPrice: 95000,
+        },
+        actor
+      );
+
+      const afterUse = await db.stockItem.findUniqueOrThrow({ where: { id: consumable.id } });
+      expect(Number(afterUse.quantity)).toBe(16.5);
+
+      await deleteServiceRecord(record.id, actor);
+
+      const afterDelete = await db.stockItem.findUniqueOrThrow({ where: { id: consumable.id } });
+      expect(Number(afterDelete.quantity)).toBe(20);
+    } finally {
+      await db.stockMovement.deleteMany({ where: { stockItemId: consumable.id } }).catch(() => {});
+      await db.stockItem.deleteMany({ where: { id: consumable.id } }).catch(() => {});
+    }
   });
 });

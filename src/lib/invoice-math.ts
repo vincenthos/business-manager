@@ -16,9 +16,11 @@ export interface InvoiceTotals {
   total: number;
 }
 
-/** Sanitized quantity: integer >= 1. */
+/** Sanitized quantity: positive decimal rounded to 3dp (consumables may be fractional). */
 export function sanitizeQuantity(quantity: number): number {
-  return Math.max(1, Math.trunc(Number(quantity) || 0));
+  const n = Number(quantity);
+  if (!Number.isFinite(n) || n <= 0) return 1;
+  return Math.round(n * 1000) / 1000;
 }
 
 /** Sanitized unit price: finite number >= 0, rounded to 2dp. */

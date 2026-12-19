@@ -20,9 +20,15 @@ enum ServiceStatus {
   PU // Picked Up
 }
 
+enum StockKind {
+  PART
+  CONSUMABLE
+}
+
 enum TimelineEntryType {
   LABOR
   PART
+  CONSUMABLE
 }
 
 enum StockMovementType {
@@ -42,6 +48,7 @@ enum InvoiceStatus {
 enum InvoiceItemType {
   LABOR
   PART
+  CONSUMABLE
   SERVICE
   OTHER
 }
@@ -146,7 +153,7 @@ model TimelineEntry {
   minutes         Int?
   stockItemId     String?
   stockItem       StockItem?        @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
-  quantity        Int               @default(1)
+  quantity        Decimal           @default(1) @db.Decimal(12, 3)
   unitPrice       Decimal           @default(0) @db.Decimal(12, 2)
   createdAt       DateTime          @default(now())
 
@@ -159,7 +166,10 @@ model StockItem {
   id              String          @id @default(cuid())
   name            String
   category        String          @default("General")
-  quantity        Int             @default(0)
+  kind            StockKind       @default(PART)
+  unit            String          @default("pcs")
+  quantity        Decimal         @default(0) @db.Decimal(12, 3)
+  minStock        Decimal         @default(0) @db.Decimal(12, 3)
   price           Decimal         @default(0) @db.Decimal(12, 2)
   description     String          @default("")
   movements       StockMovement[]
@@ -170,6 +180,7 @@ model StockItem {
 
   @@index([category])
   @@index([name])
+  @@index([kind])
 }
 
 model StockMovement {
@@ -177,8 +188,8 @@ model StockMovement {
   stockItemId String
   stockItem   StockItem         @relation(fields: [stockItemId], references: [id], onDelete: Restrict)
   type        StockMovementType
-  delta       Int
-  balanceAfter Int
+  delta       Decimal           @db.Decimal(12, 3)
+  balanceAfter Decimal          @db.Decimal(12, 3)
   note        String            @default("")
   refType     String?
   refId       String?
@@ -256,7 +267,7 @@ model InvoiceItem {
   sortOrder   Int             @default(0)
   type        InvoiceItemType @default(SERVICE)
   description String
-  quantity    Int             @default(1)
+  quantity    Decimal         @default(1) @db.Decimal(12, 3)
   unitPrice   Decimal         @default(0) @db.Decimal(12, 2)
   total       Decimal         @default(0) @db.Decimal(12, 2)
   stockItemId String?

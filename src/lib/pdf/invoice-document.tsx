@@ -48,7 +48,7 @@ export interface InvoicePdfData {
   items: Array<{
     id: string;
     description: string;
-    quantity: number;
+    quantity: number | string | { toString(): string };
     unitPrice: number | string | { toString(): string };
     total: number | string | { toString(): string };
   }>;
@@ -98,7 +98,7 @@ export function InvoicePdfDocument({ invoice, t = dictionaries.en }: { invoice: 
         {invoice.items.map((item) => (
           <View key={item.id} style={styles.tableRow}>
             <Text style={styles.colDesc}>{item.description}</Text>
-            <Text style={styles.colQty}>{item.quantity}</Text>
+            <Text style={styles.colQty}>{Number(item.quantity)}</Text>
             <Text style={styles.colPrice}>{formatRupiah(item.unitPrice, "IDR", t.locale)}</Text>
             <Text style={styles.colTotal}>{formatRupiah(item.total, "IDR", t.locale)}</Text>
           </View>

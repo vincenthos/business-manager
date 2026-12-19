@@ -119,7 +119,10 @@ export async function saveInvoiceDraft(
         if (item.stockItemId) {
           const stock = await tx.stockItem.findUnique({ where: { id: item.stockItemId } });
           if (!stock) throw new AppError(`Stock item for "${item.description}" was not found.`, 404);
-          if (item.type === InvoiceItemType.PART && unitPrice === 0) {
+          if (
+            (item.type === InvoiceItemType.PART || item.type === InvoiceItemType.CONSUMABLE) &&
+            unitPrice === 0
+          ) {
             unitPrice = Math.round(Number(stock.price) * (1 + markupPct / 100) * 100) / 100;
           }
         }
@@ -246,10 +249,13 @@ export async function transitionInvoiceStatus(
     // restore on ISSUED->VOID. All inside this transaction.
     if (target === InvoiceStatus.ISSUED) {
       for (const item of existing.items) {
-        if (item.type === InvoiceItemType.PART && item.stockItemId) {
+        if (
+          (item.type === InvoiceItemType.PART || item.type === InvoiceItemType.CONSUMABLE) &&
+          item.stockItemId
+        ) {
           await adjustStockQuantityTx(tx, {
             stockItemId: item.stockItemId,
-            delta: -item.quantity,
+            delta: -Number(item.quantity),
             type: StockMovementType.INVOICE_SALE,
             note: `Sold on invoice ${existing.invoiceNumber}`,
             refType: "Invoice",
@@ -261,10 +267,13 @@ export async function transitionInvoiceStatus(
     }
     if (target === InvoiceStatus.VOID && existing.status === InvoiceStatus.ISSUED) {
       for (const item of existing.items) {
-        if (item.type === InvoiceItemType.PART && item.stockItemId) {
+        if (
+          (item.type === InvoiceItemType.PART || item.type === InvoiceItemType.CONSUMABLE) &&
+          item.stockItemId
+        ) {
           await adjustStockQuantityTx(tx, {
             stockItemId: item.stockItemId,
-            delta: item.quantity,
+            delta: Number(item.quantity),
             type: StockMovementType.INVOICE_SALE,
             note: `Restored by voided invoice ${existing.invoiceNumber}`,
             refType: "Invoice",

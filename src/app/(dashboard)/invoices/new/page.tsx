@@ -32,9 +32,14 @@ export default async function NewInvoicePage({
     tax: 0,
     items:
       sr?.timeline.map((t) => ({
-        type: t.type === TimelineEntryType.PART ? InvoiceItemType.PART : InvoiceItemType.LABOR,
+        type:
+          t.type === TimelineEntryType.PART
+            ? InvoiceItemType.PART
+            : t.type === TimelineEntryType.CONSUMABLE
+              ? InvoiceItemType.CONSUMABLE
+              : InvoiceItemType.LABOR,
         description: t.description,
-        quantity: t.quantity,
+        quantity: Number(t.quantity),
         unitPrice: Number(t.unitPrice),
         stockItemId: t.stockItemId,
       })) ?? [],

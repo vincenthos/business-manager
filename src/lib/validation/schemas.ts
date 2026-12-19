@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { InvoiceItemType, Role, ServiceStatus, TimelineEntryType } from "@prisma/client";
+import { InvoiceItemType, Role, ServiceStatus, StockKind, TimelineEntryType } from "@prisma/client";
 
 /**
  * Required numeric input that rejects empty strings instead of silently
@@ -47,17 +47,30 @@ export const createUserSchema = z.object({
   role: z.nativeEnum(Role).default(Role.USER),
 });
 
-export const stockItemSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(200),
-  category: z.string().trim().min(1).max(100).default("General"),
-  quantity: requiredNumber(z.coerce.number().int().min(0, "Quantity cannot be negative")),
-  price: requiredNumber(z.coerce.number().min(0, "Price cannot be negative")),
-  description: z.string().trim().max(1000).default(""),
-});
+export const stockItemSchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required").max(200),
+    category: z.string().trim().min(1).max(100).default("General"),
+    kind: z.nativeEnum(StockKind).default(StockKind.PART),
+    unit: z.string().trim().min(1).max(20).default("pcs"),
+    quantity: requiredNumber(z.coerce.number().min(0, "Quantity cannot be negative")),
+    minStock: requiredNumber(z.coerce.number().min(0)).default(0),
+    price: requiredNumber(z.coerce.number().min(0, "Price cannot be negative")),
+    description: z.string().trim().max(1000).default(""),
+  })
+  .superRefine((data, ctx) => {
+    if (data.kind === StockKind.PART && !Number.isInteger(data.quantity)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["quantity"],
+        message: "Spare-part quantities must be whole numbers.",
+      });
+    }
+  });
 
 export const stockAdjustSchema = z.object({
   stockItemId: z.string().min(1),
-  delta: requiredNumber(z.coerce.number().int()).refine((v) => v !== 0, "Adjustment cannot be zero"),
+  delta: requiredNumber(z.coerce.number()).refine((v) => v !== 0, "Adjustment cannot be zero"),
   note: z.string().trim().max(500).default(""),
 });
 
@@ -98,7 +111,7 @@ export const timelineEntrySchema = z
     description: z.string().trim().min(1, "Description is required").max(500),
     minutes: requiredNumber(z.coerce.number().int().min(0)).optional(),
     stockItemId: z.string().optional().nullable(),
-    quantity: requiredNumber(z.coerce.number().int().min(1)).default(1),
+    quantity: requiredNumber(z.coerce.number().min(0)).default(1),
     unitPrice: requiredNumber(z.coerce.number().min(0)).default(0),
   })
   .superRefine((data, ctx) => {
@@ -107,6 +120,27 @@ export const timelineEntrySchema = z
         code: z.ZodIssueCode.custom,
         path: ["stockItemId"],
         message: "Select a stock item for part entries.",
+      });
+    }
+    if (data.type === TimelineEntryType.PART && (!Number.isInteger(data.quantity) || data.quantity < 1)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["quantity"],
+        message: "Part quantity must be a whole number of at least 1.",
+      });
+    }
+    if (data.type === TimelineEntryType.CONSUMABLE && !data.stockItemId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["stockItemId"],
+        message: "Select a consumable for consumable entries.",
+      });
+    }
+    if (data.type === TimelineEntryType.CONSUMABLE && data.quantity <= 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["quantity"],
+        message: "Consumable quantity must be greater than 0.",
       });
     }
     if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
@@ -125,13 +159,31 @@ export const standardPriceSchema = z.object({
   active: z.boolean().default(true),
 });
 
-export const invoiceItemInputSchema = z.object({
-  type: z.nativeEnum(InvoiceItemType).default(InvoiceItemType.SERVICE),
-  description: z.string().trim().min(1, "Item description is required").max(500),
-  quantity: requiredNumber(z.coerce.number().int().min(1, "Quantity must be at least 1")),
-  unitPrice: requiredNumber(z.coerce.number().min(0, "Unit price cannot be negative")),
-  stockItemId: z.string().optional().nullable(),
-});
+export const invoiceItemInputSchema = z
+  .object({
+    type: z.nativeEnum(InvoiceItemType).default(InvoiceItemType.SERVICE),
+    description: z.string().trim().min(1, "Item description is required").max(500),
+    quantity: requiredNumber(z.coerce.number().min(0, "Quantity cannot be negative")),
+    unitPrice: requiredNumber(z.coerce.number().min(0, "Unit price cannot be negative")),
+    stockItemId: z.string().optional().nullable(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === InvoiceItemType.CONSUMABLE) {
+      if (data.quantity <= 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["quantity"],
+          message: "Consumable quantity must be greater than 0.",
+        });
+      }
+    } else if (!Number.isInteger(data.quantity) || data.quantity < 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["quantity"],
+        message: "Quantity must be a whole number of at least 1.",
+      });
+    }
+  });
 
 export const saveInvoiceSchema = z.object({
   id: z.string().optional(),

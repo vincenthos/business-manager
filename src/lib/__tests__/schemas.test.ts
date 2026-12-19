@@ -3,10 +3,12 @@ import {
   bulkStatusSchema,
   createUserSchema,
   expenseSchema,
+  invoiceItemInputSchema,
   shopSettingsSchema,
   stockItemSchema,
   timelineEntrySchema,
 } from "@/lib/validation/schemas";
+import { calculateInvoiceTotals } from "@/lib/invoice-math";
 
 describe("validation boundaries", () => {
   it("rejects itemMarkupPct above the Decimal(5,2) ceiling", () => {
@@ -70,6 +72,60 @@ describe("validation boundaries", () => {
       role: "USER",
     });
     expect(res.success).toBe(false);
+  });
+
+  it("allows fractional quantities for consumables but not for parts", () => {
+    const base = { serviceRecordId: "sr-1", description: "Engine oil", unitPrice: 95000 };
+    expect(
+      timelineEntrySchema.safeParse({ ...base, type: "CONSUMABLE", stockItemId: "oil-1", quantity: 3.5 }).success
+    ).toBe(true);
+    expect(
+      timelineEntrySchema.safeParse({ ...base, type: "PART", stockItemId: "filter-1", quantity: 1.5 }).success
+    ).toBe(false);
+    expect(
+      stockItemSchema.safeParse({
+        name: "Engine Oil (drum)",
+        category: "Fluids",
+        kind: "CONSUMABLE",
+        unit: "L",
+        quantity: 6.25,
+        minStock: 4,
+        price: 95000,
+      }).success
+    ).toBe(true);
+    expect(
+      stockItemSchema.safeParse({
+        name: "Brake Pad Set",
+        category: "Brakes",
+        kind: "PART",
+        unit: "pcs",
+        quantity: 1.5,
+        price: 280000,
+      }).success
+    ).toBe(false);
+  });
+
+  it("allows fractional consumable quantities on invoice lines", () => {
+    expect(
+      invoiceItemInputSchema.safeParse({
+        type: "CONSUMABLE",
+        description: "Engine oil",
+        quantity: 3.5,
+        unitPrice: 95000,
+        stockItemId: "oil-1",
+      }).success
+    ).toBe(true);
+    expect(
+      invoiceItemInputSchema.safeParse({
+        type: "PART",
+        description: "Oil filter",
+        quantity: 1.5,
+        unitPrice: 45000,
+        stockItemId: "filter-1",
+      }).success
+    ).toBe(false);
+    const totals = calculateInvoiceTotals([{ quantity: 3.5, unitPrice: 95000 }], 0, 0);
+    expect(totals.subtotal).toBe(332500);
   });
 
   it("lowercases usernames at validation time", () => {

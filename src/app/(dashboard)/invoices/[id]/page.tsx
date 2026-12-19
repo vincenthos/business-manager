@@ -66,7 +66,7 @@ export default async function InvoiceDetailPage({
               <tr key={item.id}>
                 <td>{item.type}</td>
                 <td>{item.description}</td>
-                <td>{item.quantity}</td>
+                <td>{Number(item.quantity)}</td>
                 <td>{formatRupiah(item.unitPrice, "IDR", t.locale)}</td>
                 <td>{formatRupiah(item.total, "IDR", t.locale)}</td>
               </tr>

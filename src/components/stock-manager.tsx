@@ -1,32 +1,54 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { StockKind } from "@prisma/client";
 import {
   adjustStockAction,
   createStockAction,
   deleteStockAction,
   updateStockAction,
 } from "@/lib/actions/stock.actions";
-import { formatRupiah } from "@/lib/format";
+import { formatQuantity, formatRupiah } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/context";
 
 export interface StockRow {
   id: string;
   name: string;
   category: string;
+  kind: StockKind;
+  unit: string;
   quantity: number;
+  minStock: number;
   price: number;
   description: string;
 }
 
-export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow[]; isAdmin: boolean }) {
+export type StockKindFilter = StockKind | "ALL";
+
+export function StockManager({
+  initialItems,
+  isAdmin,
+  kindFilter,
+  searchQuery,
+  counts,
+}: {
+  initialItems: StockRow[];
+  isAdmin: boolean;
+  kindFilter: StockKindFilter;
+  searchQuery: string;
+  counts: { all: number; part: number; consumable: number };
+}) {
   const router = useRouter();
   const { t } = useLocale();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState("General");
+  const [kind, setKind] = useState<StockKind>("PART");
+  const [unit, setUnit] = useState("pcs");
   const [quantity, setQuantity] = useState("0");
+  const [minStock, setMinStock] = useState("0");
   const [price, setPrice] = useState("0");
   const [description, setDescription] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -37,7 +59,10 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
     setEditingId(null);
     setName("");
     setCategory("General");
+    setKind("PART");
+    setUnit("pcs");
     setQuantity("0");
+    setMinStock("0");
     setPrice("0");
     setDescription("");
   }
@@ -46,7 +71,10 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
     setEditingId(item.id);
     setName(item.name);
     setCategory(item.category);
+    setKind(item.kind);
+    setUnit(item.unit);
     setQuantity(String(item.quantity));
+    setMinStock(String(item.minStock));
     setPrice(String(item.price));
     setDescription(item.description);
     setError("");
@@ -59,7 +87,7 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
     e.preventDefault();
     setError("");
     setBusy(true);
-    const payload = { name, category, quantity, price, description };
+    const payload = { name, category, kind, unit, quantity, minStock: Number(minStock) || 0, price, description };
     const res = editingId
       ? await updateStockAction(editingId, payload)
       : await createStockAction(payload);
@@ -108,12 +136,39 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
     <div>
       {error ? <p className="error" role="alert">{error}</p> : null}
 
+      <div className="row" style={{ marginBottom: "1rem" }} role="group" aria-label={t.stock.kindLabel}>
+        <Link
+          href={`/stock?${searchQuery ? `q=${encodeURIComponent(searchQuery)}&` : ""}kind=PART`}
+          className={`button-link${kindFilter === "PART" ? " btn-primary" : ""}`}
+        >
+          {t.stock.tabs.spareParts} ({counts.part})
+        </Link>
+        <Link
+          href={`/stock?${searchQuery ? `q=${encodeURIComponent(searchQuery)}&` : ""}kind=CONSUMABLE`}
+          className={`button-link${kindFilter === "CONSUMABLE" ? " btn-primary" : ""}`}
+        >
+          {t.stock.tabs.consumables} ({counts.consumable})
+        </Link>
+        <Link
+          href={`/stock${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ""}`}
+          className={`button-link${kindFilter === "ALL" ? " btn-primary" : ""}`}
+        >
+          {t.stock.tabs.all} ({counts.all})
+        </Link>
+      </div>
+
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{editingId ? t.stock.editTitle : t.stock.addTitle}</h2>
         <form id="stock-item-form" onSubmit={onSubmit} className="row">
           <input name="name" placeholder={t.stock.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required />
           <input name="category" placeholder={t.stock.categoryPlaceholder} value={category} onChange={(e) => setCategory(e.target.value)} required />
-          <input name="quantity" type="number" min="0" placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
+          <select name="kind" aria-label={t.stock.kindLabel} value={kind} onChange={(e) => setKind(e.target.value as StockKind)}>
+            <option value="PART">{t.stock.kindPart}</option>
+            <option value="CONSUMABLE">{t.stock.kindConsumable}</option>
+          </select>
+          <input name="unit" placeholder={t.stock.unitPlaceholder} value={unit} onChange={(e) => setUnit(e.target.value)} required style={{ width: 130 }} />
+          <input name="quantity" type="number" min="0" step={kind === "CONSUMABLE" ? "0.5" : "1"} placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
+          <input name="minStock" type="number" min="0" step={kind === "CONSUMABLE" ? "0.5" : "1"} placeholder={t.stock.minStockPlaceholder} value={minStock} onChange={(e) => setMinStock(e.target.value)} style={{ width: 110 }} />
           <input name="price" type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
           <input name="description" placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.stock.update : t.stock.add}</button>
@@ -134,15 +189,17 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
               <th style={{ width: 32 }}></th>
               <th>{t.stock.headers.name}</th>
               <th>{t.stock.headers.category}</th>
+              <th>{t.stock.kindLabel}</th>
               <th>{t.stock.headers.qty}</th>
               <th>{t.stock.headers.price}</th>
+              <th>{t.stock.value}</th>
               <th>{t.stock.headers.description}</th>
               <th>{t.stock.headers.actions}</th>
             </tr>
           </thead>
           <tbody>
             {initialItems.length === 0 ? (
-              <tr><td colSpan={7} className="muted">{t.stock.empty}</td></tr>
+              <tr><td colSpan={9} className="muted">{t.stock.empty}</td></tr>
             ) : (
               initialItems.map((item) => (
                 <tr key={item.id}>
@@ -158,15 +215,26 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
                   <td>{item.name}</td>
                   <td>{item.category}</td>
                   <td>
+                    <span className={`badge ${item.kind === "CONSUMABLE" ? "badge-oq" : "badge-ip"}`}>
+                      {item.kind === "CONSUMABLE" ? t.stock.kindConsumable : t.stock.kindPart}
+                    </span>
+                  </td>
+                  <td>
                     <div className="row">
-                      <span>{item.quantity}</span>
+                      <span>{formatQuantity(item.quantity, item.unit)}</span>
+                      {item.quantity === 0 ? (
+                        <span className="badge badge-void">{t.stock.outOfStock}</span>
+                      ) : item.minStock > 0 && item.quantity <= item.minStock ? (
+                        <span className="badge badge-oq">{t.stock.low}</span>
+                      ) : null}
                       {isAdmin ? <>
-                        <button type="button" aria-label={t.stock.decrease(item.name)} disabled={busy} onClick={() => quickAdjust(item.id, -1)}>-1</button>
-                        <button type="button" aria-label={t.stock.increase(item.name)} disabled={busy} onClick={() => quickAdjust(item.id, 1)}>+1</button>
+                        <button type="button" aria-label={t.stock.decrease(item.name)} disabled={busy} onClick={() => quickAdjust(item.id, item.kind === "CONSUMABLE" ? -0.5 : -1)}>{item.kind === "CONSUMABLE" ? "-0.5" : "-1"}</button>
+                        <button type="button" aria-label={t.stock.increase(item.name)} disabled={busy} onClick={() => quickAdjust(item.id, item.kind === "CONSUMABLE" ? 0.5 : 1)}>{item.kind === "CONSUMABLE" ? "+0.5" : "+1"}</button>
                       </> : null}
                     </div>
                   </td>
                   <td>{formatRupiah(item.price, "IDR", t.locale)}</td>
+                  <td>{formatRupiah(item.quantity * item.price, "IDR", t.locale)}</td>
                   <td>{item.description}</td>
                   <td>
                     {isAdmin ? <button type="button" disabled={busy} onClick={() => startEdit(item)}>Edit</button> : <span className="muted">{t.stock.readOnly}</span>}

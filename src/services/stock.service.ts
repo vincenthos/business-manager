@@ -1,4 +1,4 @@
-import { Prisma, StockItem, StockMovementType } from "@prisma/client";
+import { Prisma, StockItem, StockKind, StockMovementType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
@@ -7,6 +7,7 @@ import { assertAdmin, type Actor } from "@/lib/auth";
 export interface PageParams {
   page?: number;
   pageSize?: number;
+  kind?: StockKind;
 }
 
 export interface PagedResult<T> {
@@ -28,14 +29,18 @@ export async function listStockItems(
 ): Promise<PagedResult<StockItem>> {
   const q = search?.trim();
   const { page, pageSize, skip } = normalizePage(params, 50);
-  const where = q
-    ? {
-        OR: [
-          { name: { contains: q, mode: "insensitive" as const } },
-          { category: { contains: q, mode: "insensitive" as const } },
-        ],
-      }
-    : undefined;
+  const kindWhere = params?.kind ? { kind: params.kind } : {};
+  const where = {
+    ...kindWhere,
+    ...(q
+      ? {
+          OR: [
+            { name: { contains: q, mode: "insensitive" as const } },
+            { category: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
 
   const [items, total] = await Promise.all([
     db.stockItem.findMany({
@@ -50,11 +55,54 @@ export async function listStockItems(
   return { items, total, page, pageSize };
 }
 
+export interface StockSummary {
+  totalItems: number;
+  partCount: number;
+  consumableCount: number;
+  lowCount: number;
+  outCount: number;
+  inventoryValue: number;
+}
+
+/** Aggregate counts + valuation across all stock (bounded scan; fine at workshop scale). */
+export async function getStockSummary(): Promise<StockSummary> {
+  const items = await db.stockItem.findMany({
+    select: { kind: true, quantity: true, price: true, minStock: true },
+    take: 5000,
+  });
+
+  let partCount = 0;
+  let consumableCount = 0;
+  let lowCount = 0;
+  let outCount = 0;
+  let inventoryValue = 0;
+  for (const item of items) {
+    const qty = Number(item.quantity);
+    if (item.kind === StockKind.CONSUMABLE) consumableCount += 1;
+    else partCount += 1;
+    if (qty === 0) outCount += 1;
+    else if (Number(item.minStock) > 0 && qty <= Number(item.minStock)) lowCount += 1;
+    inventoryValue += qty * Number(item.price);
+  }
+
+  return {
+    totalItems: items.length,
+    partCount,
+    consumableCount,
+    lowCount,
+    outCount,
+    inventoryValue: Math.round(inventoryValue * 100) / 100,
+  };
+}
+
 export async function createStockItem(
   data: {
     name: string;
     category: string;
+    kind: StockKind;
+    unit: string;
     quantity: number;
+    minStock: number;
     price: number;
     description: string;
   },
@@ -62,13 +110,19 @@ export async function createStockItem(
 ) {
   assertAdmin(actor);
   if (data.quantity < 0) throw new AppError("Stock quantity cannot be negative.", 400);
+  if (data.kind === StockKind.PART && !Number.isInteger(data.quantity)) {
+    throw new AppError("Spare-part quantities must be whole numbers.", 400);
+  }
 
   const item = await db.$transaction(async (tx) => {
     const created = await tx.stockItem.create({
       data: {
         name: data.name,
         category: data.category,
+        kind: data.kind,
+        unit: data.unit,
         quantity: data.quantity,
+        minStock: data.minStock,
         price: data.price,
         description: data.description,
       },
@@ -117,8 +171,8 @@ export async function adjustStockQuantityTx(
 ) {
   const { stockItemId, delta, type, note = "", refType, refId, userId } = params;
 
-  if (!Number.isInteger(delta) || delta === 0) {
-    throw new AppError("Stock adjustment delta must be a non-zero integer.", 400);
+  if (!Number.isFinite(delta) || delta === 0) {
+    throw new AppError("Stock adjustment delta must be a non-zero number.", 400);
   }
 
   if (delta < 0) {
@@ -166,7 +220,10 @@ export async function updateStockItem(
   data: {
     name: string;
     category: string;
+    kind: StockKind;
+    unit: string;
     quantity: number;
+    minStock: number;
     price: number;
     description: string;
   },
@@ -174,18 +231,24 @@ export async function updateStockItem(
 ) {
   assertAdmin(actor);
   if (data.quantity < 0) throw new AppError("Stock quantity cannot be negative.", 400);
+  if (data.kind === StockKind.PART && !Number.isInteger(data.quantity)) {
+    throw new AppError("Spare-part quantities must be whole numbers.", 400);
+  }
 
   const item = await db.$transaction(async (tx) => {
     const existing = await tx.stockItem.findUnique({ where: { id } });
     if (!existing) throw new AppError("Stock item not found.", 404);
 
-    const delta = data.quantity - existing.quantity;
+    const delta = data.quantity - Number(existing.quantity);
     const updated = await tx.stockItem.update({
       where: { id },
       data: {
         name: data.name,
         category: data.category,
+        kind: data.kind,
+        unit: data.unit,
         quantity: data.quantity,
+        minStock: data.minStock,
         price: data.price,
         description: data.description,
       },

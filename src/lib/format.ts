@@ -59,6 +59,18 @@ export function toDateInputValue(
   return toShopDateInputValue(d, timeZone);
 }
 
+/** Display a (possibly decimal) stock quantity with its unit, trimming trailing zeros. */
+export function formatQuantity(
+  quantity: number | string | { toString(): string },
+  unit?: string | null
+): string {
+  const num = Number(quantity);
+  if (!Number.isFinite(num)) return "-";
+  const rounded = Math.round(num * 1000) / 1000;
+  const text = Number.isInteger(rounded) ? String(rounded) : String(rounded);
+  return unit ? `${text} ${unit}` : text;
+}
+
 export function normalizePlate(plate: string): string {
   return plate.trim().toUpperCase().replace(/\s+/g, " ");
 }

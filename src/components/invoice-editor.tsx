@@ -207,7 +207,8 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                 <td>
                   <input name="quantity"
                     type="number"
-                    min="1"
+                    min={item.type === "CONSUMABLE" ? "0" : "1"}
+                    step={item.type === "CONSUMABLE" ? "0.5" : "1"}
                     value={item.quantity}
                     onChange={(e) => updateItem(item.keyId, { quantity: e.target.value })}
                     required

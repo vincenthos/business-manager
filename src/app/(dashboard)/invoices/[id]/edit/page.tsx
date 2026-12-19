@@ -40,7 +40,7 @@ export default async function EditInvoicePage({
           items: invoice.items.map((item) => ({
             type: item.type,
             description: item.description,
-            quantity: item.quantity,
+            quantity: Number(item.quantity),
             unitPrice: Number(item.unitPrice),
             stockItemId: item.stockItemId,
           })),

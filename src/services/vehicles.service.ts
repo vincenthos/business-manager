@@ -72,7 +72,7 @@ export async function getServiceRecord(id: string) {
     include: {
       vehicle: { include: { customer: true } },
       timeline: {
-        include: { stockItem: { select: { id: true, name: true, quantity: true } } },
+        include: { stockItem: { select: { id: true, name: true, quantity: true, kind: true, unit: true } } },
         orderBy: { createdAt: "asc" },
       },
       invoices: {
@@ -275,19 +275,19 @@ export async function deleteServiceRecord(id: string, actor: Actor) {
       where: { id },
       include: {
         timeline: {
-          where: { type: TimelineEntryType.PART },
+          where: { type: { in: [TimelineEntryType.PART, TimelineEntryType.CONSUMABLE] } },
           select: { stockItemId: true, quantity: true },
         },
       },
     });
     if (!record) throw new AppError("Service record not found.", 404);
 
-    // Restore parts consumed by this record before the cascade deletes them.
+    // Restore parts/consumables used by this record before the cascade deletes them.
     for (const entry of record.timeline) {
-      if (entry.stockItemId && entry.quantity > 0) {
+      if (entry.stockItemId && Number(entry.quantity) > 0) {
         await adjustStockQuantityTx(tx, {
           stockItemId: entry.stockItemId,
-          delta: entry.quantity,
+          delta: Number(entry.quantity),
           type: StockMovementType.MANUAL_ADJUST,
           note: `Restored from deleted service record ${id}`,
           refType: "ServiceRecord",
@@ -326,6 +326,15 @@ export async function addTimelineEntry(
   if (data.type === TimelineEntryType.PART && !data.stockItemId) {
     throw new AppError("Part entries require a stock item.", 400);
   }
+  if (data.type === TimelineEntryType.PART && !Number.isInteger(data.quantity)) {
+    throw new AppError("Part quantity must be a whole number.", 400);
+  }
+  if (data.type === TimelineEntryType.CONSUMABLE && !data.stockItemId) {
+    throw new AppError("Consumable entries require a stock item.", 400);
+  }
+  if (data.type === TimelineEntryType.CONSUMABLE && !(data.quantity > 0)) {
+    throw new AppError("Consumable quantity must be greater than 0.", 400);
+  }
   if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
     throw new AppError("Labor entries require at least 1 minute.", 400);
   }
@@ -343,7 +352,10 @@ export async function addTimelineEntry(
     let unitPrice = data.unitPrice;
     let description = data.description;
 
-    if (data.type === TimelineEntryType.PART && data.stockItemId) {
+    if (
+      (data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE) &&
+      data.stockItemId
+    ) {
       const stock = await adjustStockQuantityTx(tx, {
         stockItemId: data.stockItemId,
         delta: -data.quantity,
@@ -371,7 +383,10 @@ export async function addTimelineEntry(
         type: data.type,
         description,
         minutes: data.type === TimelineEntryType.LABOR ? data.minutes ?? 0 : null,
-        stockItemId: data.type === TimelineEntryType.PART ? data.stockItemId ?? null : null,
+        stockItemId:
+          data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE
+            ? data.stockItemId ?? null
+            : null,
         quantity: data.type === TimelineEntryType.LABOR ? 1 : data.quantity,
         unitPrice,
       },
@@ -397,10 +412,14 @@ export async function deleteTimelineEntry(entryId: string, actor: Actor) {
     const entry = await tx.timelineEntry.findUnique({ where: { id: entryId } });
     if (!entry) throw new AppError("Timeline entry not found.", 404);
 
-    if (entry.type === TimelineEntryType.PART && entry.stockItemId && entry.quantity > 0) {
+    if (
+      (entry.type === TimelineEntryType.PART || entry.type === TimelineEntryType.CONSUMABLE) &&
+      entry.stockItemId &&
+      Number(entry.quantity) > 0
+    ) {
       await adjustStockQuantityTx(tx, {
         stockItemId: entry.stockItemId,
-        delta: entry.quantity,
+        delta: Number(entry.quantity),
         type: StockMovementType.MANUAL_ADJUST,
         note: `Restored from deleted timeline entry ${entry.id}`,
         refType: "ServiceRecord",

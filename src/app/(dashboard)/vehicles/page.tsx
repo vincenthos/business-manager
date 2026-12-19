@@ -3,6 +3,7 @@ import { Role, ServiceStatus } from "@prisma/client";
 import { requirePageUser } from "@/lib/auth";
 import { listServiceRecords } from "@/services/vehicles.service";
 import { VehiclesManager } from "@/components/vehicles-manager";
+import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function VehiclesPage({
   searchParams,
@@ -10,6 +11,7 @@ export default async function VehiclesPage({
   searchParams: Promise<{ page?: string; q?: string; status?: string }>;
 }) {
   const user = await requirePageUser();
+  const t = await getDictionary();
   const params = await searchParams;
   const page = Math.max(1, Math.trunc(Number(params.page)) || 1);
   const q = params.q?.trim() || undefined;
@@ -44,31 +46,31 @@ export default async function VehiclesPage({
 
   return (
     <div>
-      <h1>Vehicles &amp; Service Records</h1>
+      <h1>{t.vehicles.title}</h1>
       <form method="GET" className="row" style={{ marginBottom: "1rem" }}>
         <label>
-          <span className="muted">Search </span>
-          <input type="search" name="q" defaultValue={q ?? ""} placeholder="Plate, brand, owner, concern" />
+          <span className="muted">{t.common.search} </span>
+          <input type="search" name="q" defaultValue={q ?? ""} placeholder={t.vehicles.searchPlaceholder} />
         </label>
         <label>
-          <span className="muted">Status </span>
+          <span className="muted">{t.vehicles.statusFilter} </span>
           <select name="status" defaultValue={status ?? ""}>
-            <option value="">All</option>
+            <option value="">{t.common.all}</option>
             {Object.values(ServiceStatus).map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
           </select>
         </label>
-        <button type="submit">Search</button>
+        <button type="submit">{t.common.search}</button>
       </form>
       <VehiclesManager initialRecords={rows} isAdmin={user.role === Role.ADMIN} />
       {totalPages > 1 ? (
         <div className="row" style={{ marginTop: "0.75rem" }}>
-          {page > 1 ? <Link href={pagerHref(page - 1)}>&larr; Previous</Link> : null}
+          {page > 1 ? <Link href={pagerHref(page - 1)}>&larr; {t.common.previous}</Link> : null}
           <span className="muted">
-            Page {page} of {totalPages} ({result.total} records)
+            {t.common.pageInfo(page, totalPages, result.total)}
           </span>
-          {page < totalPages ? <Link href={pagerHref(page + 1)}>Next &rarr;</Link> : null}
+          {page < totalPages ? <Link href={pagerHref(page + 1)}>{t.common.next} &rarr;</Link> : null}
         </div>
       ) : null}
     </div>

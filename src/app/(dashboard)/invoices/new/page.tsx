@@ -5,6 +5,7 @@ import { requirePageAdmin } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
 import { toDateInputValue } from "@/lib/format";
 import { InvoiceEditor } from "@/components/invoice-editor";
+import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function NewInvoicePage({
   searchParams,
@@ -12,6 +13,7 @@ export default async function NewInvoicePage({
   searchParams: Promise<{ serviceRecordId?: string }>;
 }) {
   await requirePageAdmin();
+  const t = await getDictionary();
   const { serviceRecordId } = await searchParams;
   const sr = serviceRecordId ? await getServiceRecord(serviceRecordId) : null;
   if (serviceRecordId && !sr) notFound();
@@ -41,8 +43,8 @@ export default async function NewInvoicePage({
 
   return (
     <div>
-      <p className="muted"><Link href="/invoices">&larr; Back to Invoices</Link></p>
-      <h1>New Invoice</h1>
+      <p className="muted"><Link href="/invoices">{t.invoices.back}</Link></p>
+      <h1>{t.invoices.newTitle}</h1>
       <InvoiceEditor initial={initial} />
     </div>
   );

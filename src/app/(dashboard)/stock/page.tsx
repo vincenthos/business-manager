@@ -3,6 +3,7 @@ import { Role } from "@prisma/client";
 import { requirePageUser } from "@/lib/auth";
 import { listStockItems } from "@/services/stock.service";
 import { StockManager } from "@/components/stock-manager";
+import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function StockPage({
   searchParams,
@@ -10,6 +11,7 @@ export default async function StockPage({
   searchParams: Promise<{ page?: string; q?: string }>;
 }) {
   const user = await requirePageUser();
+  const t = await getDictionary();
   const params = await searchParams;
   const page = Math.max(1, Math.trunc(Number(params.page)) || 1);
   const q = params.q?.trim() || undefined;
@@ -34,22 +36,22 @@ export default async function StockPage({
 
   return (
     <div>
-      <h1>Stock Inventory</h1>
+      <h1>{t.stock.title}</h1>
       <form method="GET" className="row" style={{ marginBottom: "1rem" }}>
         <label>
-          <span className="muted">Search </span>
-          <input type="search" name="q" defaultValue={q ?? ""} placeholder="Name or category" />
+          <span className="muted">{t.stock.searchLabel} </span>
+          <input type="search" name="q" defaultValue={q ?? ""} placeholder={t.stock.searchPlaceholder} />
         </label>
-        <button type="submit">Search</button>
+        <button type="submit">{t.common.search}</button>
       </form>
       <StockManager initialItems={rows} isAdmin={user.role === Role.ADMIN} />
       {totalPages > 1 ? (
         <div className="row" style={{ marginTop: "0.75rem" }}>
-          {page > 1 ? <Link href={pagerHref(page - 1)}>&larr; Previous</Link> : null}
+          {page > 1 ? <Link href={pagerHref(page - 1)}>&larr; {t.common.previous}</Link> : null}
           <span className="muted">
-            Page {page} of {totalPages} ({result.total} items)
+            {t.common.pageInfo(page, totalPages, result.total)}
           </span>
-          {page < totalPages ? <Link href={pagerHref(page + 1)}>Next &rarr;</Link> : null}
+          {page < totalPages ? <Link href={pagerHref(page + 1)}>{t.common.next} &rarr;</Link> : null}
         </div>
       ) : null}
     </div>

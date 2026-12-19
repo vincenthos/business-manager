@@ -9,6 +9,7 @@ import {
   updateStockAction,
 } from "@/lib/actions/stock.actions";
 import { formatRupiah } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/context";
 
 export interface StockRow {
   id: string;
@@ -21,6 +22,7 @@ export interface StockRow {
 
 export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow[]; isAdmin: boolean }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState("General");
@@ -63,7 +65,7 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
       : await createStockAction(payload);
     setBusy(false);
     if (!res.ok) {
-      setError(res.error || "Save failed.");
+      setError(res.error || t.stock.saveFailed);
       return;
     }
     resetForm();
@@ -75,18 +77,18 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
     setBusy(true);
     const res = await adjustStockAction({ stockItemId: id, delta, note: "Quick adjust" });
     setBusy(false);
-    if (!res.ok) setError(res.error || "Adjustment failed.");
+    if (!res.ok) setError(res.error || t.stock.adjustFailed);
     else router.refresh();
   }
 
   async function handleBulkDelete() {
     if (selected.size === 0) return;
-    if (!confirm(`Delete ${selected.size} selected item(s)?`)) return;
+    if (!confirm(t.stock.deleteConfirm(selected.size))) return;
     setError("");
     setBusy(true);
     const res = await deleteStockAction(Array.from(selected));
     setBusy(false);
-    if (!res.ok) setError(res.error || "Delete failed.");
+    if (!res.ok) setError(res.error || t.stock.deleteFailed);
     else {
       setSelected(new Set());
       router.refresh();
@@ -107,47 +109,47 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
       {error ? <p className="error" role="alert">{error}</p> : null}
 
       <section className="section">
-        <h2 style={{ marginTop: 0 }}>{editingId ? "Edit Stock Item" : "Add Stock Item"}</h2>
+        <h2 style={{ marginTop: 0 }}>{editingId ? t.stock.editTitle : t.stock.addTitle}</h2>
         <form id="stock-item-form" onSubmit={onSubmit} className="row">
-          <input placeholder="Item name" value={name} onChange={(e) => setName(e.target.value)} required />
-          <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)} required />
-          <input type="number" min="0" placeholder="Qty" value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
-          <input type="number" min="0" step="0.01" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
-          <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
-          <button type="submit" className="btn-primary" disabled={busy}>{editingId ? "Update" : "Add"}</button>
-          {editingId ? <button type="button" onClick={resetForm}>Cancel</button> : null}
+          <input placeholder={t.stock.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required />
+          <input placeholder={t.stock.categoryPlaceholder} value={category} onChange={(e) => setCategory(e.target.value)} required />
+          <input type="number" min="0" placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
+          <input type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
+          <input placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.stock.update : t.stock.add}</button>
+          {editingId ? <button type="button" onClick={resetForm}>{t.stock.cancel}</button> : null}
         </form>
       </section>
 
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
-          <h2 style={{ margin: 0 }}>Inventory ({initialItems.length})</h2>
+          <h2 style={{ margin: 0 }}>{t.stock.inventory(initialItems.length)}</h2>
           {isAdmin ? <button type="button" className="btn-danger" onClick={handleBulkDelete} disabled={busy || selected.size === 0}>
-            Delete Selected ({selected.size})
+            {t.stock.deleteSelected(selected.size)}
           </button> : null}
         </div>
         <table>
           <thead>
             <tr>
               <th style={{ width: 32 }}></th>
-              <th>Name</th>
-              <th>Category</th>
-              <th>Qty</th>
-              <th>Price</th>
-              <th>Description</th>
-              <th>Actions</th>
+              <th>{t.stock.headers.name}</th>
+              <th>{t.stock.headers.category}</th>
+              <th>{t.stock.headers.qty}</th>
+              <th>{t.stock.headers.price}</th>
+              <th>{t.stock.headers.description}</th>
+              <th>{t.stock.headers.actions}</th>
             </tr>
           </thead>
           <tbody>
             {initialItems.length === 0 ? (
-              <tr><td colSpan={7} className="muted">No stock items yet.</td></tr>
+              <tr><td colSpan={7} className="muted">{t.stock.empty}</td></tr>
             ) : (
               initialItems.map((item) => (
                 <tr key={item.id}>
                   <td>
                     <input
                       type="checkbox"
-                      aria-label={"Select " + item.name}
+                      aria-label={t.stock.selectItem(item.name)}
                       disabled={!isAdmin}
                       checked={selected.has(item.id)}
                       onChange={() => toggleOne(item.id)}
@@ -159,15 +161,15 @@ export function StockManager({ initialItems, isAdmin }: { initialItems: StockRow
                     <div className="row">
                       <span>{item.quantity}</span>
                       {isAdmin ? <>
-                        <button type="button" aria-label={"Decrease " + item.name} disabled={busy} onClick={() => quickAdjust(item.id, -1)}>-1</button>
-                        <button type="button" aria-label={"Increase " + item.name} disabled={busy} onClick={() => quickAdjust(item.id, 1)}>+1</button>
+                        <button type="button" aria-label={t.stock.decrease(item.name)} disabled={busy} onClick={() => quickAdjust(item.id, -1)}>-1</button>
+                        <button type="button" aria-label={t.stock.increase(item.name)} disabled={busy} onClick={() => quickAdjust(item.id, 1)}>+1</button>
                       </> : null}
                     </div>
                   </td>
-                  <td>{formatRupiah(item.price)}</td>
+                  <td>{formatRupiah(item.price, "IDR", t.locale)}</td>
                   <td>{item.description}</td>
                   <td>
-                    {isAdmin ? <button type="button" disabled={busy} onClick={() => startEdit(item)}>Edit</button> : <span className="muted">Read-only</span>}
+                    {isAdmin ? <button type="button" disabled={busy} onClick={() => startEdit(item)}>Edit</button> : <span className="muted">{t.stock.readOnly}</span>}
                   </td>
                 </tr>
               ))

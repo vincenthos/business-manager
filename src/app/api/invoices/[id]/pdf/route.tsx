@@ -6,6 +6,7 @@ import { logAudit } from "@/lib/audit";
 import { AppError, getErrorMessage, getErrorStatusCode } from "@/lib/errors";
 import { getInvoice } from "@/services/invoice.service";
 import { InvoicePdfDocument } from "@/lib/pdf/invoice-document";
+import { getDictionary } from "@/lib/i18n/locale";
 
 export async function GET(
   _req: NextRequest,
@@ -28,7 +29,8 @@ export async function GET(
       metadata: { invoiceNumber: invoice.invoiceNumber, status: invoice.status },
     });
 
-    const buffer = await renderToBuffer(<InvoicePdfDocument invoice={invoice} />);
+    const dict = await getDictionary();
+    const buffer = await renderToBuffer(<InvoicePdfDocument invoice={invoice} t={dict} />);
     const filename = `${invoice.invoiceNumber.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
 
     return new NextResponse(new Uint8Array(buffer), {

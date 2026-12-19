@@ -10,6 +10,7 @@ import {
   deleteServiceRecordAction,
 } from "@/lib/actions/vehicles.actions";
 import { formatDate } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/context";
 
 export interface VehicleRecordRow {
   id: string;
@@ -25,13 +26,6 @@ export interface VehicleRecordRow {
   createdAt: string;
 }
 
-const STATUS_LABELS: Record<ServiceStatus, string> = {
-  OQ: "On Queue",
-  IP: "In Progress",
-  DN: "Done",
-  PU: "Picked Up",
-};
-
 export function VehiclesManager({
   initialRecords,
   isAdmin,
@@ -40,6 +34,7 @@ export function VehiclesManager({
   isAdmin: boolean;
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [ownerName, setOwnerName] = useState("");
   const [ownerAddress, setOwnerAddress] = useState("");
   const [ownerContact, setOwnerContact] = useState("");
@@ -72,7 +67,7 @@ export function VehiclesManager({
     });
     setBusy(false);
     if (!res.ok) {
-      setError(res.error || "Failed to create record.");
+      setError(res.error || t.vehicles.createFailed);
       return;
     }
     setOwnerName("");
@@ -92,7 +87,7 @@ export function VehiclesManager({
   async function handleBulkStatus() {
     if (visibleSelected.size === 0) return;
     if (!bulkStatus) {
-      setError("Choose a status first.");
+      setError(t.vehicles.chooseStatus);
       return;
     }
     setError("");
@@ -102,7 +97,7 @@ export function VehiclesManager({
       status: bulkStatus,
     });
     setBusy(false);
-    if (!res.ok) setError(res.error || "Bulk update failed.");
+    if (!res.ok) setError(res.error || t.vehicles.bulkFailed);
     else {
       setSelected(new Set());
       router.refresh();
@@ -110,12 +105,12 @@ export function VehiclesManager({
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this service record? Stock used by it will be restored.")) return;
+    if (!confirm(t.vehicles.deleteConfirm)) return;
     setError("");
     setBusy(true);
     const res = await deleteServiceRecordAction(id);
     setBusy(false);
-    if (!res.ok) setError(res.error || "Delete failed.");
+    if (!res.ok) setError(res.error || t.vehicles.deleteFailed);
     else router.refresh();
   }
 
@@ -133,39 +128,39 @@ export function VehiclesManager({
       {error ? <p className="error" role="alert">{error}</p> : null}
 
       <section className="section">
-        <h2 style={{ marginTop: 0 }}>New Service Record</h2>
+        <h2 style={{ marginTop: 0 }}>{t.vehicles.newRecord}</h2>
         <form onSubmit={onCreate} style={{ display: "grid", gap: "0.5rem" }}>
           <div className="row">
-            <input placeholder="Owner name *" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
-            <input placeholder="Contact / phone" value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
-            <input placeholder="Address" value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+            <input placeholder={t.vehicles.ownerName} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+            <input placeholder={t.vehicles.contact} value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
+            <input placeholder={t.vehicles.address} value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           </div>
           <div className="row">
-            <input placeholder="Plate *" value={plate} onChange={(e) => setPlate(e.target.value)} required />
-            <input placeholder="Brand" value={brand} onChange={(e) => setBrand(e.target.value)} />
-            <input placeholder="Type / model" value={type} onChange={(e) => setType(e.target.value)} />
-            <input placeholder="Color" value={color} onChange={(e) => setColor(e.target.value)} />
+            <input placeholder={t.vehicles.plate} value={plate} onChange={(e) => setPlate(e.target.value)} required />
+            <input placeholder={t.vehicles.brand} value={brand} onChange={(e) => setBrand(e.target.value)} />
+            <input placeholder={t.vehicles.vehicleType} value={type} onChange={(e) => setType(e.target.value)} />
+            <input placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
           </div>
           <div className="row">
-            <textarea placeholder="Customer concern" value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} style={{ flex: 1 }} />
-            <button type="submit" className="btn-primary" disabled={busy}>Create Record</button>
+            <textarea placeholder={t.vehicles.concern} value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} style={{ flex: 1 }} />
+            <button type="submit" className="btn-primary" disabled={busy}>{t.vehicles.createRecord}</button>
           </div>
         </form>
       </section>
 
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
-          <h2 style={{ margin: 0 }}>Service Records ({initialRecords.length})</h2>
+          <h2 style={{ margin: 0 }}>{t.vehicles.listTitle(initialRecords.length)}</h2>
           {isAdmin ? (
           <div className="row">
-            <select aria-label="Bulk status" value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as ServiceStatus)}>
-              <option value="" disabled>Select status…</option>
+            <select aria-label={t.vehicles.statusFilter} value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as ServiceStatus)}>
+              <option value="" disabled>{t.vehicles.selectStatus}</option>
               {Object.values(ServiceStatus).map((s) => (
-                <option key={s} value={s}>{STATUS_LABELS[s]} ({s})</option>
+                <option key={s} value={s}>{t.status.service[s]} ({s})</option>
               ))}
             </select>
             <button type="button" onClick={handleBulkStatus} disabled={busy || visibleSelected.size === 0}>
-              Set Status ({visibleSelected.size})
+              {t.vehicles.setStatus(visibleSelected.size)}
             </button>
           </div>
           ) : null}
@@ -174,40 +169,40 @@ export function VehiclesManager({
           <thead>
             <tr>
               <th style={{ width: 32 }}></th>
-              <th>Date</th>
-              <th>Plate</th>
-              <th>Vehicle</th>
-              <th>Owner</th>
-              <th>Status</th>
-              <th>Concern</th>
-              <th>Timeline</th>
-              <th>Actions</th>
+              <th>{t.vehicles.headers.date}</th>
+              <th>{t.vehicles.headers.plate}</th>
+              <th>{t.vehicles.headers.vehicle}</th>
+              <th>{t.vehicles.headers.owner}</th>
+              <th>{t.vehicles.headers.status}</th>
+              <th>{t.vehicles.headers.concern}</th>
+              <th>{t.vehicles.headers.timeline}</th>
+              <th>{t.vehicles.headers.actions}</th>
             </tr>
           </thead>
           <tbody>
             {initialRecords.length === 0 ? (
-              <tr><td colSpan={9} className="muted">No service records yet.</td></tr>
+              <tr><td colSpan={9} className="muted">{t.vehicles.empty}</td></tr>
             ) : (
               initialRecords.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    <input type="checkbox" aria-label={"Select record " + r.plate} disabled={!isAdmin} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
+                    <input type="checkbox" aria-label={t.vehicles.selectRecord(r.plate)} disabled={!isAdmin} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
                   </td>
-                  <td>{formatDate(r.createdAt)}</td>
+                  <td>{formatDate(r.createdAt, undefined, t.locale)}</td>
                   <td><strong>{r.plate}</strong></td>
                   <td>{[r.brand, r.type, r.color].filter(Boolean).join(" ")}</td>
                   <td>
                     {r.ownerName}
                     {r.ownerContact ? <div className="muted">{r.ownerContact}</div> : null}
                   </td>
-                  <td><span className={`badge badge-${r.status.toLowerCase()}`}>{STATUS_LABELS[r.status]} ({r.status})</span></td>
+                  <td><span className={`badge badge-${r.status.toLowerCase()}`}>{t.status.service[r.status]} ({r.status})</span></td>
                   <td>{r.concern}</td>
                   <td>{r.timelineCount}</td>
                   <td>
                     <div className="row">
-                      <Link href={`/vehicles/${r.id}`}>Open</Link>
-                      {isAdmin ? <Link href={`/invoices/new?serviceRecordId=${r.id}`}>Invoice</Link> : null}
-                      {isAdmin ? <button type="button" className="btn-danger" disabled={busy} onClick={() => handleDelete(r.id)}>Delete</button> : null}
+                      <Link href={`/vehicles/${r.id}`}>{t.vehicles.open}</Link>
+                      {isAdmin ? <Link href={`/invoices/new?serviceRecordId=${r.id}`}>{t.vehicles.invoice}</Link> : null}
+                      {isAdmin ? <button type="button" className="btn-danger" disabled={busy} onClick={() => handleDelete(r.id)}>{t.vehicles.delete}</button> : null}
                     </div>
                   </td>
                 </tr>

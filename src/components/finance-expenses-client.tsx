@@ -4,6 +4,7 @@ import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createExpenseAction, deleteExpenseAction } from "@/lib/actions/finance.actions";
 import { formatDate, formatRupiah, toDateInputValue } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/context";
 
 export interface ExpenseRow {
   id: string;
@@ -15,6 +16,7 @@ export interface ExpenseRow {
 
 export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expenses: ExpenseRow[]; defaultExpenseDate?: string }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [date, setDate] = useState(defaultExpenseDate ?? toDateInputValue(new Date()));
   const [category, setCategory] = useState("Operations");
   const [description, setDescription] = useState("");
@@ -29,7 +31,7 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
     const res = await createExpenseAction({ date, category, description, amount });
     setBusy(false);
     if (!res.ok) {
-      setError(res.error || "Failed to add expense.");
+      setError(res.error || t.finance.addFailed);
       return;
     }
     setDescription("");
@@ -38,47 +40,47 @@ export function FinanceExpensesClient({ expenses, defaultExpenseDate }: { expens
   }
 
   async function onDelete(id: string) {
-    if (!confirm("Delete this expense?")) return;
+    if (!confirm(t.finance.deleteConfirm)) return;
     setError("");
     setBusy(true);
     const res = await deleteExpenseAction(id);
     setBusy(false);
-    if (!res.ok) setError(res.error || "Delete failed.");
+    if (!res.ok) setError(res.error || t.finance.deleteFailed);
     else router.refresh();
   }
 
   return (
     <section className="section">
-      <h2 style={{ marginTop: 0 }}>Expenses</h2>
+      <h2 style={{ marginTop: 0 }}>{t.finance.expensesTitle}</h2>
       {error ? <p className="error" role="alert">{error}</p> : null}
       <form onSubmit={onSubmit} className="row" style={{ marginBottom: "0.75rem" }}>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-        <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)} required />
-        <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 180 }} />
-        <input type="number" min="0.01" step="0.01" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} required style={{ width: 130 }} />
-        <button type="submit" className="btn-primary" disabled={busy}>Add Expense</button>
+        <input placeholder={t.finance.categoryPlaceholder} value={category} onChange={(e) => setCategory(e.target.value)} required />
+        <input placeholder={t.finance.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 180 }} />
+        <input type="number" min="0.01" step="0.01" placeholder={t.finance.amountPlaceholder} value={amount} onChange={(e) => setAmount(e.target.value)} required style={{ width: 130 }} />
+        <button type="submit" className="btn-primary" disabled={busy}>{t.finance.addExpense}</button>
       </form>
       <table>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Category</th>
-            <th>Description</th>
-            <th>Amount</th>
-            <th>Actions</th>
+            <th>{t.finance.expenseHeaders.date}</th>
+            <th>{t.finance.expenseHeaders.category}</th>
+            <th>{t.finance.expenseHeaders.description}</th>
+            <th>{t.finance.expenseHeaders.amount}</th>
+            <th>{t.finance.expenseHeaders.actions}</th>
           </tr>
         </thead>
         <tbody>
           {expenses.length === 0 ? (
-            <tr><td colSpan={5} className="muted">No expenses in this period.</td></tr>
+            <tr><td colSpan={5} className="muted">{t.finance.emptyExpenses}</td></tr>
           ) : (
             expenses.map((e) => (
               <tr key={e.id}>
-                <td>{formatDate(e.date)}</td>
+                <td>{formatDate(e.date, undefined, t.locale)}</td>
                 <td>{e.category}</td>
                 <td>{e.description}</td>
-                <td>{formatRupiah(e.amount)}</td>
-                <td><button type="button" className="btn-danger" disabled={busy} onClick={() => onDelete(e.id)}>Delete</button></td>
+                <td>{formatRupiah(e.amount, "IDR", t.locale)}</td>
+                <td><button type="button" className="btn-danger" disabled={busy} onClick={() => onDelete(e.id)}>{t.finance.delete}</button></td>
               </tr>
             ))
           )}

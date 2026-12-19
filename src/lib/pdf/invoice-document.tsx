@@ -1,6 +1,8 @@
 import React from "react";
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { formatDate, formatRupiah } from "@/lib/format";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 
 const styles = StyleSheet.create({
   page: { padding: 32, fontSize: 10, fontFamily: "Helvetica", color: "#111827" },
@@ -52,7 +54,7 @@ export interface InvoicePdfData {
   }>;
 }
 
-export function InvoicePdfDocument({ invoice }: { invoice: InvoicePdfData }) {
+export function InvoicePdfDocument({ invoice, t = dictionaries.en }: { invoice: InvoicePdfData; t?: Dictionary }) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -61,73 +63,73 @@ export function InvoicePdfDocument({ invoice }: { invoice: InvoicePdfData }) {
             <Text style={styles.shopName}>{invoice.shopName}</Text>
             {invoice.shopStreet ? <Text>{invoice.shopStreet}</Text> : null}
             {invoice.shopCity ? <Text>{invoice.shopCity}</Text> : null}
-            {invoice.shopPhone ? <Text>Tel: {invoice.shopPhone}</Text> : null}
+            {invoice.shopPhone ? <Text>{t.pdf.telLabel} {invoice.shopPhone}</Text> : null}
           </View>
           <View>
-            <Text style={styles.title}>INVOICE</Text>
+            <Text style={styles.title}>{t.pdf.invoice}</Text>
             <Text style={styles.meta}>{invoice.invoiceNumber}</Text>
-            <Text style={styles.meta}>Date: {formatDate(invoice.date)}</Text>
-            <Text style={styles.meta}>Status: {invoice.status}</Text>
+            <Text style={styles.meta}>{t.pdf.dateLabel} {formatDate(invoice.date, undefined, t.locale)}</Text>
+            <Text style={styles.meta}>{t.pdf.statusLabel} {t.status.invoice[invoice.status as keyof typeof t.status.invoice] ?? invoice.status}</Text>
           </View>
         </View>
 
         <View style={styles.grid}>
           <View style={styles.box}>
-            <Text style={styles.label}>Customer</Text>
+            <Text style={styles.label}>{t.pdf.customer}</Text>
             <Text>{invoice.customerName}</Text>
             {invoice.customerAddress ? <Text>{invoice.customerAddress}</Text> : null}
             {invoice.customerContact ? <Text>{invoice.customerContact}</Text> : null}
           </View>
           <View style={styles.box}>
-            <Text style={styles.label}>Vehicle</Text>
+            <Text style={styles.label}>{t.pdf.vehicle}</Text>
             <Text>{invoice.vehiclePlate || "-"}</Text>
             <Text>{[invoice.vehicleBrand, invoice.vehicleType].filter(Boolean).join(" ")}</Text>
-            {invoice.vehicleColor ? <Text>Color: {invoice.vehicleColor}</Text> : null}
+            {invoice.vehicleColor ? <Text>{t.pdf.colorLabel} {invoice.vehicleColor}</Text> : null}
           </View>
         </View>
 
         <View style={styles.tableHeader}>
-          <Text style={styles.colDesc}>Description</Text>
-          <Text style={styles.colQty}>Qty</Text>
-          <Text style={styles.colPrice}>Unit Price</Text>
-          <Text style={styles.colTotal}>Total</Text>
+          <Text style={styles.colDesc}>{t.pdf.headers.description}</Text>
+          <Text style={styles.colQty}>{t.pdf.headers.qty}</Text>
+          <Text style={styles.colPrice}>{t.pdf.headers.unitPrice}</Text>
+          <Text style={styles.colTotal}>{t.pdf.headers.total}</Text>
         </View>
 
         {invoice.items.map((item) => (
           <View key={item.id} style={styles.tableRow}>
             <Text style={styles.colDesc}>{item.description}</Text>
             <Text style={styles.colQty}>{item.quantity}</Text>
-            <Text style={styles.colPrice}>{formatRupiah(item.unitPrice)}</Text>
-            <Text style={styles.colTotal}>{formatRupiah(item.total)}</Text>
+            <Text style={styles.colPrice}>{formatRupiah(item.unitPrice, "IDR", t.locale)}</Text>
+            <Text style={styles.colTotal}>{formatRupiah(item.total, "IDR", t.locale)}</Text>
           </View>
         ))}
 
         <View style={styles.totals}>
           <View style={styles.totalRow}>
-            <Text>Subtotal</Text>
-            <Text>{formatRupiah(invoice.subtotal)}</Text>
+            <Text>{t.pdf.subtotal}</Text>
+            <Text>{formatRupiah(invoice.subtotal, "IDR", t.locale)}</Text>
           </View>
           {Number(invoice.discount) > 0 ? (
             <View style={styles.totalRow}>
-              <Text>Discount</Text>
-              <Text>-{formatRupiah(invoice.discount)}</Text>
+              <Text>{t.pdf.discount}</Text>
+              <Text>-{formatRupiah(invoice.discount, "IDR", t.locale)}</Text>
             </View>
           ) : null}
           {Number(invoice.tax) > 0 ? (
             <View style={styles.totalRow}>
-              <Text>Tax</Text>
-              <Text>{formatRupiah(invoice.tax)}</Text>
+              <Text>{t.pdf.tax}</Text>
+              <Text>{formatRupiah(invoice.tax, "IDR", t.locale)}</Text>
             </View>
           ) : null}
           <View style={styles.grandTotal}>
-            <Text>Total</Text>
-            <Text>{formatRupiah(invoice.total)}</Text>
+            <Text>{t.pdf.total}</Text>
+            <Text>{formatRupiah(invoice.total, "IDR", t.locale)}</Text>
           </View>
         </View>
 
         {invoice.notes ? (
           <View style={styles.notes}>
-            <Text style={styles.label}>Notes</Text>
+            <Text style={styles.label}>{t.pdf.notes}</Text>
             <Text>{invoice.notes}</Text>
           </View>
         ) : null}

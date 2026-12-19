@@ -9,6 +9,7 @@ import {
   updateShopSettingsAction,
 } from "@/lib/actions/admin.actions";
 import { formatDateTime } from "@/lib/format";
+import { useLocale } from "@/lib/i18n/context";
 
 export interface AdminUserRow {
   id: string;
@@ -51,6 +52,7 @@ export function AdminPanelClient({
   auditLogs: AuditRow[];
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>(Role.USER);
@@ -69,26 +71,26 @@ export function AdminPanelClient({
     const res = await createUserAction({ username, password, role });
     setBusy(false);
     if (!res.ok) {
-      setError(res.error || "Failed to create user.");
+      setError(res.error || t.admin.createFailed);
       return;
     }
     setUsername("");
     setPassword("");
     setRole(Role.USER);
-    setMessage("User created.");
+    setMessage(t.admin.userCreated);
     router.refresh();
   }
 
   async function onDeleteUser(id: string) {
-    if (!confirm("Delete this user?")) return;
+    if (!confirm(t.admin.deleteUserConfirm)) return;
     setError("");
     setMessage("");
     setBusy(true);
     const res = await deleteUserAction(id);
     setBusy(false);
-    if (!res.ok) setError(res.error || "Failed to delete user.");
+    if (!res.ok) setError(res.error || t.admin.deleteFailed);
     else {
-      setMessage("User deleted.");
+      setMessage(t.admin.userDeleted);
       router.refresh();
     }
   }
@@ -100,9 +102,9 @@ export function AdminPanelClient({
     setBusy(true);
     const res = await updateShopSettingsAction({ ...shop, laborCostPerMin: Number(laborCostStr) || 0, itemMarkupPct: Number(markupStr) || 0 });
     setBusy(false);
-    if (!res.ok) setError(res.error || "Failed to save settings.");
+    if (!res.ok) setError(res.error || t.admin.settingsFailed);
     else {
-      setMessage("Shop settings saved.");
+      setMessage(t.admin.settingsSaved);
       router.refresh();
     }
   }
@@ -113,34 +115,34 @@ export function AdminPanelClient({
       {message ? <p role="status" className="success">{message}</p> : null}
 
       <section className="section">
-        <h2 style={{ marginTop: 0 }}>Users</h2>
+        <h2 style={{ margin: 0 }}>{t.admin.users}</h2>
         <form onSubmit={onCreateUser} className="row" style={{ marginBottom: "0.75rem" }}>
-          <input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
-          <input type="password" placeholder="Password (min 8 chars)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+          <input placeholder={t.admin.usernamePlaceholder} value={username} onChange={(e) => setUsername(e.target.value)} required />
+          <input type="password" placeholder={t.admin.passwordPlaceholder} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
           <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
             <option value={Role.USER}>USER</option>
             <option value={Role.ADMIN}>ADMIN</option>
           </select>
-          <button type="submit" className="btn-primary" disabled={busy}>Add User</button>
+          <button type="submit" className="btn-primary" disabled={busy}>{t.admin.addUser}</button>
         </form>
         <table>
           <thead>
             <tr>
-              <th>Username</th>
-              <th>Role</th>
-              <th>Created</th>
-              <th>Actions</th>
+              <th>{t.admin.headers.username}</th>
+              <th>{t.admin.headers.role}</th>
+              <th>{t.admin.headers.created}</th>
+              <th>{t.admin.headers.actions}</th>
             </tr>
           </thead>
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
-                <td>{u.username} {u.id === currentUserId ? <span className="muted">(you)</span> : null}</td>
-                <td><span className={`badge badge-${u.role.toLowerCase()}`}>{u.role}</span></td>
-                <td>{formatDateTime(u.createdAt)}</td>
+                <td>{u.username} {u.id === currentUserId ? <span className="muted">{t.admin.you}</span> : null}</td>
+                <td><span className={`badge badge-${u.role.toLowerCase()}`}>{t.status.role[u.role]}</span></td>
+                <td>{formatDateTime(u.createdAt, undefined, t.locale)}</td>
                 <td>
                   <button type="button" className="btn-danger" disabled={busy || u.id === currentUserId} onClick={() => onDeleteUser(u.id)}>
-                    Delete
+                    {t.admin.delete}
                   </button>
                 </td>
               </tr>
@@ -150,46 +152,46 @@ export function AdminPanelClient({
       </section>
 
       <section className="section">
-        <h2 style={{ marginTop: 0 }}>Shop &amp; Finance Settings</h2>
+        <h2 style={{ marginTop: 0 }}>{t.admin.settingsTitle}</h2>
         <form onSubmit={onSaveSettings} style={{ display: "grid", gap: "0.5rem" }}>
           <div className="row">
-            <input placeholder="Shop name" value={shop.name} onChange={(e) => setShop({ ...shop, name: e.target.value })} required />
-            <input placeholder="Phone" value={shop.phone} onChange={(e) => setShop({ ...shop, phone: e.target.value })} />
-            <input placeholder="City" value={shop.city} onChange={(e) => setShop({ ...shop, city: e.target.value })} />
-            <input placeholder="Street" value={shop.street} onChange={(e) => setShop({ ...shop, street: e.target.value })} style={{ flex: 1, minWidth: 180 }} />
+            <input placeholder={t.admin.shopNamePlaceholder} value={shop.name} onChange={(e) => setShop({ ...shop, name: e.target.value })} required />
+            <input placeholder={t.admin.phonePlaceholder} value={shop.phone} onChange={(e) => setShop({ ...shop, phone: e.target.value })} />
+            <input placeholder={t.admin.cityPlaceholder} value={shop.city} onChange={(e) => setShop({ ...shop, city: e.target.value })} />
+            <input placeholder={t.admin.streetPlaceholder} value={shop.street} onChange={(e) => setShop({ ...shop, street: e.target.value })} style={{ flex: 1, minWidth: 180 }} />
           </div>
           <div className="row">
-            <label>Invoice Prefix: <input value={shop.invoicePrefix} onChange={(e) => setShop({ ...shop, invoicePrefix: e.target.value })} style={{ width: 90 }} /></label>
-            <label>Labor Cost/Min: <input type="number" min="0" step="0.01" value={laborCostStr} onChange={(e) => setLaborCostStr(e.target.value)} style={{ width: 120 }} /></label>
-            <label>Item Markup %: <input type="number" min="0" step="0.01" value={markupStr} onChange={(e) => setMarkupStr(e.target.value)} style={{ width: 100 }} /></label>
-            <label>Timezone: <input value={shop.timezone} onChange={(e) => setShop({ ...shop, timezone: e.target.value })} style={{ width: 150 }} /></label>
-            <label>Currency: <input value={shop.currency} onChange={(e) => setShop({ ...shop, currency: e.target.value })} style={{ width: 75 }} /></label>
+            <label>{t.admin.invoicePrefix} <input value={shop.invoicePrefix} onChange={(e) => setShop({ ...shop, invoicePrefix: e.target.value })} style={{ width: 90 }} /></label>
+            <label>{t.admin.laborCostPerMin} <input type="number" min="0" step="0.01" value={laborCostStr} onChange={(e) => setLaborCostStr(e.target.value)} style={{ width: 120 }} /></label>
+            <label>{t.admin.itemMarkup} <input type="number" min="0" step="0.01" value={markupStr} onChange={(e) => setMarkupStr(e.target.value)} style={{ width: 100 }} /></label>
+            <label>{t.admin.timezone} <input value={shop.timezone} onChange={(e) => setShop({ ...shop, timezone: e.target.value })} style={{ width: 150 }} /></label>
+            <label>{t.admin.currency} <input value={shop.currency} onChange={(e) => setShop({ ...shop, currency: e.target.value })} style={{ width: 75 }} /></label>
           </div>
           <div>
-            <button type="submit" className="btn-primary" disabled={busy}>Save Settings</button>
+            <button type="submit" className="btn-primary" disabled={busy}>{t.admin.saveSettings}</button>
           </div>
         </form>
       </section>
 
       <section className="section">
-        <h2 style={{ marginTop: 0 }}>Recent Audit Logs</h2>
+        <h2 style={{ marginTop: 0 }}>{t.admin.auditTitle}</h2>
         <table>
           <thead>
             <tr>
-              <th>Time</th>
-              <th>Action</th>
-              <th>User</th>
-              <th>Entity</th>
-              <th>IP</th>
+              <th>{t.admin.auditHeaders.time}</th>
+              <th>{t.admin.auditHeaders.action}</th>
+              <th>{t.admin.auditHeaders.user}</th>
+              <th>{t.admin.auditHeaders.entity}</th>
+              <th>{t.admin.auditHeaders.ip}</th>
             </tr>
           </thead>
           <tbody>
             {auditLogs.length === 0 ? (
-              <tr><td colSpan={5} className="muted">No audit events recorded yet.</td></tr>
+              <tr><td colSpan={5} className="muted">{t.admin.emptyAudit}</td></tr>
             ) : (
               auditLogs.map((l) => (
                 <tr key={l.id}>
-                  <td>{formatDateTime(l.createdAt)}</td>
+                  <td>{formatDateTime(l.createdAt, undefined, t.locale)}</td>
                   <td>{l.action}</td>
                   <td>{l.username || "-"}</td>
                   <td>{[l.entityType, l.entityId].filter(Boolean).join(": ") || "-"}</td>

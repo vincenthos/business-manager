@@ -1,19 +1,22 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/context";
+
 export default function DashboardError({
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t } = useLocale();
   return (
     <div>
-      <h1>Something went wrong</h1>
+      <h1>{t.system.errorTitle}</h1>
       <p className="error" role="alert">
-        This page could not be loaded. Your data has not been changed.
+        {t.system.errorDesc}
       </p>
       <button type="button" onClick={() => reset()}>
-        Try again
+        {t.system.tryAgain}
       </button>
     </div>
   );

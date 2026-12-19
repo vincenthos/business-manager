@@ -5,6 +5,7 @@ import { requirePageAdmin } from "@/lib/auth";
 import { getInvoice } from "@/services/invoice.service";
 import { toDateInputValue } from "@/lib/format";
 import { InvoiceEditor } from "@/components/invoice-editor";
+import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function EditInvoicePage({
   params,
@@ -12,6 +13,7 @@ export default async function EditInvoicePage({
   params: Promise<{ id: string }>;
 }) {
   await requirePageAdmin();
+  const t = await getDictionary();
   const { id } = await params;
   const invoice = await getInvoice(id);
   if (!invoice) notFound();
@@ -19,8 +21,8 @@ export default async function EditInvoicePage({
 
   return (
     <div>
-      <p className="muted"><Link href={`/invoices/${invoice.id}`}>&larr; Back to Invoice</Link></p>
-      <h1>Edit Draft {invoice.invoiceNumber}</h1>
+      <p className="muted"><Link href={`/invoices/${invoice.id}`}>{t.invoices.backToInvoice}</Link></p>
+      <h1>{t.invoices.editTitle(invoice.invoiceNumber)}</h1>
       <InvoiceEditor
         key={invoice.id}
         initial={{

@@ -1,20 +1,20 @@
 import { DEFAULT_TIMEZONE, toShopDateInputValue } from "@/lib/shop-time";
 
-const DEFAULT_LOCALE = "id-ID";
 const DEFAULT_CURRENCY = "IDR";
 
 export { DEFAULT_TIMEZONE };
 
 export function formatRupiah(
   amount: number | string | { toString(): string },
-  currency: string = DEFAULT_CURRENCY
+  currency: string = DEFAULT_CURRENCY,
+  locale: string = "en-US"
 ): string {
   const num = Number(amount);
   if (!Number.isFinite(num)) {
     // Never silently render Rp0 for bad data — surface the bug loudly.
     throw new Error(`formatRupiah received a non-finite amount: ${String(amount)}`);
   }
-  return new Intl.NumberFormat(DEFAULT_LOCALE, {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     minimumFractionDigits: 0,
@@ -22,19 +22,27 @@ export function formatRupiah(
   }).format(num);
 }
 
-export function formatDate(date: Date | string, timeZone: string = DEFAULT_TIMEZONE): string {
+export function formatDate(
+  date: Date | string,
+  timeZone: string = DEFAULT_TIMEZONE,
+  locale: string = "en-US"
+): string {
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "-";
-  return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeZone,
   }).format(d);
 }
 
-export function formatDateTime(date: Date | string, timeZone: string = DEFAULT_TIMEZONE): string {
+export function formatDateTime(
+  date: Date | string,
+  timeZone: string = DEFAULT_TIMEZONE,
+  locale: string = "en-US"
+): string {
   const d = typeof date === "string" ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return "-";
-  return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone,

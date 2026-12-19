@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "@/lib/i18n/context";
 
 export function LogoutButton() {
   const router = useRouter();
+  const { t } = useLocale();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -14,13 +16,13 @@ export function LogoutButton() {
     try {
       const res = await fetch("/api/auth/logout", { method: "POST" });
       if (!res.ok) {
-        setError("Logout failed. Please try again.");
+        setError(t.logout.failed);
         return;
       }
       router.push("/login");
       router.refresh();
     } catch {
-      setError("Logout failed. Check your connection and try again.");
+      setError(t.logout.failedNetwork);
     } finally {
       setBusy(false);
     }
@@ -30,7 +32,7 @@ export function LogoutButton() {
     <span className="row">
       {error ? <span className="error" role="alert">{error}</span> : null}
       <button type="button" disabled={busy} onClick={handleLogout}>
-        {busy ? "Logging out..." : "Logout"}
+        {busy ? t.logout.loggingOut : t.logout.logout}
       </button>
     </span>
   );

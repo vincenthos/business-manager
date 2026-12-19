@@ -2,9 +2,11 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "@/lib/i18n/context";
 
 export function LoginForm() {
   const router = useRouter();
+  const { t } = useLocale();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,13 +24,13 @@ export function LoginForm() {
       });
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (!res.ok) {
-        setError(data?.error || (res.status >= 500 ? "Server error. Please try again." : "Login failed."));
+        setError(data?.error || (res.status >= 500 ? t.login.serverError : t.login.loginFailed));
         return;
       }
       router.push("/");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError(t.login.networkError);
     } finally {
       setLoading(false);
     }
@@ -38,7 +40,7 @@ export function LoginForm() {
     <form onSubmit={onSubmit} style={{ display: "grid", gap: "0.75rem" }}>
       {error ? <p className="error" role="alert">{error}</p> : null}
       <label style={{ display: "grid", gap: "0.25rem" }}>
-        <span>Username</span>
+        <span>{t.login.username}</span>
         <input
           type="text"
           value={username}
@@ -49,7 +51,7 @@ export function LoginForm() {
         />
       </label>
       <label style={{ display: "grid", gap: "0.25rem" }}>
-        <span>Password</span>
+        <span>{t.login.password}</span>
         <input
           type="password"
           value={password}
@@ -59,7 +61,7 @@ export function LoginForm() {
         />
       </label>
       <button type="submit" className="btn-primary" disabled={loading}>
-        {loading ? "Signing in..." : "Sign In"}
+        {loading ? t.login.signingIn : t.login.signIn}
       </button>
     </form>
   );

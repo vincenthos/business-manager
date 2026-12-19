@@ -6,6 +6,7 @@ import { InvoiceItemType } from "@prisma/client";
 import { saveInvoiceDraftAction } from "@/lib/actions/invoice.actions";
 import { formatRupiah } from "@/lib/format";
 import { calculateInvoiceTotals } from "@/lib/invoice-math";
+import { useLocale } from "@/lib/i18n/context";
 
 interface LineItemInput {
   type: InvoiceItemType;
@@ -68,6 +69,7 @@ const EMPTY_ITEM: Omit<EditorLineItem, "keyId"> = {
 
 export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [date, setDate] = useState(initial.date);
   const [customerName, setCustomerName] = useState(initial.customerName);
   const [customerAddress, setCustomerAddress] = useState(initial.customerAddress);
@@ -134,7 +136,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
     });
     setBusy(false);
     if (!res.ok || !res.data) {
-      setError(res.error || "Failed to save invoice.");
+      setError(res.error || t.invoiceEditor.saveFailed);
       return;
     }
     router.push(`/invoices/${res.data.id}`);
@@ -144,40 +146,40 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
   return (
     <form onSubmit={onSubmit}>
       <section className="section">
-        <h2 style={{ marginTop: 0 }}>Invoice Info</h2>
+        <h2 style={{ marginTop: 0 }}>{t.invoiceEditor.info}</h2>
         <div className="row">
-          <label>Date: <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
+          <label>{t.invoiceEditor.dateLabel} <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
         </div>
       </section>
 
       <section className="section">
-        <h2 style={{ marginTop: 0 }}>Customer &amp; Vehicle</h2>
+        <h2 style={{ marginTop: 0 }}>{t.invoiceEditor.customerVehicle}</h2>
         <div className="row" style={{ marginBottom: "0.5rem" }}>
-          <input placeholder="Customer name *" value={customerName} onChange={(e) => setCustomerName(e.target.value)} required />
-          <input placeholder="Contact" value={customerContact} onChange={(e) => setCustomerContact(e.target.value)} />
-          <input placeholder="Address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <input placeholder={t.invoiceEditor.customerName} value={customerName} onChange={(e) => setCustomerName(e.target.value)} required />
+          <input placeholder={t.invoiceEditor.contact} value={customerContact} onChange={(e) => setCustomerContact(e.target.value)} />
+          <input placeholder={t.invoiceEditor.address} value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
         </div>
         <div className="row">
-          <input placeholder="Plate" value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} />
-          <input placeholder="Brand" value={vehicleBrand} onChange={(e) => setVehicleBrand(e.target.value)} />
-          <input placeholder="Type" value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} />
-          <input placeholder="Color" value={vehicleColor} onChange={(e) => setVehicleColor(e.target.value)} />
+          <input placeholder={t.invoiceEditor.plate} value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} />
+          <input placeholder={t.invoiceEditor.brand} value={vehicleBrand} onChange={(e) => setVehicleBrand(e.target.value)} />
+          <input placeholder={t.invoiceEditor.type} value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} />
+          <input placeholder={t.invoiceEditor.color} value={vehicleColor} onChange={(e) => setVehicleColor(e.target.value)} />
         </div>
       </section>
 
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.5rem" }}>
-          <h2 style={{ margin: 0 }}>Line Items</h2>
-          <button type="button" onClick={addItem} disabled={busy}>+ Add Line Item</button>
+          <h2 style={{ margin: 0 }}>{t.invoiceEditor.lineItems}</h2>
+          <button type="button" onClick={addItem} disabled={busy}>{t.invoiceEditor.addLine}</button>
         </div>
         <table>
           <thead>
             <tr>
-              <th>Type</th>
-              <th>Description</th>
-              <th style={{ width: 80 }}>Qty</th>
-              <th style={{ width: 140 }}>Unit Price</th>
-              <th style={{ width: 130 }}>Line Total</th>
+              <th>{t.invoiceEditor.headers.type}</th>
+              <th>{t.invoiceEditor.headers.description}</th>
+              <th style={{ width: 80 }}>{t.invoiceEditor.headers.qty}</th>
+              <th style={{ width: 140 }}>{t.invoiceEditor.headers.unitPrice}</th>
+              <th style={{ width: 130 }}>{t.invoiceEditor.headers.lineTotal}</th>
               <th style={{ width: 80 }}></th>
             </tr>
           </thead>
@@ -223,9 +225,9 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                     style={{ width: "100%" }}
                   />
                 </td>
-                <td>{formatRupiah(totals.itemTotals[idx] ?? 0)}</td>
+                <td>{formatRupiah(totals.itemTotals[idx] ?? 0, "IDR", t.locale)}</td>
                 <td>
-                  <button type="button" disabled={busy || items.length === 1} onClick={() => removeItem(item.keyId)}>Remove</button>
+                  <button type="button" disabled={busy || items.length === 1} onClick={() => removeItem(item.keyId)}>{t.invoiceEditor.remove}</button>
                 </td>
               </tr>
             ))}
@@ -236,7 +238,7 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
           <textarea
-            placeholder="Notes"
+            placeholder={t.invoiceEditor.notesPlaceholder}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
@@ -244,24 +246,24 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
           />
           <div style={{ display: "grid", gap: "0.4rem", minWidth: 240 }}>
             <div className="row" style={{ justifyContent: "space-between" }}>
-              <span>Subtotal (preview):</span>
-              <strong>{formatRupiah(totals.subtotal)}</strong>
+              <span>{t.invoiceEditor.subtotalPreview}</span>
+              <strong>{formatRupiah(totals.subtotal, "IDR", t.locale)}</strong>
             </div>
             <label className="row" style={{ justifyContent: "space-between" }}>
-              <span>Discount:</span>
+              <span>{t.invoiceEditor.discount}</span>
               <input type="number" min="0" step="0.01" value={discount} onChange={(e) => setDiscount(e.target.value)} style={{ width: 120 }} />
             </label>
             <label className="row" style={{ justifyContent: "space-between" }}>
-              <span>Tax (flat):</span>
+              <span>{t.invoiceEditor.taxFlat}</span>
               <input type="number" min="0" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} style={{ width: 120 }} />
             </label>
             <div className="row" style={{ justifyContent: "space-between" }}>
-              <span>Total (preview):</span>
-              <strong>{formatRupiah(totals.total)}</strong>
+              <span>{t.invoiceEditor.totalPreview}</span>
+              <strong>{formatRupiah(totals.total, "IDR", t.locale)}</strong>
             </div>
             {error ? <p className="error" role="alert" style={{ margin: 0 }}>{error}</p> : null}
             <button type="submit" className="btn-primary" disabled={busy}>
-              {busy ? "Saving..." : initial.id ? "Update Draft" : "Save Draft Invoice"}
+              {busy ? t.invoiceEditor.saving : initial.id ? t.invoiceEditor.updateDraft : t.invoiceEditor.saveDraft}
             </button>
           </div>
         </div>

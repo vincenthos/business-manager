@@ -5,6 +5,7 @@ import { requirePageUser } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
 import { listStockItems } from "@/services/stock.service";
 import { ServiceDetailClient } from "@/components/service-detail-client";
+import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function ServiceRecordDetailPage({
   params,
@@ -12,6 +13,7 @@ export default async function ServiceRecordDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const user = await requirePageUser();
+  const t = await getDictionary();
   const { id } = await params;
   const [record, stock] = await Promise.all([
     getServiceRecord(id),
@@ -24,7 +26,7 @@ export default async function ServiceRecordDetailPage({
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div>
           <p className="muted" style={{ margin: 0 }}>
-            <Link href="/vehicles">&larr; Back to Vehicles</Link>
+            <Link href="/vehicles">{t.vehicleDetail.back}</Link>
           </p>
           <h1 style={{ marginTop: "0.25rem" }}>
             {record.vehicle.plate} &mdash; {record.vehicle.customer.name}
@@ -35,7 +37,7 @@ export default async function ServiceRecordDetailPage({
           </p>
         </div>
         {user.role === Role.ADMIN ? (
-          <Link href={`/invoices/new?serviceRecordId=${record.id}`}>Create Invoice</Link>
+          <Link href={`/invoices/new?serviceRecordId=${record.id}`}>{t.common.createInvoice}</Link>
         ) : null}
       </div>
 

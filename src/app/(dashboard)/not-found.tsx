@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { getDictionary } from "@/lib/i18n/locale";
 
-export default function DashboardNotFound() {
+export default async function DashboardNotFound() {
+  const t = await getDictionary();
   return (
     <div>
-      <h1>Not found</h1>
-      <p className="muted">The page or record you are looking for does not exist.</p>
-      <Link href="/">Back to Dashboard</Link>
+      <h1>{t.system.notFoundTitle}</h1>
+      <p className="muted">{t.system.notFoundDesc}</p>
+      <Link href="/">{t.system.backToDashboard}</Link>
     </div>
   );
 }

@@ -1,9 +1,11 @@
 import { requirePageAdmin } from "@/lib/auth";
 import { getShopSettings, listAuditLogs, listUsers } from "@/services/admin.service";
 import { AdminPanelClient } from "@/components/admin-panel-client";
+import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function AdminPage() {
   const actor = await requirePageAdmin();
+  const t = await getDictionary();
   const [users, settings, logs] = await Promise.all([
     listUsers(),
     getShopSettings(),
@@ -12,7 +14,7 @@ export default async function AdminPage() {
 
   return (
     <div>
-      <h1>Admin Panel</h1>
+      <h1>{t.admin.title}</h1>
       <AdminPanelClient
         key={settings.updatedAt.toISOString()}
         currentUserId={actor.id}

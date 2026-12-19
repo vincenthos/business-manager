@@ -379,6 +379,32 @@ button:disabled, .button-link:disabled {
   color: var(--color-text-muted);
 }
 
+/* Language toggle (EN | ID) */
+.lang-toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.lang-toggle button {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.lang-toggle button.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.shell-header .lang-toggle button.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--color-primary);
+}
+
 /* Login card */
 .login-card {
   max-width: 400px;

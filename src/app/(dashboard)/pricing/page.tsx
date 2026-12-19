@@ -1,0 +1,23 @@
+import { Role } from "@prisma/client";
+import { requirePageUser } from "@/lib/auth";
+import { listStandardPrices } from "@/services/pricing.service";
+import { PricingManager } from "@/components/pricing-manager";
+
+export default async function PricingPage() {
+  const user = await requirePageUser();
+  const prices = await listStandardPrices(user.role === Role.ADMIN);
+  const rows = prices.map((p) => ({
+    id: p.id,
+    name: p.name,
+    price: Number(p.price),
+    description: p.description,
+    active: p.active,
+  }));
+
+  return (
+    <div>
+      <h1>Standard Pricing</h1>
+      <PricingManager initialPrices={rows} isAdmin={user.role === Role.ADMIN} />
+    </div>
+  );
+}

@@ -1,0 +1,39 @@
+import React from "react";
+import { NextRequest, NextResponse } from "next/server";
+import { renderToBuffer } from "@react-pdf/renderer";
+import { requireAdmin } from "@/lib/auth";
+import { AppError } from "@/lib/errors";
+import { getInvoice } from "@/services/invoice.service";
+import { InvoicePdfDocument } from "@/lib/pdf/invoice-document";
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    await requireAdmin();
+    const { id } = await context.params;
+    const invoice = await getInvoice(id);
+    if (!invoice) {
+      return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
+    }
+
+    const buffer = await renderToBuffer(<InvoicePdfDocument invoice={invoice} />);
+    const filename = `${invoice.invoiceNumber.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
+
+    return new NextResponse(new Uint8Array(buffer), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `inline; filename="${filename}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch (err) {
+    if (err instanceof AppError) {
+      return NextResponse.json({ error: err.message }, { status: err.statusCode });
+    }
+    console.error("PDF generation error:", err);
+    return NextResponse.json({ error: "Failed to generate PDF." }, { status: 500 });
+  }
+}

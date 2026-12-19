@@ -1,0 +1,293 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum ServiceStatus {
+  OQ // On Queue
+  IP // In Progress
+  DN // Done
+  PU // Picked Up
+}
+
+enum TimelineEntryType {
+  LABOR
+  PART
+}
+
+enum StockMovementType {
+  RESTOCK
+  SERVICE_USE
+  INVOICE_SALE
+  MANUAL_ADJUST
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PAID
+  VOID
+}
+
+enum InvoiceItemType {
+  LABOR
+  PART
+  SERVICE
+  OTHER
+}
+
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  passwordHash String
+  role         Role       @default(USER)
+  sessions     Session[]
+  auditLogs    AuditLog[]
+  invoices     Invoice[]
+  expenses     Expense[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  count     Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+}
+
+model ShopSettings {
+  id              Int      @id @default(1)
+  name            String   @default("AutoFix Shop")
+  street          String   @default("")
+  city            String   @default("Jakarta")
+  phone           String   @default("")
+  timezone        String   @default("Asia/Jakarta")
+  currency        String   @default("IDR")
+  laborCostPerMin Decimal  @default(0) @db.Decimal(12, 2)
+  itemMarkupPct   Decimal  @default(20) @db.Decimal(5, 2)
+  invoicePrefix   String   @default("INV")
+  updatedAt       DateTime @updatedAt
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  name      String
+  address   String    @default("")
+  contact   String    @default("")
+  vehicles  Vehicle[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Vehicle {
+  id             String          @id @default(cuid())
+  plate          String          @unique
+  brand          String          @default("")
+  type           String          @default("")
+  color          String          @default("")
+  customerId     String
+  customer       Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  serviceRecords ServiceRecord[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([customerId])
+}
+
+model ServiceRecord {
+  id        String          @id @default(cuid())
+  vehicleId String
+  vehicle   Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  status    ServiceStatus   @default(OQ)
+  concern   String          @default("")
+  findings  String          @default("")
+  handled   String          @default("")
+  timeline  TimelineEntry[]
+  invoices  Invoice[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([vehicleId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model TimelineEntry {
+  id              String            @id @default(cuid())
+  serviceRecordId String
+  serviceRecord   ServiceRecord     @relation(fields: [serviceRecordId], references: [id], onDelete: Cascade)
+  type            TimelineEntryType
+  description     String
+  minutes         Int?
+  stockItemId     String?
+  stockItem       StockItem?        @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
+  quantity        Int               @default(1)
+  unitPrice       Decimal           @default(0) @db.Decimal(12, 2)
+  createdAt       DateTime          @default(now())
+
+  @@index([serviceRecordId])
+  @@index([stockItemId])
+}
+
+model StockItem {
+  id              String          @id @default(cuid())
+  name            String
+  category        String          @default("General")
+  quantity        Int             @default(0)
+  price           Decimal         @default(0) @db.Decimal(12, 2)
+  description     String          @default("")
+  movements       StockMovement[]
+  timelineEntries TimelineEntry[]
+  invoiceItems    InvoiceItem[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([category])
+  @@index([name])
+}
+
+model StockMovement {
+  id          String            @id @default(cuid())
+  stockItemId String
+  stockItem   StockItem         @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  type        StockMovementType
+  delta       Int
+  balanceAfter Int
+  note        String            @default("")
+  refType     String?
+  refId       String?
+  createdById String?
+  createdAt   DateTime          @default(now())
+
+  @@index([stockItemId])
+  @@index([createdAt])
+}
+
+model StandardPrice {
+  id          String   @id @default(cuid())
+  name        String
+  price       Decimal  @db.Decimal(12, 2)
+  description String   @default("")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model InvoiceSequence {
+  year   Int @id
+  lastNo Int @default(0)
+}
+
+model Invoice {
+  id              String         @id @default(cuid())
+  invoiceNumber   String         @unique
+  status          InvoiceStatus  @default(DRAFT)
+  date            DateTime       @default(now())
+  serviceRecordId String?
+  serviceRecord   ServiceRecord? @relation(fields: [serviceRecordId], references: [id], onDelete: SetNull)
+
+  // Snapshot fields so historical invoices never drift
+  shopName    String @default("")
+  shopStreet  String @default("")
+  shopCity    String @default("")
+  shopPhone   String @default("")
+
+  customerName    String @default("")
+  customerAddress String @default("")
+  customerContact String @default("")
+
+  vehiclePlate String @default("")
+  vehicleBrand String @default("")
+  vehicleType  String @default("")
+  vehicleColor String @default("")
+
+  notes    String  @default("")
+  subtotal Decimal @default(0) @db.Decimal(12, 2)
+  discount Decimal @default(0) @db.Decimal(12, 2)
+  tax      Decimal @default(0) @db.Decimal(12, 2)
+  total    Decimal @default(0) @db.Decimal(12, 2)
+
+  items       InvoiceItem[]
+  createdById String?
+  createdBy   User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  issuedAt    DateTime?
+  paidAt      DateTime?
+  voidedAt    DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status])
+  @@index([date])
+  @@index([serviceRecordId])
+}
+
+model InvoiceItem {
+  id          String          @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  sortOrder   Int             @default(0)
+  type        InvoiceItemType @default(SERVICE)
+  description String
+  quantity    Int             @default(1)
+  unitPrice   Decimal         @default(0) @db.Decimal(12, 2)
+  total       Decimal         @default(0) @db.Decimal(12, 2)
+  stockItemId String?
+  stockItem   StockItem?      @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId])
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  date        DateTime
+  category    String   @default("General")
+  description String
+  amount      Decimal  @db.Decimal(12, 2)
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([date])
+  @@index([category])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String?
+  entityId   String?
+  ip         String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([action])
+  @@index([userId])
+  @@index([createdAt])
+}

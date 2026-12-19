@@ -1,0 +1,169 @@
+"use client";
+
+import { useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import {
+  adjustStockAction,
+  createStockAction,
+  deleteStockAction,
+  updateStockAction,
+} from "@/lib/actions/stock.actions";
+import { formatRupiah } from "@/lib/format";
+
+export interface StockRow {
+  id: string;
+  name: string;
+  category: string;
+  quantity: number;
+  price: number;
+  description: string;
+}
+
+export function StockManager({ initialItems }: { initialItems: StockRow[] }) {
+  const router = useRouter();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("General");
+  const [quantity, setQuantity] = useState("0");
+  const [price, setPrice] = useState("0");
+  const [description, setDescription] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setCategory("General");
+    setQuantity("0");
+    setPrice("0");
+    setDescription("");
+  }
+
+  function startEdit(item: StockRow) {
+    setEditingId(item.id);
+    setName(item.name);
+    setCategory(item.category);
+    setQuantity(String(item.quantity));
+    setPrice(String(item.price));
+    setDescription(item.description);
+    setError("");
+  }
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    const payload = { name, category, quantity, price, description };
+    const res = editingId
+      ? await updateStockAction(editingId, payload)
+      : await createStockAction(payload);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error || "Save failed.");
+      return;
+    }
+    resetForm();
+    router.refresh();
+  }
+
+  async function quickAdjust(id: string, delta: number) {
+    setError("");
+    const res = await adjustStockAction({ stockItemId: id, delta, note: "Quick adjust" });
+    if (!res.ok) setError(res.error || "Adjustment failed.");
+    else router.refresh();
+  }
+
+  async function handleBulkDelete() {
+    if (selected.size === 0) return;
+    if (!confirm(`Delete ${selected.size} selected item(s)?`)) return;
+    setError("");
+    const res = await deleteStockAction(Array.from(selected));
+    if (!res.ok) setError(res.error || "Delete failed.");
+    else {
+      setSelected(new Set());
+      router.refresh();
+    }
+  }
+
+  function toggleOne(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  return (
+    <div>
+      {error ? <p className="error">{error}</p> : null}
+
+      <section className="section">
+        <h2 style={{ marginTop: 0 }}>{editingId ? "Edit Stock Item" : "Add Stock Item"}</h2>
+        <form onSubmit={onSubmit} className="row">
+          <input placeholder="Item name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <input placeholder="Category" value={category} onChange={(e) => setCategory(e.target.value)} required />
+          <input type="number" min="0" placeholder="Qty" value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
+          <input type="number" min="0" step="0.01" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
+          <input placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          <button type="submit" disabled={busy}>{editingId ? "Update" : "Add"}</button>
+          {editingId ? <button type="button" onClick={resetForm}>Cancel</button> : null}
+        </form>
+      </section>
+
+      <section className="section">
+        <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
+          <h2 style={{ margin: 0 }}>Inventory ({initialItems.length})</h2>
+          <button type="button" onClick={handleBulkDelete} disabled={selected.size === 0}>
+            Delete Selected ({selected.size})
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style={{ width: 32 }}></th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Description</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {initialItems.length === 0 ? (
+              <tr><td colSpan={7} className="muted">No stock items yet.</td></tr>
+            ) : (
+              initialItems.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(item.id)}
+                      onChange={() => toggleOne(item.id)}
+                    />
+                  </td>
+                  <td>{item.name}</td>
+                  <td>{item.category}</td>
+                  <td>
+                    <div className="row">
+                      <span>{item.quantity}</span>
+                      <button type="button" onClick={() => quickAdjust(item.id, -1)}>-1</button>
+                      <button type="button" onClick={() => quickAdjust(item.id, 1)}>+1</button>
+                    </div>
+                  </td>
+                  <td>{formatRupiah(item.price)}</td>
+                  <td>{item.description}</td>
+                  <td>
+                    <button type="button" onClick={() => startEdit(item)}>Edit</button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  );
+}

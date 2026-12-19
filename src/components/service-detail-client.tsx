@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, FormEvent } from "react";
+import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ServiceStatus, TimelineEntryType, type StockKind } from "@prisma/client";
 import {
@@ -64,6 +64,15 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
   const [vehicleType, setVehicleType] = useState(record.type);
   const [color, setColor] = useState(record.color);
   const [editingOwner, setEditingOwner] = useState(false);
+  // Last saved values, used by Cancel; keeps the view stable without a page refresh.
+  const [savedOwner, setSavedOwner] = useState({
+    ownerName: record.ownerName,
+    ownerAddress: record.ownerAddress,
+    ownerContact: record.ownerContact,
+    brand: record.brand,
+    type: record.type,
+    color: record.color,
+  });
 
   const [entryType, setEntryType] = useState<TimelineEntryType>(TimelineEntryType.LABOR);
   const [description, setDescription] = useState("");
@@ -73,7 +82,6 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
   const [unitPrice, setUnitPrice] = useState("0");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [isPending, startTransition] = useTransition();
 
   async function onSaveDetails(e: FormEvent) {
     e.preventDefault();
@@ -100,20 +108,18 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
     setBusy(false);
     if (!res.ok) setError(res.error || t.vehicleDetail.updateFailed);
     else {
-      startTransition(() => {
-        setEditingOwner(false);
-        router.refresh();
-      });
+      setSavedOwner({ ownerName, ownerAddress, ownerContact, brand, type: vehicleType, color });
+      setEditingOwner(false);
     }
   }
 
   function cancelOwnerEdit() {
-    setOwnerName(record.ownerName);
-    setOwnerAddress(record.ownerAddress);
-    setOwnerContact(record.ownerContact);
-    setBrand(record.brand);
-    setVehicleType(record.type);
-    setColor(record.color);
+    setOwnerName(savedOwner.ownerName);
+    setOwnerAddress(savedOwner.ownerAddress);
+    setOwnerContact(savedOwner.ownerContact);
+    setBrand(savedOwner.brand);
+    setVehicleType(savedOwner.type);
+    setColor(savedOwner.color);
     setEditingOwner(false);
   }
 
@@ -161,11 +167,11 @@ export function ServiceDetailClient({ record, stockOptions }: ServiceDetailProps
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h2 style={{ marginTop: 0 }}>{t.vehicleDetail.ownerVehicle}</h2>
           {editingOwner ? (
-            <button type="submit" form="owner-vehicle-form" className="action-btn" disabled={busy || isPending}>
+            <button type="submit" form="owner-vehicle-form" className="action-btn" disabled={busy}>
               {t.vehicleDetail.save}
             </button>
           ) : (
-            <button type="button" className="action-btn" disabled={busy || isPending} onClick={() => setEditingOwner(true)}>
+            <button type="button" className="action-btn" disabled={busy} onClick={() => setEditingOwner(true)}>
               {t.vehicleDetail.edit}
             </button>
           )}

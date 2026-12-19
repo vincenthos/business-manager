@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { StockKind } from "@prisma/client";
 import {
-  adjustStockAction,
   createStockAction,
   deleteStockAction,
   updateStockAction,
@@ -100,13 +99,11 @@ export function StockManager({
     router.refresh();
   }
 
-  async function quickAdjust(id: string, delta: number) {
-    setError("");
-    setBusy(true);
-    const res = await adjustStockAction({ stockItemId: id, delta, note: "Quick adjust" });
-    setBusy(false);
-    if (!res.ok) setError(res.error || t.stock.adjustFailed);
-    else router.refresh();
+  /** Deliberate quantity stepping in the edit form (saved only on Update). */
+  function stepQuantity(delta: number) {
+    const step = kind === "CONSUMABLE" ? 0.5 : 1;
+    const next = Math.round(((Number(quantity) || 0) + delta * step) * 1000) / 1000;
+    setQuantity(String(Math.max(0, next)));
   }
 
   async function handleBulkDelete() {
@@ -167,7 +164,13 @@ export function StockManager({
             <option value="CONSUMABLE">{t.stock.kindConsumable}</option>
           </select>
           <input name="unit" placeholder={t.stock.unitPlaceholder} value={unit} onChange={(e) => setUnit(e.target.value)} required style={{ width: 130 }} />
+          {editingId ? (
+            <button type="button" aria-label={t.stock.stepDown} disabled={busy} onClick={() => stepQuantity(-1)}>-</button>
+          ) : null}
           <input name="quantity" type="number" min="0" step={kind === "CONSUMABLE" ? "0.5" : "1"} placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
+          {editingId ? (
+            <button type="button" aria-label={t.stock.stepUp} disabled={busy} onClick={() => stepQuantity(1)}>+</button>
+          ) : null}
           <input name="minStock" type="number" min="0" step={kind === "CONSUMABLE" ? "0.5" : "1"} placeholder={t.stock.minStockPlaceholder} value={minStock} onChange={(e) => setMinStock(e.target.value)} style={{ width: 110 }} />
           <input name="price" type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
           <input name="description" placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
@@ -227,10 +230,6 @@ export function StockManager({
                       ) : item.minStock > 0 && item.quantity <= item.minStock ? (
                         <span className="badge badge-oq">{t.stock.low}</span>
                       ) : null}
-                      {isAdmin ? <>
-                        <button type="button" aria-label={t.stock.decrease(item.name)} disabled={busy} onClick={() => quickAdjust(item.id, item.kind === "CONSUMABLE" ? -0.5 : -1)}>{item.kind === "CONSUMABLE" ? "-0.5" : "-1"}</button>
-                        <button type="button" aria-label={t.stock.increase(item.name)} disabled={busy} onClick={() => quickAdjust(item.id, item.kind === "CONSUMABLE" ? 0.5 : 1)}>{item.kind === "CONSUMABLE" ? "+0.5" : "+1"}</button>
-                      </> : null}
                     </div>
                   </td>
                   <td>{formatRupiah(item.price, "IDR", t.locale)}</td>

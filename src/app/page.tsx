@@ -8,24 +8,36 @@ import { LanguageToggle } from "@/components/language-toggle";
 
 export const dynamic = "force-dynamic";
 
-/** Oil brands shown as logos in the landing marquee (files in /public/brands). */
+/** Brand logos shown in the landing marquees (files in /public/brands). */
 const OIL_BRAND_LOGOS = [
   { name: "Fuchs", logo: "/brands/fuchs-logo.jpg" },
   { name: "Total", logo: "/brands/total-logo.png" },
   { name: "Castrol", logo: "/brands/castrol-logo.png" },
 ];
 
+const CAR_BRAND_LOGOS = [
+  { name: "Toyota", logo: "/brands/toyota.png" },
+  { name: "Honda", logo: "/brands/honda.png" },
+  { name: "Suzuki", logo: "/brands/suzuki.png" },
+  { name: "Daihatsu", logo: "/brands/daihatsu.png" },
+  { name: "Isuzu", logo: "/brands/isuzu.png" },
+  { name: "Hino", logo: "/brands/hino.png" },
+  { name: "Mazda", logo: "/brands/mazda.png" },
+  { name: "BMW", logo: "/brands/bmw.png" },
+  { name: "Mercedes-Benz", logo: "/brands/mercedes-benz.png" },
+  { name: "Opel", logo: "/brands/opel.png" },
+];
+
 export default async function LandingPage() {
   const t = await getDictionary();
-  const [shop, services, items, vehicleBrands] = await Promise.all([
+  const [shop, services, items] = await Promise.all([
     db.shopSettings.findUnique({ where: { id: 1 } }).catch(() => null),
     db.standardPrice.findMany({ where: { active: true }, orderBy: { name: "asc" } }),
     db.stockItem.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
-    db.vehicle.findMany({ where: { brand: { not: "" } }, distinct: ["brand"], select: { brand: true } }),
   ]);
   // Marquee banners: oil brand logos on top, car brands below (opposite direction).
   const oilBrands: MarqueeItem[] = OIL_BRAND_LOGOS.map((b) => ({ key: `o-${b.name}`, label: b.name, logo: b.logo }));
-  const carBrands: MarqueeItem[] = vehicleBrands.map((v) => ({ key: `v-${v.brand}`, label: v.brand }));
+  const carBrands: MarqueeItem[] = CAR_BRAND_LOGOS.map((b) => ({ key: `c-${b.name}`, label: b.name, logo: b.logo }));
   const shopName = shop?.name?.trim() || t.brand;
   const currency = shop?.currency || "IDR";
   const address = [shop?.street, shop?.city].filter(Boolean).join(", ");

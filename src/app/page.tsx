@@ -59,8 +59,8 @@ export default async function LandingPage() {
         style={{ justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}
       >
         <div className="row" style={{ gap: "0.5rem", alignItems: "center" }}>
-          <Image src={logo} alt="" width={40} height={40} priority />
-          <strong style={{ fontSize: "1.1rem" }}>{shopName}</strong>
+          <Image src={logo} alt="" width={64} height={64} priority />
+          <strong style={{ fontSize: "1.6rem" }}>{shopName}</strong>
         </div>
         <div className="row" style={{ alignItems: "center" }}>
           <LanguageToggle />

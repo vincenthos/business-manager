@@ -102,8 +102,8 @@ export default async function LandingPage() {
       </section>
 
       <div style={{ display: "grid", gap: "0.5rem", marginBottom: "1.5rem" }}>
-        <Marquee items={oilBrands} />
-        <Marquee items={carBrands} reverse />
+        <Marquee items={oilBrands} reverse />
+        <Marquee items={carBrands} />
       </div>
 
       <section className="section">

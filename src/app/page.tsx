@@ -13,6 +13,15 @@ const OIL_BRAND_LOGOS = [
   { name: "Fuchs", logo: "/brands/fuchs-logo.jpg" },
   { name: "Total", logo: "/brands/total-logo.png" },
   { name: "Castrol", logo: "/brands/castrol-logo.png" },
+  { name: "Pertamina Lubricants", logo: "/brands/pertamina-lubricants-logo.png" },
+];
+
+const PARTS_BRAND_LOGOS = [
+  { name: "Astra Otoparts", logo: "/brands/astra-otoparts-logo.png" },
+  { name: "Bosch", logo: "/brands/bosch-logo.png" },
+  { name: "Denso", logo: "/brands/denso-logo.png" },
+  { name: "Indoparts", logo: "/brands/indoparts-logo.png" },
+  { name: "NGK", logo: "/brands/NGK-Logo.png" },
 ];
 
 const CAR_BRAND_LOGOS = [
@@ -38,6 +47,7 @@ export default async function LandingPage() {
   // Marquee banners: oil brand logos on top, car brands below (opposite direction).
   const oilBrands: MarqueeItem[] = OIL_BRAND_LOGOS.map((b) => ({ key: `o-${b.name}`, label: b.name, logo: b.logo }));
   const carBrands: MarqueeItem[] = CAR_BRAND_LOGOS.map((b) => ({ key: `c-${b.name}`, label: b.name, logo: b.logo }));
+  const partsBrands: MarqueeItem[] = PARTS_BRAND_LOGOS.map((b) => ({ key: `p-${b.name}`, label: b.name, logo: b.logo }));
   const shopName = shop?.name?.trim() || t.brand;
   const currency = shop?.currency || "IDR";
   const address = [shop?.street, shop?.city].filter(Boolean).join(", ");
@@ -108,6 +118,7 @@ export default async function LandingPage() {
         <div style={{ display: "grid", gap: "0.5rem" }}>
           <Marquee items={oilBrands} reverse />
           <Marquee items={carBrands} />
+          <Marquee items={partsBrands} reverse />
         </div>
       </div>
 

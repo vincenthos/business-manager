@@ -237,13 +237,12 @@ export function StockManager({
               <th>{t.stock.headers.price}</th>
               <th>{t.stock.qualityLabel}</th>
               <th>{t.stock.headers.descriptions}</th>
-              <th>{t.stock.headers.tags}</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {initialItems.length === 0 ? (
-              <tr><td colSpan={9} className="muted">{t.stock.empty}</td></tr>
+              <tr><td colSpan={8} className="muted">{t.stock.empty}</td></tr>
             ) : (
               initialItems.map((item) => (
                 <tr key={item.id}>
@@ -279,15 +278,6 @@ export function StockManager({
                     </span>
                   </td>
                   <td>{item.description}</td>
-                  <td>
-                    <div className="row">
-                      {item.tags
-                        ? item.tags.split(",").map((tag) => tag.trim()).filter(Boolean).map((tag) => (
-                            <span key={tag} className="badge">{tag}</span>
-                          ))
-                        : "-"}
-                    </div>
-                  </td>
                   <td>
                     {canManage ? <button type="button" className="action-btn" disabled={busy} onClick={() => startEdit(item)}>{t.stock.edit}</button> : <span className="muted">{t.stock.readOnly}</span>}
                   </td>

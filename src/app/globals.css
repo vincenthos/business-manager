@@ -602,6 +602,12 @@ button.action-btn-success:hover:not(:disabled) {
   color: var(--color-text-muted);
 }
 
+.marquee-logo {
+  object-fit: contain;
+  height: 28px;
+  width: auto;
+}
+
 .marquee-sep {
   color: var(--color-primary);
   margin: 0 1.25rem;

@@ -8,17 +8,25 @@ import { LanguageToggle } from "@/components/language-toggle";
 
 export const dynamic = "force-dynamic";
 
+/** Oil brands shown as logos in the landing marquee (files in /public/brands). */
+const OIL_BRAND_LOGOS = [
+  { name: "Fuchs", logo: "/brands/fuchs-logo.jpg" },
+  { name: "Total", logo: "/brands/total-logo.png" },
+];
+
 export default async function LandingPage() {
   const t = await getDictionary();
-  const [shop, services, items, vehicleBrands, oilItems] = await Promise.all([
+  const [shop, services, items, vehicleBrands] = await Promise.all([
     db.shopSettings.findUnique({ where: { id: 1 } }).catch(() => null),
     db.standardPrice.findMany({ where: { active: true }, orderBy: { name: "asc" } }),
     db.stockItem.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
     db.vehicle.findMany({ where: { brand: { not: "" } }, distinct: ["brand"], select: { brand: true } }),
-    db.stockItem.findMany({ where: { kind: "OIL" }, select: { name: true }, orderBy: { name: "asc" } }),
   ]);
-  // Marquee banner: vehicle brands we service and oils we sell/recommend.
-  const marqueeItems = Array.from(new Set([...vehicleBrands.map((v) => v.brand), ...oilItems.map((o) => o.name)]));
+  // Marquee banner: vehicle brands we service plus the oil brand logos.
+  const marqueeItems: Array<{ key: string; label: string; logo?: string }> = [
+    ...vehicleBrands.map((v) => ({ key: `v-${v.brand}`, label: v.brand })),
+    ...OIL_BRAND_LOGOS.map((b) => ({ key: `o-${b.name}`, label: b.name, logo: b.logo })),
+  ];
   const shopName = shop?.name?.trim() || t.brand;
   const currency = shop?.currency || "IDR";
   const address = [shop?.street, shop?.city].filter(Boolean).join(", ");
@@ -87,7 +95,11 @@ export default async function LandingPage() {
           <div className="marquee-track">
             {[...marqueeItems, ...marqueeItems].map((item, i) => (
               <span key={i} className="marquee-item">
-                {item}
+                {item.logo ? (
+                  <Image src={item.logo} alt={item.label} width={90} height={28} className="marquee-logo" />
+                ) : (
+                  item.label
+                )}
                 <span className="marquee-sep">&#10022;</span>
               </span>
             ))}

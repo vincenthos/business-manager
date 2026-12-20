@@ -83,6 +83,19 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
       actor
     );
 
+    // Service entries need no minutes and no stock item.
+    await addTimelineEntry(
+      {
+        serviceRecordId: record.id,
+        type: TimelineEntryType.SERVICE,
+        description: "Oil change service",
+        minutes: 0,
+        quantity: 1,
+        unitPrice: 150000,
+      },
+      actor
+    );
+
     const afterUse = await db.stockItem.findUniqueOrThrow({ where: { id: stockId } });
     expect(Number(afterUse.quantity)).toBe(8);
 

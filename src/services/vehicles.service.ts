@@ -473,7 +473,7 @@ export async function addTimelineEntry(
         serviceRecordId: data.serviceRecordId,
         type: data.type,
         description,
-        minutes: data.type === TimelineEntryType.SERVICE ? data.minutes ?? 0 : null,
+        minutes: data.type === TimelineEntryType.SERVICE && data.minutes ? data.minutes : null,
         stockItemId:
           data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE || data.type === TimelineEntryType.OIL
             ? data.stockItemId ?? null

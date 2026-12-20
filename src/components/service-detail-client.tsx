@@ -40,6 +40,7 @@ export interface ServiceDetailProps {
     }>;
   };
   stockOptions: Array<{ id: string; name: string; quantity: number; price: number; kind: StockKind; unit: string }>;
+  serviceOptions: Array<{ id: string; name: string; price: number }>;
   role: Role;
 }
 
@@ -51,7 +52,7 @@ const LEGAL_TRANSITIONS: Record<ServiceStatus, ServiceStatus[]> = {
   [ServiceStatus.PU]: [],
 };
 
-export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetailProps) {
+export function ServiceDetailClient({ record, stockOptions, serviceOptions, role }: ServiceDetailProps) {
   const router = useRouter();
   const { t } = useLocale();
   const canWriteTimeline = can(role, "timeline:write");
@@ -78,7 +79,8 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
     color: record.color,
   });
 
-  const [entryType, setEntryType] = useState<TimelineEntryType>(TimelineEntryType.LABOR);
+  const [entryType, setEntryType] = useState<TimelineEntryType>(TimelineEntryType.SERVICE);
+  const [serviceId, setServiceId] = useState("");
   const [description, setDescription] = useState("");
   const [minutes, setMinutes] = useState("0");
   const [stockItemId, setStockItemId] = useState("");
@@ -135,7 +137,7 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
       serviceRecordId: record.id,
       type: entryType,
       description,
-      minutes: entryType === TimelineEntryType.LABOR ? Number(minutes) : undefined,
+      minutes: entryType === TimelineEntryType.SERVICE ? Number(minutes) : undefined,
       stockItemId:
         (entryType === TimelineEntryType.PART || entryType === TimelineEntryType.CONSUMABLE || entryType === TimelineEntryType.OIL) && stockItemId
           ? stockItemId
@@ -150,6 +152,7 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
     }
     setDescription("");
     setMinutes("0");
+    setServiceId("");
     setStockItemId("");
     setQuantity("1");
     setUnitPrice("0");
@@ -242,7 +245,7 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
         {canWriteTimeline ? (
         <form onSubmit={onAddEntry} className="row" style={{ marginBottom: "0.75rem" }}>
           <select name="entryType" value={entryType} onChange={(e) => setEntryType(e.target.value as TimelineEntryType)}>
-            <option value={TimelineEntryType.LABOR}>{t.vehicleDetail.labor}</option>
+            <option value={TimelineEntryType.SERVICE}>{t.vehicleDetail.labor}</option>
             <option value={TimelineEntryType.PART}>{t.vehicleDetail.part}</option>
             <option value={TimelineEntryType.CONSUMABLE}>{t.vehicleDetail.consumable}</option>
             <option value={TimelineEntryType.OIL}>{t.vehicleDetail.oil}</option>
@@ -274,9 +277,29 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
                   </option>
                 ))}
             </select>
-          ) : (
-            <input name="minutes" type="number" min="0" placeholder={t.vehicleDetail.minutesPlaceholder} value={minutes} onChange={(e) => setMinutes(e.target.value)} style={{ width: 95 }} />
-          )}
+          ) : null}
+          {entryType === TimelineEntryType.SERVICE ? (
+            <select
+              name="serviceId"
+              value={serviceId}
+              onChange={(e) => {
+                const id = e.target.value;
+                setServiceId(id);
+                const found = serviceOptions.find((s) => s.id === id);
+                if (found) {
+                  if (!description) setDescription(found.name);
+                  setUnitPrice(String(found.price));
+                }
+              }}
+            >
+              <option value="">{t.vehicleDetail.pickService}</option>
+              {serviceOptions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({formatRupiah(s.price, "IDR", t.locale)})
+                </option>
+              ))}
+            </select>
+          ) : null}
           <input name="description" placeholder={t.vehicleDetail.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 160 }} />
           {entryType === TimelineEntryType.PART || entryType === TimelineEntryType.CONSUMABLE || entryType === TimelineEntryType.OIL ? (
             <input name="quantity" type="number" min={entryType === TimelineEntryType.PART ? "1" : "0"} step={entryType === TimelineEntryType.PART ? "1" : "0.5"} placeholder="Qty" aria-label={t.vehicleDetail.qtyLabel} value={quantity} onChange={(e) => setQuantity(e.target.value)} style={{ width: 70 }} />
@@ -304,12 +327,12 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
               record.timeline.map((entry) => (
                 <tr key={entry.id}>
                   <td>{formatDateTime(entry.createdAt, undefined, t.locale)}</td>
-                  <td>{entry.type === TimelineEntryType.LABOR ? t.vehicleDetail.labor : entry.type === TimelineEntryType.CONSUMABLE ? t.vehicleDetail.consumable : entry.type === TimelineEntryType.OIL ? t.vehicleDetail.oil : entry.type === TimelineEntryType.OTHER ? t.vehicleDetail.other : t.vehicleDetail.part}</td>
+                  <td>{entry.type === TimelineEntryType.SERVICE ? t.vehicleDetail.labor : entry.type === TimelineEntryType.CONSUMABLE ? t.vehicleDetail.consumable : entry.type === TimelineEntryType.OIL ? t.vehicleDetail.oil : entry.type === TimelineEntryType.OTHER ? t.vehicleDetail.other : t.vehicleDetail.part}</td>
                   <td>
                     {entry.description}
                     {entry.stockItemName ? <div className="muted">{t.vehicleDetail.stockPrefix}{entry.stockItemName}</div> : null}
                   </td>
-                  <td>{entry.type === TimelineEntryType.LABOR ? t.vehicleDetail.minutes(entry.minutes ?? 0) : entry.type === TimelineEntryType.CONSUMABLE || entry.type === TimelineEntryType.OIL ? formatQuantity(entry.quantity, entry.stockItemUnit) : entry.type === TimelineEntryType.OTHER ? "-" : entry.quantity}</td>
+                  <td>{entry.type === TimelineEntryType.SERVICE ? (entry.minutes ? t.vehicleDetail.minutes(entry.minutes) : "-") : entry.type === TimelineEntryType.CONSUMABLE || entry.type === TimelineEntryType.OIL ? formatQuantity(entry.quantity, entry.stockItemUnit) : entry.type === TimelineEntryType.OTHER ? "-" : entry.quantity}</td>
                   <td>{formatRupiah(entry.unitPrice, "IDR", t.locale)}</td>
                   <td>{canWriteTimeline ? <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => onDeleteEntry(entry.id)}>{t.vehicles.delete}</button> : null}</td>
                 </tr>

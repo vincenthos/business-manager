@@ -34,7 +34,7 @@ enum StockQuality {
 }
 
 enum TimelineEntryType {
-  LABOR
+  SERVICE
   PART
   CONSUMABLE
   OIL

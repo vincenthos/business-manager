@@ -173,13 +173,6 @@ export const timelineEntrySchema = z
         message: "Oil quantity must be greater than 0.",
       });
     }
-    if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["minutes"],
-        message: "Labor entries need at least 1 minute.",
-      });
-    }
     if (data.type !== TimelineEntryType.OTHER && !(data.unitPrice > 0)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

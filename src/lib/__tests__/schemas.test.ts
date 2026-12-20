@@ -34,16 +34,15 @@ describe("validation boundaries", () => {
     expect(res.success).toBe(false);
   });
 
-  it("requires at least 1 minute for LABOR timeline entries", () => {
+  it("does not require minutes for SERVICE timeline entries", () => {
     const res = timelineEntrySchema.safeParse({
       serviceRecordId: "sr-1",
-      type: "LABOR",
+      type: "SERVICE",
       description: "Inspection",
-      minutes: 0,
       quantity: 1,
-      unitPrice: 0,
+      unitPrice: 150000,
     });
-    expect(res.success).toBe(false);
+    expect(res.success).toBe(true);
   });
 
   it("rejects impossible calendar dates", () => {
@@ -83,7 +82,7 @@ describe("validation boundaries", () => {
       timelineEntrySchema.safeParse({ ...base, type: "OTHER", unitPrice: 15000 }).success
     ).toBe(true);
     expect(
-      timelineEntrySchema.safeParse({ ...base, type: "LABOR", minutes: 30, unitPrice: 0 }).success
+      timelineEntrySchema.safeParse({ ...base, type: "SERVICE", minutes: 30, unitPrice: 0 }).success
     ).toBe(false);
     expect(
       timelineEntrySchema.safeParse({

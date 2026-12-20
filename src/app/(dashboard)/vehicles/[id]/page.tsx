@@ -5,6 +5,7 @@ import { formatPlate } from "@/lib/format";
 import { requirePageUser } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
 import { listStockItems } from "@/services/stock.service";
+import { listStandardPrices } from "@/services/pricing.service";
 import { ServiceDetailClient } from "@/components/service-detail-client";
 import { getDictionary } from "@/lib/i18n/locale";
 
@@ -16,9 +17,10 @@ export default async function ServiceRecordDetailPage({
   const user = await requirePageUser();
   const t = await getDictionary();
   const { id } = await params;
-  const [record, stock] = await Promise.all([
+  const [record, stock, services] = await Promise.all([
     getServiceRecord(id),
     listStockItems(undefined, { page: 1, pageSize: 200 }),
+    listStandardPrices(false),
   ]);
   if (!record) notFound();
 
@@ -67,6 +69,7 @@ export default async function ServiceRecordDetailPage({
             createdAt: t.createdAt.toISOString(),
           })),
         }}
+        serviceOptions={services.map((s) => ({ id: s.id, name: s.name, price: Number(s.price) }))}
         stockOptions={stock.items.map((s) => ({
           id: s.id,
           name: s.name,

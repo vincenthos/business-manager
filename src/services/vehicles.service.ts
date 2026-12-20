@@ -426,9 +426,6 @@ export async function addTimelineEntry(
   if (data.type === TimelineEntryType.OIL && !(data.quantity > 0)) {
     throw new AppError("Oil quantity must be greater than 0.", 400);
   }
-  if (data.type === TimelineEntryType.LABOR && (!data.minutes || data.minutes < 1)) {
-    throw new AppError("Labor entries require at least 1 minute.", 400);
-  }
   if (data.type !== TimelineEntryType.OTHER && !(data.unitPrice > 0)) {
     throw new AppError("Only 'Other' entries may have a 0 price.", 400);
   }
@@ -463,7 +460,7 @@ export async function addTimelineEntry(
       if (!description.trim()) description = stock.name;
     }
 
-    if (data.type === TimelineEntryType.LABOR && !unitPrice && data.minutes) {
+    if (data.type === TimelineEntryType.SERVICE && !unitPrice && data.minutes) {
       const shop = await tx.shopSettings.findUnique({ where: { id: 1 } });
       const rate = Number(shop?.laborCostPerMin ?? 0);
       if (rate > 0) {
@@ -476,13 +473,13 @@ export async function addTimelineEntry(
         serviceRecordId: data.serviceRecordId,
         type: data.type,
         description,
-        minutes: data.type === TimelineEntryType.LABOR ? data.minutes ?? 0 : null,
+        minutes: data.type === TimelineEntryType.SERVICE ? data.minutes ?? 0 : null,
         stockItemId:
           data.type === TimelineEntryType.PART || data.type === TimelineEntryType.CONSUMABLE || data.type === TimelineEntryType.OIL
             ? data.stockItemId ?? null
             : null,
         quantity:
-          data.type === TimelineEntryType.LABOR || data.type === TimelineEntryType.OTHER
+          data.type === TimelineEntryType.SERVICE || data.type === TimelineEntryType.OTHER
             ? 1
             : data.quantity,
         unitPrice,

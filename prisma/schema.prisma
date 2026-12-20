@@ -28,6 +28,11 @@ enum StockKind {
   OIL
 }
 
+enum StockQuality {
+  NEW
+  USED
+}
+
 enum TimelineEntryType {
   LABOR
   PART
@@ -173,6 +178,7 @@ model StockItem {
   name            String
   category        String          @default("General")
   kind            StockKind       @default(PART)
+  quality         StockQuality    @default(NEW)
   unit            String          @default("pcs")
   quantity        Decimal         @default(0) @db.Decimal(12, 3)
   minStock        Decimal         @default(0) @db.Decimal(12, 3)

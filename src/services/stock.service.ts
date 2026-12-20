@@ -1,4 +1,4 @@
-import { Prisma, StockItem, StockKind, StockMovementType } from "@prisma/client";
+import { Prisma, StockItem, StockKind, StockMovementType, StockQuality } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
@@ -104,6 +104,7 @@ export async function createStockItem(
     name: string;
     category: string;
     kind: StockKind;
+    quality: StockQuality;
     unit: string;
     quantity: number;
     minStock: number;
@@ -124,6 +125,7 @@ export async function createStockItem(
         name: data.name,
         category: data.category,
         kind: data.kind,
+        quality: data.quality,
         unit: data.unit,
         quantity: data.quantity,
         minStock: data.minStock,
@@ -225,6 +227,7 @@ export async function updateStockItem(
     name: string;
     category: string;
     kind: StockKind;
+    quality: StockQuality;
     unit: string;
     quantity: number;
     minStock: number;
@@ -250,6 +253,7 @@ export async function updateStockItem(
         name: data.name,
         category: data.category,
         kind: data.kind,
+        quality: data.quality,
         unit: data.unit,
         quantity: data.quantity,
         minStock: data.minStock,

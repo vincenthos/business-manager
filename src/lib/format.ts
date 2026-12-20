@@ -71,6 +71,25 @@ export function formatQuantity(
   return unit ? `${text} ${unit}` : text;
 }
 
+/**
+ * Canonical plate form: uppercase letters and digits only.
+ * Dashes are display formatting, never stored.
+ */
 export function normalizePlate(plate: string): string {
-  return plate.trim().toUpperCase().replace(/\s+/g, " ");
+  return plate.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+/**
+ * A plate must start and end with letters with a digit group in between
+ * (e.g. AB-1234-CD or B-1234-XYZ).
+ */
+export function isValidPlate(plate: string): boolean {
+  return /^[A-Z]+[0-9]+[A-Z]+$/.test(normalizePlate(plate));
+}
+
+/** Display form of a stored plate, e.g. AB1234CD -> AB-1234-CD. */
+export function formatPlate(plate: string): string {
+  const p = normalizePlate(plate);
+  const m = p.match(/^([A-Z]+)([0-9]+)([A-Z]+)$/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : plate.trim().toUpperCase();
 }

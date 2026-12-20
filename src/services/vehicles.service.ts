@@ -1,7 +1,7 @@
 import { Prisma, ServiceStatus, StockMovementType, TimelineEntryType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { normalizePlate } from "@/lib/format";
+import { isValidPlate, normalizePlate } from "@/lib/format";
 import { logAudit } from "@/lib/audit";
 import { assertCan, type Actor } from "@/lib/auth";
 import { adjustStockQuantityTx, normalizePage, type PageParams, type PagedResult } from "@/services/stock.service";
@@ -40,7 +40,7 @@ export async function listServiceRecords(
     ...(q
       ? {
           OR: [
-            { vehicle: { plate: { contains: q, mode: "insensitive" as const } } },
+            { vehicle: { plate: { contains: normalizePlate(q), mode: "insensitive" as const } } },
             { vehicle: { brand: { contains: q, mode: "insensitive" as const } } },
             { vehicle: { customer: { name: { contains: q, mode: "insensitive" as const } } } },
             { concern: { contains: q, mode: "insensitive" as const } },
@@ -114,6 +114,17 @@ export async function createServiceRecord(
 ) {
   assertCan(actor, "record:create");
   const plate = normalizePlate(data.plate);
+  if (!isValidPlate(plate)) {
+    throw new AppError(
+      "Plate must start and end with letters and contain numbers (e.g. AB-1234-CD).",
+      400
+    );
+  }
+  const ownerName = data.ownerName.trim().toUpperCase();
+  const ownerAddress = data.ownerAddress.trim().toUpperCase();
+  const brand = data.brand.trim().toUpperCase();
+  const type = data.type.trim().toUpperCase();
+  const color = data.color.trim().toUpperCase();
 
   const attempt = () =>
     db.$transaction(async (tx) => {
@@ -129,34 +140,34 @@ export async function createServiceRecord(
         await tx.customer.update({
           where: { id: existingVehicle.customerId },
           data: {
-            ...(data.ownerName.trim() ? { name: data.ownerName } : {}),
-            ...(data.ownerAddress.trim() ? { address: data.ownerAddress } : {}),
+            ...(ownerName ? { name: ownerName } : {}),
+            ...(ownerAddress ? { address: ownerAddress } : {}),
             ...(data.ownerContact.trim() ? { contact: data.ownerContact } : {}),
           },
         });
         await tx.vehicle.update({
           where: { id: existingVehicle.id },
           data: {
-            ...(data.brand.trim() ? { brand: data.brand } : {}),
-            ...(data.type.trim() ? { type: data.type } : {}),
-            ...(data.color.trim() ? { color: data.color } : {}),
+            ...(brand ? { brand } : {}),
+            ...(type ? { type } : {}),
+            ...(color ? { color } : {}),
           },
         });
         vehicleId = existingVehicle.id;
       } else {
         const customer = await tx.customer.create({
           data: {
-            name: data.ownerName,
-            address: data.ownerAddress,
+            name: ownerName,
+            address: ownerAddress,
             contact: data.ownerContact,
           },
         });
         const vehicle = await tx.vehicle.create({
           data: {
             plate,
-            brand: data.brand,
-            type: data.type,
-            color: data.color,
+            brand,
+            type,
+            color,
             customerId: customer.id,
           },
         });
@@ -268,14 +279,18 @@ export async function updateServiceRecordDetails(
     await tx.customer.update({
       where: { id: existing.vehicle.customer.id },
       data: {
-        name: data.ownerName,
-        address: data.ownerAddress,
+        name: data.ownerName.trim().toUpperCase(),
+        address: data.ownerAddress.trim().toUpperCase(),
         contact: data.ownerContact,
       },
     });
     await tx.vehicle.update({
       where: { id: existing.vehicle.id },
-      data: { brand: data.brand, type: data.type, color: data.color },
+      data: {
+        brand: data.brand.trim().toUpperCase(),
+        type: data.type.trim().toUpperCase(),
+        color: data.color.trim().toUpperCase(),
+      },
     });
 
     await logAudit(

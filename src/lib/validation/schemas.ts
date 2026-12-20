@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { InvoiceItemType, Role, ServiceStatus, StockKind, TimelineEntryType } from "@prisma/client";
+import { InvoiceItemType, Role, ServiceStatus, StockKind, StockQuality, TimelineEntryType } from "@prisma/client";
 
 /**
  * Required numeric input that rejects empty strings instead of silently
@@ -57,6 +57,7 @@ export const stockItemSchema = z
     name: z.string().trim().min(1, "Name is required").max(200),
     category: z.string().trim().min(1).max(100).default("General"),
     kind: z.nativeEnum(StockKind).default(StockKind.PART),
+    quality: z.nativeEnum(StockQuality).default(StockQuality.NEW),
     unit: z.string().trim().min(1).max(20).default("pcs"),
     quantity: requiredNumber(z.coerce.number().min(0, "Quantity cannot be negative")),
     minStock: requiredNumber(z.coerce.number().min(0)).default(0),

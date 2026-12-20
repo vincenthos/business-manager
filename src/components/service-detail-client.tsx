@@ -9,7 +9,7 @@ import {
   updateServiceRecordAction,
   updateServiceRecordDetailsAction,
 } from "@/lib/actions/vehicles.actions";
-import { formatDateTime, formatQuantity, formatRupiah } from "@/lib/format";
+import { formatDateTime, formatPlate, formatQuantity, formatRupiah } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/context";
 import { can } from "@/lib/permissions";
 
@@ -191,7 +191,7 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
               <input name="ownerAddress" placeholder={t.vehicles.address} value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
             </div>
             <div className="row">
-              <input name="plate" value={record.plate} disabled title={t.vehicleDetail.plateImmutable} />
+              <input name="plate" value={formatPlate(record.plate)} disabled title={t.vehicleDetail.plateImmutable} />
               <input name="brand" placeholder={t.vehicles.brand} value={brand} onChange={(e) => setBrand(e.target.value)} />
               <input name="type" placeholder={t.vehicles.vehicleType} value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} />
               <input name="color" placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
@@ -208,7 +208,7 @@ export function ServiceDetailClient({ record, stockOptions, role }: ServiceDetai
             </div>
             {ownerAddress ? <div>{ownerAddress}</div> : null}
             <div>
-              {record.plate}
+              {formatPlate(record.plate)}
               {[brand, vehicleType, color].filter(Boolean).length
                 ? ` | ${[brand, vehicleType, color].filter(Boolean).join(" ")}`
                 : ""}

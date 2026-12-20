@@ -9,7 +9,7 @@ import {
   createServiceRecordAction,
   deleteServiceRecordAction,
 } from "@/lib/actions/vehicles.actions";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatPlate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { useLocale } from "@/lib/i18n/context";
 
@@ -207,7 +207,7 @@ export function VehiclesManager({
                     <input name="selected" type="checkbox" aria-label={t.vehicles.selectRecord(r.plate)} disabled={!canBulkStatus} checked={selected.has(r.id)} onChange={() => toggleOne(r.id)} />
                   </td>
                   <td>{formatDate(r.createdAt, undefined, t.locale)}</td>
-                  <td><strong>{r.plate}</strong></td>
+                  <td><strong>{formatPlate(r.plate)}</strong></td>
                   <td>{[r.brand, r.type, r.color].filter(Boolean).join(" ")}</td>
                   <td>
                     <span title={r.ownerName}>{r.ownerName.trim().split(/\s+/)[0]}</span>

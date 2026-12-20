@@ -3,7 +3,7 @@ import { Role } from "@prisma/client";
 import { calculateInvoiceTotals, formatInvoiceNumber } from "@/services/invoice.service";
 import { buildPeriodRange } from "@/services/finance.service";
 import { assertCanDeleteUser } from "@/services/admin.service";
-import { normalizePlate } from "@/lib/format";
+import { formatPlate, isValidPlate, normalizePlate } from "@/lib/format";
 
 describe("invoice calculations", () => {
   it("calculates subtotal, clamped discount, tax, and total accurately", () => {
@@ -95,7 +95,22 @@ describe("admin user deletion guard", () => {
 });
 
 describe("plate normalization", () => {
-  it("trims, uppercases, and collapses spaces", () => {
-    expect(normalizePlate("  b   1234  xyz ")).toBe("B 1234 XYZ");
+  it("uppercases and strips everything except letters and digits", () => {
+    expect(normalizePlate("  b 1234 xyz ")).toBe("B1234XYZ");
+    expect(normalizePlate("ab-1234-cd")).toBe("AB1234CD");
+  });
+
+  it("requires letters at both ends with digits in between", () => {
+    expect(isValidPlate("AB-1234-CD")).toBe(true);
+    expect(isValidPlate("B 1234 XYZ")).toBe(true);
+    expect(isValidPlate("1234 AB")).toBe(false);
+    expect(isValidPlate("AB 1234")).toBe(false);
+    expect(isValidPlate("ABCD")).toBe(false);
+  });
+
+  it("formats stored plates with system dashes", () => {
+    expect(formatPlate("AB1234CD")).toBe("AB-1234-CD");
+    expect(formatPlate("B1234XYZ")).toBe("B-1234-XYZ");
+    expect(formatPlate("NOT A PLATE")).toBe("NOT A PLATE");
   });
 });

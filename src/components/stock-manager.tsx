@@ -3,7 +3,7 @@
 import { useState, FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { StockKind } from "@prisma/client";
+import type { StockKind, StockQuality } from "@prisma/client";
 import {
   createStockAction,
   deleteStockAction,
@@ -17,6 +17,7 @@ export interface StockRow {
   name: string;
   category: string;
   kind: StockKind;
+  quality: StockQuality;
   unit: string;
   quantity: number;
   minStock: number;
@@ -47,6 +48,7 @@ export function StockManager({
   const [name, setName] = useState("");
   const [category, setCategory] = useState("General");
   const [kind, setKind] = useState<StockKind>("PART");
+  const [quality, setQuality] = useState<StockQuality>("NEW");
   const [unit, setUnit] = useState("pcs");
   const [quantity, setQuantity] = useState("0");
   const [minStock, setMinStock] = useState("0");
@@ -63,6 +65,7 @@ export function StockManager({
     setName("");
     setCategory("General");
     setKind("PART");
+    setQuality("NEW");
     setUnit("pcs");
     setQuantity("0");
     setMinStock("0");
@@ -75,6 +78,7 @@ export function StockManager({
     setName(item.name);
     setCategory(item.category);
     setKind(item.kind);
+    setQuality(item.quality);
     setUnit(item.unit);
     setQuantity(String(item.quantity));
     setMinStock(String(item.minStock));
@@ -93,7 +97,7 @@ export function StockManager({
     e.preventDefault();
     setError("");
     setBusy(true);
-    const payload = { name, category, kind, unit, quantity, minStock: Number(minStock) || 0, price, description };
+    const payload = { name, category, kind, quality, unit, quantity, minStock: Number(minStock) || 0, price, description };
     const res = editingId
       ? await updateStockAction(editingId, payload)
       : await createStockAction(payload);
@@ -189,6 +193,10 @@ export function StockManager({
             <option value="CONSUMABLE">{t.stock.kindConsumable}</option>
             <option value="OIL">{t.stock.kindOil}</option>
           </select>
+          <select name="quality" aria-label={t.stock.qualityLabel} value={quality} onChange={(e) => setQuality(e.target.value as StockQuality)}>
+            <option value="NEW">{t.stock.qualityNew}</option>
+            <option value="USED">{t.stock.qualityUsed}</option>
+          </select>
           <input name="unit" placeholder={t.stock.unitPlaceholder} value={unit} onChange={(e) => setUnit(e.target.value)} required style={{ width: 130 }} />
           {editingId ? (
             <button type="button" aria-label={t.stock.stepDown} disabled={busy} onClick={() => stepQuantity(-1)}>-</button>
@@ -222,7 +230,7 @@ export function StockManager({
               <th>{t.stock.kindLabel}</th>
               <th>{t.stock.headers.qty}</th>
               <th>{t.stock.headers.price}</th>
-              <th>{t.stock.value}</th>
+              <th>{t.stock.qualityLabel}</th>
               <th>{t.stock.headers.description}</th>
               <th>{t.stock.headers.actions}</th>
             </tr>
@@ -260,7 +268,11 @@ export function StockManager({
                     </div>
                   </td>
                   <td>{formatRupiah(item.price, "IDR", t.locale)}</td>
-                  <td>{formatRupiah(item.quantity * item.price, "IDR", t.locale)}</td>
+                  <td>
+                    <span className={`badge ${item.quality === "USED" ? "badge-oq" : "badge-ip"}`}>
+                      {item.quality === "USED" ? t.stock.qualityUsed : t.stock.qualityNew}
+                    </span>
+                  </td>
                   <td>{item.description}</td>
                   <td>
                     {canManage ? <button type="button" className="action-btn" disabled={busy} onClick={() => startEdit(item)}>{t.stock.edit}</button> : <span className="muted">{t.stock.readOnly}</span>}

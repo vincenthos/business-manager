@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can } from "@/lib/permissions";
+import { formatPlate } from "@/lib/format";
 import { requirePageUser } from "@/lib/auth";
 import { getServiceRecord } from "@/services/vehicles.service";
 import { listStockItems } from "@/services/stock.service";
@@ -26,7 +27,7 @@ export default async function ServiceRecordDetailPage({
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div>
           <h1 style={{ marginTop: "0.25rem" }}>
-            {record.vehicle.plate} &mdash; {record.vehicle.customer.name}
+            {formatPlate(record.vehicle.plate)} &mdash; {record.vehicle.customer.name}
           </h1>
           <p className="muted">
             {[record.vehicle.brand, record.vehicle.type, record.vehicle.color].filter(Boolean).join(" ")}
@@ -50,7 +51,7 @@ export default async function ServiceRecordDetailPage({
           ownerName: record.vehicle.customer.name,
           ownerAddress: record.vehicle.customer.address,
           ownerContact: record.vehicle.customer.contact,
-          plate: record.vehicle.plate,
+          plate: formatPlate(record.vehicle.plate),
           brand: record.vehicle.brand,
           type: record.vehicle.type,
           color: record.vehicle.color,

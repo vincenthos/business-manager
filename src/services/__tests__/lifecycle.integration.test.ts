@@ -48,7 +48,7 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
 
   it("PART timeline use deducts stock and record deletion restores it", async () => {
     const item = await createStockItem(
-      { name: `IT Oil ${stamp}`, category: "Test", kind: "PART" as const, unit: "pcs", quantity: 10, minStock: 0, price: 95000, description: "" },
+      { name: `IT Oil ${stamp}`, category: "Test", kind: "PART" as const, quality: "NEW" as const, unit: "pcs", quantity: 10, minStock: 0, price: 95000, description: "" },
       actor
     );
     stockId = item.id;
@@ -58,7 +58,7 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
         ownerName: "Integration Tester",
         ownerAddress: "",
         ownerContact: "",
-        plate: `IT ${stamp}`,
+        plate: `IT ${stamp} AB`,
         brand: "TestBrand",
         type: "Sedan",
         color: "Red",
@@ -140,6 +140,7 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
         name: `IT Engine Oil ${stamp}`,
         category: "Fluids",
         kind: "CONSUMABLE" as const,
+        quality: "NEW" as const,
         unit: "L",
         quantity: 20,
         minStock: 4,
@@ -155,7 +156,7 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
           ownerName: "Integration Tester",
           ownerAddress: "",
           ownerContact: "",
-          plate: `IT OIL ${stamp}`,
+          plate: `IT OIL ${stamp} AB`,
           brand: "TestBrand",
           type: "Hatchback",
           color: "Black",

@@ -31,6 +31,7 @@ export default async function StockPage({
     name: i.name,
     category: i.category,
     kind: i.kind,
+    quality: i.quality,
     unit: i.unit,
     quantity: Number(i.quantity),
     minStock: Number(i.minStock),

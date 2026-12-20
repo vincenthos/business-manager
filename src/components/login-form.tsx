@@ -27,7 +27,7 @@ export function LoginForm() {
         setError(data?.error || (res.status >= 500 ? t.login.serverError : t.login.loginFailed));
         return;
       }
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setError(t.login.networkError);

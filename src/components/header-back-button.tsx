@@ -9,10 +9,10 @@ export function HeaderBackButton() {
   const pathname = usePathname();
   const { t } = useLocale();
 
-  if (pathname === "/") return null;
+  if (pathname === "/dashboard") return null;
 
   return (
-    <button type="button" onClick={() => router.push("/")}>
+    <button type="button" onClick={() => router.push("/dashboard")}>
       &larr; {t.common.back}
     </button>
   );

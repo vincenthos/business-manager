@@ -163,7 +163,7 @@ export async function requirePageUser(): Promise<SessionUser> {
 /** For Server Components / Pages: redirects users without the permission to /. */
 export async function requirePagePermission(permission: Permission): Promise<SessionUser> {
   const user = await requirePageUser();
-  if (!can(user.role, permission)) redirect("/");
+  if (!can(user.role, permission)) redirect("/dashboard");
   return user;
 }
 

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import logo from "../icon.jpeg";
+import logo from "./icon.jpeg";
 import { db } from "@/lib/db";
 import { getDictionary } from "@/lib/i18n/locale";
 import { formatRupiah } from "@/lib/format";
@@ -8,7 +8,7 @@ import { LanguageToggle } from "@/components/language-toggle";
 
 export const dynamic = "force-dynamic";
 
-export default async function CatalogPage() {
+export default async function LandingPage() {
   const t = await getDictionary();
   const [shop, services, items] = await Promise.all([
     db.shopSettings.findUnique({ where: { id: 1 } }).catch(() => null),
@@ -29,7 +29,10 @@ export default async function CatalogPage() {
           <Image src={logo} alt="" width={40} height={40} priority />
           <strong style={{ fontSize: "1.1rem" }}>{shopName}</strong>
         </div>
-        <LanguageToggle />
+        <div className="row" style={{ alignItems: "center" }}>
+          <LanguageToggle />
+          <Link href="/login" className="btn-primary button-link">{t.catalog.staffLogin}</Link>
+        </div>
       </header>
 
       <h1 style={{ marginBottom: "0.25rem" }}>{t.catalog.title}</h1>
@@ -79,7 +82,6 @@ export default async function CatalogPage() {
         <h2 style={{ marginTop: 0 }}>{t.catalog.contactTitle}</h2>
         {address ? <p>{address}</p> : null}
         {shop?.phone ? <p>{shop.phone}</p> : null}
-        <Link href="/login" className="muted">{t.catalog.staffLogin}</Link>
       </section>
     </main>
   );

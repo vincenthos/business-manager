@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <div className="row" style={{ gap: "0.5rem", alignItems: "center" }}>
             <Image src={logo} alt="" width={40} height={40} priority />
             <strong>
-              <Link href="/">{shopName || t.brand}</Link>
+              <Link href="/dashboard">{shopName || t.brand}</Link>
             </strong>
             {shopName ? (
               <span className="muted" style={{ fontSize: "0.85em" }}>{t.brand}</span>

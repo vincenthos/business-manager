@@ -9,7 +9,7 @@ import {
   validationActionError,
 } from "@/lib/errors";
 import { customerSchema } from "@/lib/validation/schemas";
-import { deleteCustomer, updateCustomer } from "@/services/customer.service";
+import { deleteCustomer, mergeCustomers, updateCustomer } from "@/services/customer.service";
 import type { ActionResult } from "@/lib/actions/stock.actions";
 
 function fail<T>(err: unknown): ActionResult<T> {
@@ -41,6 +41,19 @@ export async function deleteCustomerAction(id: string): Promise<ActionResult<{ i
     await deleteCustomer(id, actor);
     revalidatePath("/customers");
     return { ok: true, data: { id } };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function mergeCustomersAction(sourceId: string, targetId: string): Promise<ActionResult> {
+  try {
+    const actor = await requirePermission("record:delete");
+    await mergeCustomers(sourceId, targetId, actor);
+    revalidatePath("/customers");
+    revalidatePath(`/customers/${sourceId}`);
+    revalidatePath(`/customers/${targetId}`);
+    return { ok: true };
   } catch (err) {
     return fail(err);
   }

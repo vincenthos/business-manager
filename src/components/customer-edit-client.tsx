@@ -2,7 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { deleteCustomerAction, updateCustomerAction } from "@/lib/actions/customer.actions";
+import { deleteCustomerAction, mergeCustomersAction, updateCustomerAction } from "@/lib/actions/customer.actions";
 import { useLocale } from "@/lib/i18n/context";
 
 export interface CustomerEditData {
@@ -18,10 +18,12 @@ export function CustomerEditClient({
   customer,
   canEdit,
   canDelete,
+  mergeTargets,
 }: {
   customer: CustomerEditData;
   canEdit: boolean;
   canDelete: boolean;
+  mergeTargets: Array<{ id: string; name: string }>;
 }) {
   const router = useRouter();
   const { t } = useLocale();
@@ -33,6 +35,7 @@ export function CustomerEditClient({
   const [notes, setNotes] = useState(customer.notes);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mergeTargetId, setMergeTargetId] = useState("");
 
   function cancel() {
     setName(customer.name);
@@ -70,6 +73,21 @@ export function CustomerEditClient({
     router.push("/customers");
   }
 
+  async function onMerge() {
+    const target = mergeTargets.find((m) => m.id === mergeTargetId);
+    if (!target) return;
+    if (!confirm(t.customers.mergeConfirm(customer.name, target.name))) return;
+    setError("");
+    setBusy(true);
+    const res = await mergeCustomersAction(customer.id, target.id);
+    setBusy(false);
+    if (!res.ok) {
+      setError(res.error || t.customers.mergeFailed);
+      return;
+    }
+    router.push(`/customers/${target.id}`);
+  }
+
   if (!canEdit && !canDelete) return null;
 
   return (
@@ -92,12 +110,27 @@ export function CustomerEditClient({
           </div>
         </form>
       ) : (
-        <div className="row">
-          {canEdit ? (
-            <button type="button" className="action-btn" disabled={busy} onClick={() => setEditing(true)}>{t.customers.edit}</button>
-          ) : null}
-          {canDelete ? (
-            <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={onDelete}>{t.customers.delete}</button>
+        <div style={{ display: "grid", gap: "0.5rem" }}>
+          <div className="row">
+            {canEdit ? (
+              <button type="button" className="action-btn" disabled={busy} onClick={() => setEditing(true)}>{t.customers.edit}</button>
+            ) : null}
+            {canDelete ? (
+              <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={onDelete}>{t.customers.delete}</button>
+            ) : null}
+          </div>
+          {canDelete && mergeTargets.length > 0 ? (
+            <div className="row">
+              <select aria-label={t.customers.mergeInto} value={mergeTargetId} onChange={(e) => setMergeTargetId(e.target.value)}>
+                <option value="">{t.customers.mergeInto}</option>
+                {mergeTargets.map((m) => (
+                  <option key={m.id} value={m.id}>{m.name}</option>
+                ))}
+              </select>
+              <button type="button" className="action-btn" disabled={!mergeTargetId || busy} onClick={onMerge}>
+                {t.customers.merge}
+              </button>
+            </div>
           ) : null}
         </div>
       )}

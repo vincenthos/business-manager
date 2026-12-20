@@ -190,13 +190,34 @@ export async function createServiceRecord(
         });
         vehicleId = existingVehicle.id;
       } else {
-        const customer = await tx.customer.create({
-          data: {
-            name: ownerName,
-            address: ownerAddress,
-            contact: data.ownerContact,
-          },
-        });
+        // Reuse an existing customer instead of creating a duplicate:
+        // same contact number (case-insensitive) wins, then an exact name.
+        const contact = data.ownerContact.trim();
+        const existingCustomer = contact
+          ? await tx.customer.findFirst({
+              where: { contact: { equals: contact, mode: "insensitive" } },
+            })
+          : null;
+        const customerMatch =
+          existingCustomer ??
+          (ownerName ? await tx.customer.findFirst({ where: { name: ownerName } }) : null);
+
+        const customer = customerMatch
+          ? await tx.customer.update({
+              where: { id: customerMatch.id },
+              data: {
+                ...(ownerName ? { name: ownerName } : {}),
+                ...(ownerAddress ? { address: ownerAddress } : {}),
+                ...(contact ? { contact } : {}),
+              },
+            })
+          : await tx.customer.create({
+              data: {
+                name: ownerName,
+                address: ownerAddress,
+                contact: data.ownerContact,
+              },
+            });
         const vehicle = await tx.vehicle.create({
           data: {
             plate,

@@ -204,3 +204,56 @@ export async function deleteCustomer(id: string, actor: Actor) {
     );
   });
 }
+
+/** Light id/name list for pickers (e.g. the merge target select). */
+export async function listCustomerOptions(excludeId?: string) {
+  return db.customer.findMany({
+    where: excludeId ? { id: { not: excludeId } } : {},
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+    take: 500,
+  });
+}
+
+/**
+ * Merge duplicate customers: all vehicles of the source move to the target,
+ * then the (now childless) source row is deleted.
+ */
+export async function mergeCustomers(sourceId: string, targetId: string, actor: Actor) {
+  assertCan(actor, "record:delete");
+  if (sourceId === targetId) throw new AppError("Pick two different customers.", 400);
+
+  await db.$transaction(async (tx) => {
+    const [source, target] = await Promise.all([
+      tx.customer.findUnique({
+        where: { id: sourceId },
+        include: { _count: { select: { vehicles: true } } },
+      }),
+      tx.customer.findUnique({ where: { id: targetId } }),
+    ]);
+    if (!source || !target) throw new AppError("Customer not found.", 404);
+
+    await tx.vehicle.updateMany({
+      where: { customerId: sourceId },
+      data: { customerId: targetId },
+    });
+    await tx.customer.delete({ where: { id: sourceId } });
+
+    await logAudit(
+      {
+        userId: actor.id,
+        ip: actor.ip,
+        action: "CUSTOMER_MERGED",
+        entityType: "Customer",
+        entityId: targetId,
+        metadata: {
+          sourceId,
+          sourceName: source.name,
+          targetName: target.name,
+          movedVehicles: source._count.vehicles,
+        },
+      },
+      tx
+    );
+  });
+}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePageUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { getCustomer } from "@/services/customer.service";
+import { getCustomer, listCustomerOptions } from "@/services/customer.service";
 import { CustomerEditClient } from "@/components/customer-edit-client";
 import { formatDate, formatPlate, formatRupiah } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n/locale";
@@ -17,6 +17,8 @@ export default async function CustomerDetailPage({
   const { id } = await params;
   const customer = await getCustomer(id);
   if (!customer) notFound();
+  const canDelete = can(user.role, "record:delete");
+  const mergeTargets = canDelete ? await listCustomerOptions(customer.id) : [];
 
   return (
     <div>
@@ -57,7 +59,8 @@ export default async function CustomerDetailPage({
           notes: customer.notes,
         }}
         canEdit={can(user.role, "record:details")}
-        canDelete={can(user.role, "record:delete")}
+        canDelete={canDelete}
+        mergeTargets={mergeTargets}
       />
 
       <section className="section">

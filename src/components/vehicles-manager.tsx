@@ -54,7 +54,6 @@ export function VehiclesManager({
   const router = useRouter();
   const { t } = useLocale();
   const canBulkStatus = can(role, "record:bulk-status");
-  const canInvoice = can(role, "invoice:manage");
   const canDelete = can(role, "record:delete");
   const [ownerName, setOwnerName] = useState("");
   const [ownerAddress, setOwnerAddress] = useState("");
@@ -274,7 +273,6 @@ export function VehiclesManager({
                   <td>
                     <div className="row">
                       <Link href={`/vehicles/${r.id}`} className="action-btn">{t.vehicles.open}</Link>
-                      {canInvoice ? <Link href={`/invoices/new?serviceRecordId=${r.id}`} className="action-btn">{t.vehicles.invoice}</Link> : null}
                       {canDelete ? <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => handleDelete(r.id)}>{t.vehicles.delete}</button> : null}
                     </div>
                   </td>

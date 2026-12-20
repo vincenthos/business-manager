@@ -101,9 +101,14 @@ export default async function LandingPage() {
         )}
       </section>
 
-      <div style={{ display: "grid", gap: "0.5rem", marginBottom: "1.5rem" }}>
-        <Marquee items={oilBrands} reverse />
-        <Marquee items={carBrands} />
+      <div style={{ marginBottom: "1.5rem" }}>
+        <div className="muted" style={{ fontSize: "0.75rem", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "0.35rem" }}>
+          {t.catalog.workedWith}
+        </div>
+        <div style={{ display: "grid", gap: "0.5rem" }}>
+          <Marquee items={oilBrands} reverse />
+          <Marquee items={carBrands} />
+        </div>
       </div>
 
       <section className="section">

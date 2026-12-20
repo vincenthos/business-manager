@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 const OIL_BRAND_LOGOS = [
   { name: "Fuchs", logo: "/brands/fuchs-logo.jpg" },
   { name: "Total", logo: "/brands/total-logo.png" },
+  { name: "Castrol", logo: "/brands/castrol-logo.png" },
 ];
 
 export default async function LandingPage() {

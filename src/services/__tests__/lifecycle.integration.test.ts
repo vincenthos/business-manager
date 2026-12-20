@@ -48,7 +48,7 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
 
   it("PART timeline use deducts stock and record deletion restores it", async () => {
     const item = await createStockItem(
-      { name: `IT Oil ${stamp}`, category: "Test", kind: "PART" as const, quality: "NEW" as const, unit: "pcs", quantity: 10, minStock: 0, price: 95000, description: "" },
+      { name: `IT Oil ${stamp}`, tags: "", kind: "PART" as const, quality: "NEW" as const, unit: "pcs", quantity: 10, minStock: 0, price: 95000, description: "" },
       actor
     );
     stockId = item.id;
@@ -151,7 +151,7 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
     const consumable = await createStockItem(
       {
         name: `IT Engine Oil ${stamp}`,
-        category: "Fluids",
+        tags: "",
         kind: "CONSUMABLE" as const,
         quality: "NEW" as const,
         unit: "L",

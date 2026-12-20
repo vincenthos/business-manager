@@ -625,3 +625,9 @@ button.action-btn-success:hover:not(:disabled) {
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; }
 }
+/* Stock table: each item is two lines (main line + description/type/tags). */
+.stock-table tbody tr:nth-child(even) { background: transparent; }
+.stock-table tbody tr:nth-child(4n+3),
+.stock-table tbody tr:nth-child(4n+4) { background: var(--color-zebra); }
+.stock-table tbody tr.stock-line-1 td { border-bottom: none; }
+.stock-table tbody tr.stock-line-2 td { padding-top: 0.1rem; }

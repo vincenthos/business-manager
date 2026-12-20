@@ -29,7 +29,7 @@ export default async function StockPage({
   const rows = result.items.map((i) => ({
     id: i.id,
     name: i.name,
-    category: i.category,
+    tags: i.tags,
     kind: i.kind,
     quality: i.quality,
     unit: i.unit,

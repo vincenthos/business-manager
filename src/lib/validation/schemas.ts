@@ -55,9 +55,9 @@ export const updateUserRoleSchema = z.object({
 export const stockItemSchema = z
   .object({
     name: z.string().trim().min(1, "Name is required").max(200),
-    category: z.string().trim().min(1).max(100).default("General"),
     kind: z.nativeEnum(StockKind).default(StockKind.PART),
     quality: z.nativeEnum(StockQuality).default(StockQuality.NEW),
+    tags: z.string().trim().max(500).default(""),
     unit: z.string().trim().min(1).max(20).default("pcs"),
     quantity: requiredNumber(z.coerce.number().min(0, "Quantity cannot be negative")),
     minStock: requiredNumber(z.coerce.number().min(0)).default(0),

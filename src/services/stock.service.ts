@@ -45,7 +45,7 @@ export async function listStockItems(
   const [items, total] = await Promise.all([
     db.stockItem.findMany({
       where,
-      orderBy: [{ category: "asc" }, { name: "asc" }],
+      orderBy: { name: "asc" },
       skip,
       take: pageSize,
     }),
@@ -102,9 +102,9 @@ export async function getStockSummary(): Promise<StockSummary> {
 export async function createStockItem(
   data: {
     name: string;
-    category: string;
     kind: StockKind;
     quality: StockQuality;
+    tags: string;
     unit: string;
     quantity: number;
     minStock: number;
@@ -123,9 +123,9 @@ export async function createStockItem(
     const created = await tx.stockItem.create({
       data: {
         name: data.name,
-        category: data.category,
         kind: data.kind,
         quality: data.quality,
+        tags: data.tags,
         unit: data.unit,
         quantity: data.quantity,
         minStock: data.minStock,
@@ -225,9 +225,9 @@ export async function updateStockItem(
   id: string,
   data: {
     name: string;
-    category: string;
     kind: StockKind;
     quality: StockQuality;
+    tags: string;
     unit: string;
     quantity: number;
     minStock: number;
@@ -251,9 +251,9 @@ export async function updateStockItem(
       where: { id },
       data: {
         name: data.name,
-        category: data.category,
         kind: data.kind,
         quality: data.quality,
+        tags: data.tags,
         unit: data.unit,
         quantity: data.quantity,
         minStock: data.minStock,

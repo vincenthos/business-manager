@@ -182,6 +182,7 @@ model StockItem {
   category        String          @default("General")
   kind            StockKind       @default(PART)
   quality         StockQuality    @default(NEW)
+  tags            String          @default("")
   unit            String          @default("pcs")
   quantity        Decimal         @default(0) @db.Decimal(12, 3)
   minStock        Decimal         @default(0) @db.Decimal(12, 3)

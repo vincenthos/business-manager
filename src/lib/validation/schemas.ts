@@ -131,42 +131,21 @@ export const timelineEntrySchema = z
     unitPrice: requiredNumber(z.coerce.number().min(0)).default(0),
   })
   .superRefine((data, ctx) => {
-    if (data.type === TimelineEntryType.PART && !data.stockItemId) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["stockItemId"],
-        message: "Select a stock item for part entries.",
-      });
-    }
-    if (data.type === TimelineEntryType.PART && (!Number.isInteger(data.quantity) || data.quantity < 1)) {
+    if (data.type === TimelineEntryType.PART && data.stockItemId && (!Number.isInteger(data.quantity) || data.quantity < 1)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["quantity"],
         message: "Part quantity must be a whole number of at least 1.",
       });
     }
-    if (data.type === TimelineEntryType.CONSUMABLE && !data.stockItemId) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["stockItemId"],
-        message: "Select a consumable for consumable entries.",
-      });
-    }
-    if (data.type === TimelineEntryType.CONSUMABLE && data.quantity <= 0) {
+    if (data.type === TimelineEntryType.CONSUMABLE && data.stockItemId && data.quantity <= 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["quantity"],
         message: "Consumable quantity must be greater than 0.",
       });
     }
-    if (data.type === TimelineEntryType.OIL && !data.stockItemId) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["stockItemId"],
-        message: "Select an oil for oil entries.",
-      });
-    }
-    if (data.type === TimelineEntryType.OIL && data.quantity <= 0) {
+    if (data.type === TimelineEntryType.OIL && data.stockItemId && data.quantity <= 0) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["quantity"],

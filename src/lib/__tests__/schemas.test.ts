@@ -23,15 +23,10 @@ describe("validation boundaries", () => {
     expect(bulkStatusSchema.safeParse({ ids: ["a"], status: "DN" }).success).toBe(true);
   });
 
-  it("requires a stock item for PART timeline entries", () => {
-    const res = timelineEntrySchema.safeParse({
-      serviceRecordId: "sr-1",
-      type: "PART",
-      description: "Oil filter",
-      quantity: 1,
-      unitPrice: 45000,
-    });
-    expect(res.success).toBe(false);
+  it("allows PART timeline entries without a stock item, keeping quantity rules when one is picked", () => {
+    const base = { serviceRecordId: "sr-1", type: "PART", description: "Custom bracket", quantity: 1, unitPrice: 45000 };
+    expect(timelineEntrySchema.safeParse(base).success).toBe(true);
+    expect(timelineEntrySchema.safeParse({ ...base, stockItemId: "filter-1", quantity: 1.5 }).success).toBe(false);
   });
 
   it("does not require minutes for SERVICE timeline entries", () => {
@@ -95,9 +90,9 @@ describe("validation boundaries", () => {
     ).toBe(false);
   });
 
-  it("requires a stock item for OIL timeline entries", () => {
+  it("allows OIL timeline entries without a stock item", () => {
     const base = { serviceRecordId: "sr-1", description: "Engine oil", unitPrice: 95000, quantity: 3.5 };
-    expect(timelineEntrySchema.safeParse({ ...base, type: "OIL" }).success).toBe(false);
+    expect(timelineEntrySchema.safeParse({ ...base, type: "OIL" }).success).toBe(true);
     expect(timelineEntrySchema.safeParse({ ...base, type: "OIL", stockItemId: "oil-1" }).success).toBe(true);
   });
 

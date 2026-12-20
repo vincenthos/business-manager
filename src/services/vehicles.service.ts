@@ -408,22 +408,13 @@ export async function addTimelineEntry(
   actor: Actor
 ) {
   assertCan(actor, "timeline:write");
-  if (data.type === TimelineEntryType.PART && !data.stockItemId) {
-    throw new AppError("Part entries require a stock item.", 400);
-  }
-  if (data.type === TimelineEntryType.PART && !Number.isInteger(data.quantity)) {
+  if (data.type === TimelineEntryType.PART && data.stockItemId && !Number.isInteger(data.quantity)) {
     throw new AppError("Part quantity must be a whole number.", 400);
   }
-  if (data.type === TimelineEntryType.CONSUMABLE && !data.stockItemId) {
-    throw new AppError("Consumable entries require a stock item.", 400);
-  }
-  if (data.type === TimelineEntryType.CONSUMABLE && !(data.quantity > 0)) {
+  if (data.type === TimelineEntryType.CONSUMABLE && data.stockItemId && !(data.quantity > 0)) {
     throw new AppError("Consumable quantity must be greater than 0.", 400);
   }
-  if (data.type === TimelineEntryType.OIL && !data.stockItemId) {
-    throw new AppError("Oil entries require a stock item.", 400);
-  }
-  if (data.type === TimelineEntryType.OIL && !(data.quantity > 0)) {
+  if (data.type === TimelineEntryType.OIL && data.stockItemId && !(data.quantity > 0)) {
     throw new AppError("Oil quantity must be greater than 0.", 400);
   }
   if (data.type !== TimelineEntryType.OTHER && !(data.unitPrice > 0)) {

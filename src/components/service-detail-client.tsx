@@ -247,11 +247,10 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
           <select name="entryType" value={entryType} onChange={(e) => setEntryType(e.target.value as TimelineEntryType)}>
             <option value={TimelineEntryType.SERVICE}>{t.vehicleDetail.labor}</option>
             <option value={TimelineEntryType.PART}>{t.vehicleDetail.part}</option>
-            <option value={TimelineEntryType.CONSUMABLE}>{t.vehicleDetail.consumable}</option>
             <option value={TimelineEntryType.OIL}>{t.vehicleDetail.oil}</option>
             <option value={TimelineEntryType.OTHER}>{t.vehicleDetail.other}</option>
           </select>
-          {entryType === TimelineEntryType.PART || entryType === TimelineEntryType.CONSUMABLE || entryType === TimelineEntryType.OIL ? (
+          {entryType === TimelineEntryType.PART || entryType === TimelineEntryType.OIL ? (
             <select name="stockItemId"
               value={stockItemId}
               onChange={(e) => {
@@ -301,7 +300,7 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
             </select>
           ) : null}
           <input name="description" placeholder={t.vehicleDetail.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} required style={{ flex: 1, minWidth: 160 }} />
-          {entryType === TimelineEntryType.PART || entryType === TimelineEntryType.CONSUMABLE || entryType === TimelineEntryType.OIL ? (
+          {entryType === TimelineEntryType.PART || entryType === TimelineEntryType.OIL ? (
             <input name="quantity" type="number" min={entryType === TimelineEntryType.PART ? "1" : "0"} step={entryType === TimelineEntryType.PART ? "1" : "0.5"} placeholder="Qty" aria-label={t.vehicleDetail.qtyLabel} value={quantity} onChange={(e) => setQuantity(e.target.value)} style={{ width: 70 }} />
           ) : null}
           <input name="unitPrice" type="number" min={entryType === TimelineEntryType.OTHER ? "0" : "0.01"} step="0.01" placeholder={t.vehicleDetail.unitPricePlaceholder} value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} style={{ width: 120 }} />

@@ -27,7 +27,7 @@ export default async function LoginPage() {
       <p className="muted">{t.login.subtitle}</p>
       <LoginForm />
       <div style={{ marginTop: "1rem", textAlign: "center" }}>
-        <Link href="/catalog" className="muted">{t.catalog.viewCatalog}</Link>
+        <Link href="/" className="muted">&larr; {t.common.back}</Link>
       </div>
     </main>
   );

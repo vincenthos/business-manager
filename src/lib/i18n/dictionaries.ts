@@ -38,7 +38,6 @@ const en = {
     empty: "Nothing listed yet.",
     available: "Available",
     outOfStock: "Out of stock",
-    viewCatalog: "View our catalog",
     staffLogin: "Staff login",
   },
   customers: {
@@ -435,7 +434,6 @@ const id: Dictionary = {
     empty: "Belum ada item.",
     available: "Tersedia",
     outOfStock: "Stok habis",
-    viewCatalog: "Lihat katalog kami",
     staffLogin: "Login staf",
   },
   customers: {

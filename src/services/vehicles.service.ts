@@ -143,6 +143,7 @@ export async function createServiceRecord(
     concern: string;
     findings: string;
     handled: string;
+    odometer?: number;
   },
   actor: Actor
 ) {
@@ -215,6 +216,7 @@ export async function createServiceRecord(
           concern: data.concern,
           findings: data.findings,
           handled: data.handled,
+          odometer: data.odometer ?? null,
         },
         include: { vehicle: { include: { customer: true } } },
       });

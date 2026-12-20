@@ -64,6 +64,7 @@ export function VehiclesManager({
   const [type, setType] = useState("");
   const [color, setColor] = useState("");
   const [concern, setConcern] = useState("");
+  const [odometer, setOdometer] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState<ServiceStatus | "">("");
   const [error, setError] = useState("");
@@ -114,6 +115,7 @@ export function VehiclesManager({
       concern,
       findings: "",
       handled: "",
+      odometer: odometer.trim() !== "" ? Number(odometer) : undefined,
     });
     setBusy(false);
     if (!res.ok) {
@@ -128,6 +130,7 @@ export function VehiclesManager({
     setType("");
     setColor("");
     setConcern("");
+    setOdometer("");
     setShowForm(false);
     router.refresh();
   }
@@ -213,6 +216,7 @@ export function VehiclesManager({
             ))}
           </datalist>
           <div className="row">
+            <input name="odometer" type="number" min="0" step="1" placeholder={t.vehicles.odometer} value={odometer} onChange={(e) => setOdometer(e.target.value)} style={{ width: 140 }} />
             <textarea name="concern" placeholder={t.vehicles.concern} value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} style={{ flex: 1 }} />
             <button type="submit" className="btn-primary" disabled={busy}>{t.vehicles.createRecord}</button>
             <button type="button" disabled={busy} onClick={() => setShowForm(false)}>{t.common.cancel}</button>

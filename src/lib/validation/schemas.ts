@@ -108,6 +108,7 @@ export const createServiceRecordSchema = z.object({
   concern: z.string().trim().max(2000).default(""),
   findings: z.string().trim().max(2000).default(""),
   handled: z.string().trim().max(2000).default(""),
+  odometer: requiredNumber(z.coerce.number().int().min(0)).optional(),
 });
 
 export const updateServiceRecordSchema = z.object({

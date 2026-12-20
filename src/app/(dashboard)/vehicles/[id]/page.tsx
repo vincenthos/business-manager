@@ -37,6 +37,7 @@ export default async function ServiceRecordDetailPage({
           <p className="muted">
             {[record.vehicle.brand, record.vehicle.type, record.vehicle.color].filter(Boolean).join(" ")}
             {record.vehicle.customer.contact ? ` | ${record.vehicle.customer.contact}` : ""}
+            {record.odometer != null ? ` | ${record.odometer.toLocaleString(t.locale)} km` : ""}
           </p>
         </div>
         {can(user.role, "invoice:manage") ? (

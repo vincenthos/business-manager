@@ -147,6 +147,7 @@ model ServiceRecord {
   concern   String          @default("")
   findings  String          @default("")
   handled   String          @default("")
+  odometer  Int?
   timeline  TimelineEntry[]
   invoices  Invoice[]
   createdAt DateTime        @default(now())

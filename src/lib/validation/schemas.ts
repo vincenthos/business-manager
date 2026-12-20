@@ -84,6 +84,18 @@ export const stockDeleteSchema = z.object({
   ids: z.array(z.string().min(1)).min(1, "No items selected.").max(100),
 });
 
+export const customerSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(200),
+  address: z.string().trim().max(500).default(""),
+  contact: z.string().trim().max(100).default(""),
+  email: z
+    .string()
+    .trim()
+    .max(200)
+    .default("")
+    .refine((v) => !v || /^\S+@\S+\.\S+$/.test(v), "Invalid email address"),
+  notes: z.string().trim().max(2000).default(""),
+});
 export const createServiceRecordSchema = z.object({
   ownerName: z.string().trim().min(1, "Owner name is required").max(200),
   ownerAddress: z.string().trim().max(500).default(""),

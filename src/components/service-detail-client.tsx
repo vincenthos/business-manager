@@ -43,6 +43,8 @@ export interface ServiceDetailProps {
   stockOptions: Array<{ id: string; name: string; quantity: number; price: number; kind: StockKind; unit: string }>;
   serviceOptions: Array<{ id: string; name: string; price: number }>;
   role: Role;
+  /** Customer id, so the owner name links to the customer record. */
+  ownerId: string;
   /** Owner/vehicle edit form is open (driven by the ?edit=owner URL param). */
   ownerEditing: boolean;
 }
@@ -55,7 +57,7 @@ const LEGAL_TRANSITIONS: Record<ServiceStatus, ServiceStatus[]> = {
   [ServiceStatus.PU]: [],
 };
 
-export function ServiceDetailClient({ record, stockOptions, serviceOptions, role, ownerEditing }: ServiceDetailProps) {
+export function ServiceDetailClient({ record, stockOptions, serviceOptions, role, ownerId, ownerEditing }: ServiceDetailProps) {
   const router = useRouter();
   const { t } = useLocale();
   const canWriteTimeline = can(role, "timeline:write");
@@ -196,7 +198,7 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
         ) : (
         <div style={{ display: "grid", gap: "0.35rem" }}>
           <div>
-            <strong>{record.ownerName}</strong>
+            <strong><Link href={`/customers/${ownerId}`}>{record.ownerName}</Link></strong>
             {record.ownerContact ? <span className="muted"> | {record.ownerContact}</span> : null}
           </div>
           {record.ownerAddress ? <div>{record.ownerAddress}</div> : null}

@@ -47,6 +47,7 @@ export default async function ServiceRecordDetailPage({
       <ServiceDetailClient
         key={record.id}
         role={user.role}
+        ownerId={record.vehicle.customer.id}
         ownerEditing={edit === "owner"}
         record={{
           id: record.id,

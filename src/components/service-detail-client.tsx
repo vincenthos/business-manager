@@ -8,6 +8,7 @@ import {
   addTimelineEntryAction,
   deleteTimelineEntryAction,
   updateServiceRecordAction,
+  updateServiceRecordDetailsAction,
 } from "@/lib/actions/vehicles.actions";
 import { formatDateTime, formatPlate, formatQuantity, formatRupiah } from "@/lib/format";
 import { useLocale } from "@/lib/i18n/context";
@@ -42,6 +43,8 @@ export interface ServiceDetailProps {
   stockOptions: Array<{ id: string; name: string; quantity: number; price: number; kind: StockKind; unit: string }>;
   serviceOptions: Array<{ id: string; name: string; price: number }>;
   role: Role;
+  /** Owner/vehicle edit form is open (driven by the ?edit=owner URL param). */
+  ownerEditing: boolean;
 }
 
 // Mirror of SERVICE_TRANSITIONS in vehicles.service.ts (client cannot import the service).
@@ -52,7 +55,7 @@ const LEGAL_TRANSITIONS: Record<ServiceStatus, ServiceStatus[]> = {
   [ServiceStatus.PU]: [],
 };
 
-export function ServiceDetailClient({ record, stockOptions, serviceOptions, role }: ServiceDetailProps) {
+export function ServiceDetailClient({ record, stockOptions, serviceOptions, role, ownerEditing }: ServiceDetailProps) {
   const router = useRouter();
   const { t } = useLocale();
   const canWriteTimeline = can(role, "timeline:write");
@@ -61,6 +64,13 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
   const [concern, setConcern] = useState(record.concern);
   const [findings, setFindings] = useState(record.findings);
   const [handled, setHandled] = useState(record.handled);
+
+  const [ownerName, setOwnerName] = useState(record.ownerName);
+  const [ownerAddress, setOwnerAddress] = useState(record.ownerAddress);
+  const [ownerContact, setOwnerContact] = useState(record.ownerContact);
+  const [brand, setBrand] = useState(record.brand);
+  const [vehicleType, setVehicleType] = useState(record.type);
+  const [color, setColor] = useState(record.color);
 
   const [entryType, setEntryType] = useState<TimelineEntryType>(TimelineEntryType.SERVICE);
   const [serviceId, setServiceId] = useState("");
@@ -80,6 +90,33 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
     setBusy(false);
     if (!res.ok) setError(res.error || t.vehicleDetail.updateFailed);
     else router.refresh();
+  }
+
+  async function onSaveOwnerVehicle(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    const res = await updateServiceRecordDetailsAction(record.id, {
+      ownerName,
+      ownerAddress,
+      ownerContact,
+      brand,
+      type: vehicleType,
+      color,
+    });
+    setBusy(false);
+    if (!res.ok) setError(res.error || t.vehicleDetail.updateFailed);
+    else router.replace(`/vehicles/${record.id}`);
+  }
+
+  function cancelOwnerEdit() {
+    setOwnerName(record.ownerName);
+    setOwnerAddress(record.ownerAddress);
+    setOwnerContact(record.ownerContact);
+    setBrand(record.brand);
+    setVehicleType(record.type);
+    setColor(record.color);
+    router.replace(`/vehicles/${record.id}`);
   }
 
   async function onAddEntry(e: FormEvent) {
@@ -129,12 +166,34 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
       <section className="section">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h2 style={{ marginTop: 0 }}>{t.vehicleDetail.ownerVehicle}</h2>
-          {canEditDetails ? (
-            <Link href={`/vehicles/${record.id}/edit`} className="action-btn">
+          {ownerEditing ? (
+            <button type="submit" form="owner-vehicle-form" className="action-btn" disabled={busy}>
+              {t.vehicleDetail.save}
+            </button>
+          ) : canEditDetails ? (
+            <Link href={`/vehicles/${record.id}?edit=owner`} className="action-btn">
               {t.vehicleDetail.edit}
             </Link>
           ) : null}
         </div>
+        {ownerEditing ? (
+          <form id="owner-vehicle-form" onSubmit={onSaveOwnerVehicle} style={{ display: "grid", gap: "0.5rem" }}>
+            <div className="row">
+              <input name="ownerName" placeholder={t.vehicles.ownerName} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+              <input name="ownerContact" placeholder={t.vehicles.contact} value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
+              <input name="ownerAddress" placeholder={t.vehicles.address} value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+            </div>
+            <div className="row">
+              <input name="plate" value={formatPlate(record.plate)} disabled title={t.vehicleDetail.plateImmutable} />
+              <input name="brand" placeholder={t.vehicles.brand} value={brand} onChange={(e) => setBrand(e.target.value)} />
+              <input name="type" placeholder={t.vehicles.vehicleType} value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} />
+              <input name="color" placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
+            </div>
+            <div className="row">
+              <button type="button" className="action-btn" disabled={busy} onClick={cancelOwnerEdit}>{t.vehicleDetail.cancel}</button>
+            </div>
+          </form>
+        ) : (
         <div style={{ display: "grid", gap: "0.35rem" }}>
           <div>
             <strong>{record.ownerName}</strong>
@@ -148,6 +207,7 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
               : ""}
           </div>
         </div>
+        )}
       </section>
 
       <section className="section">

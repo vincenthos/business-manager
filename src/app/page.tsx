@@ -10,11 +10,15 @@ export const dynamic = "force-dynamic";
 
 export default async function LandingPage() {
   const t = await getDictionary();
-  const [shop, services, items] = await Promise.all([
+  const [shop, services, items, vehicleBrands, oilItems] = await Promise.all([
     db.shopSettings.findUnique({ where: { id: 1 } }).catch(() => null),
     db.standardPrice.findMany({ where: { active: true }, orderBy: { name: "asc" } }),
     db.stockItem.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
+    db.vehicle.findMany({ where: { brand: { not: "" } }, distinct: ["brand"], select: { brand: true } }),
+    db.stockItem.findMany({ where: { kind: "OIL" }, select: { name: true }, orderBy: { name: "asc" } }),
   ]);
+  // Marquee banner: vehicle brands we service and oils we sell/recommend.
+  const marqueeItems = Array.from(new Set([...vehicleBrands.map((v) => v.brand), ...oilItems.map((o) => o.name)]));
   const shopName = shop?.name?.trim() || t.brand;
   const currency = shop?.currency || "IDR";
   const address = [shop?.street, shop?.city].filter(Boolean).join(", ");
@@ -78,6 +82,18 @@ export default async function LandingPage() {
         )}
       </section>
 
+      {marqueeItems.length > 0 ? (
+        <div className="marquee" aria-hidden="true">
+          <div className="marquee-track">
+            {[...marqueeItems, ...marqueeItems].map((item, i) => (
+              <span key={i} className="marquee-item">
+                {item}
+                <span className="marquee-sep">&#10022;</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{t.catalog.contactTitle}</h2>
         {address ? <p>{address}</p> : null}

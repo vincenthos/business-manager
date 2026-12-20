@@ -22,11 +22,9 @@ export default async function LandingPage() {
     db.stockItem.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
     db.vehicle.findMany({ where: { brand: { not: "" } }, distinct: ["brand"], select: { brand: true } }),
   ]);
-  // Marquee banner: vehicle brands we service plus the oil brand logos.
-  const marqueeItems: Array<{ key: string; label: string; logo?: string }> = [
-    ...vehicleBrands.map((v) => ({ key: `v-${v.brand}`, label: v.brand })),
-    ...OIL_BRAND_LOGOS.map((b) => ({ key: `o-${b.name}`, label: b.name, logo: b.logo })),
-  ];
+  // Marquee banners: oil brand logos on top, car brands below (opposite direction).
+  const oilBrands: MarqueeItem[] = OIL_BRAND_LOGOS.map((b) => ({ key: `o-${b.name}`, label: b.name, logo: b.logo }));
+  const carBrands: MarqueeItem[] = vehicleBrands.map((v) => ({ key: `v-${v.brand}`, label: v.brand }));
   const shopName = shop?.name?.trim() || t.brand;
   const currency = shop?.currency || "IDR";
   const address = [shop?.street, shop?.city].filter(Boolean).join(", ");
@@ -90,27 +88,43 @@ export default async function LandingPage() {
         )}
       </section>
 
-      {marqueeItems.length > 0 ? (
-        <div className="marquee" aria-hidden="true">
-          <div className="marquee-track">
-            {[...marqueeItems, ...marqueeItems].map((item, i) => (
-              <span key={i} className="marquee-item">
-                {item.logo ? (
-                  <Image src={item.logo} alt={item.label} width={90} height={28} className="marquee-logo" />
-                ) : (
-                  item.label
-                )}
-                <span className="marquee-sep">&#10022;</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      ) : null}
+      <div style={{ display: "grid", gap: "0.5rem", marginBottom: "1.5rem" }}>
+        <Marquee items={oilBrands} />
+        <Marquee items={carBrands} reverse />
+      </div>
+
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{t.catalog.contactTitle}</h2>
         {address ? <p>{address}</p> : null}
         {shop?.phone ? <p>{shop.phone}</p> : null}
       </section>
     </main>
+  );
+}
+
+interface MarqueeItem {
+  key: string;
+  label: string;
+  logo?: string;
+}
+
+/** Seamless scrolling strip; duplicated content animates by exactly half its width. */
+function Marquee({ items, reverse = false }: { items: MarqueeItem[]; reverse?: boolean }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="marquee" aria-hidden="true">
+      <div className={`marquee-track${reverse ? " marquee-reverse" : ""}`}>
+        {[...items, ...items].map((item, i) => (
+          <span key={i} className="marquee-item">
+            {item.logo ? (
+              <Image src={item.logo} alt={item.label} width={90} height={28} className="marquee-logo" />
+            ) : (
+              item.label
+            )}
+            <span className="marquee-sep">&#10022;</span>
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

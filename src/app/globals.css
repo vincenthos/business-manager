@@ -581,9 +581,12 @@ button.action-btn-success:hover:not(:disabled) {
   border-top: 1px solid var(--color-border-light);
   border-bottom: 1px solid var(--color-border-light);
   padding: 0.55rem 0;
-  margin-bottom: 1.5rem;
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-reverse {
+  animation-direction: reverse;
 }
 
 .marquee-track {

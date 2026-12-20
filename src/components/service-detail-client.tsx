@@ -303,7 +303,7 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
           {entryType === TimelineEntryType.PART || entryType === TimelineEntryType.OIL ? (
             <input name="quantity" type="number" min={entryType === TimelineEntryType.PART ? "1" : "0"} step={entryType === TimelineEntryType.PART ? "1" : "0.5"} placeholder="Qty" aria-label={t.vehicleDetail.qtyLabel} value={quantity} onChange={(e) => setQuantity(e.target.value)} style={{ width: 70 }} />
           ) : null}
-          <input name="unitPrice" type="number" min={entryType === TimelineEntryType.OTHER ? "0" : "0.01"} step="0.01" placeholder={t.vehicleDetail.unitPricePlaceholder} value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} style={{ width: 120 }} />
+          <input name="unitPrice" type="number" min={entryType === TimelineEntryType.OTHER || entryType === TimelineEntryType.SERVICE ? "0" : "0.01"} step="0.01" placeholder={t.vehicleDetail.unitPricePlaceholder} value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} style={{ width: 120 }} />
           <button type="submit" className="btn-primary" disabled={busy}>{t.vehicleDetail.addEntry}</button>
         </form>
         ) : null}

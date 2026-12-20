@@ -152,7 +152,7 @@ export const timelineEntrySchema = z
         message: "Oil quantity must be greater than 0.",
       });
     }
-    if (data.type !== TimelineEntryType.OTHER && !(data.unitPrice > 0)) {
+    if (data.type !== TimelineEntryType.OTHER && data.type !== TimelineEntryType.SERVICE && !(data.unitPrice > 0)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["unitPrice"],

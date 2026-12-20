@@ -68,7 +68,7 @@ describe("validation boundaries", () => {
     expect(res.success).toBe(false);
   });
 
-  it("only allows a 0 price on OTHER timeline entries", () => {
+  it("only allows a 0 price on OTHER and SERVICE timeline entries", () => {
     const base = { serviceRecordId: "sr-1", description: "Misc note" };
     expect(
       timelineEntrySchema.safeParse({ ...base, type: "OTHER", unitPrice: 0 }).success
@@ -78,7 +78,7 @@ describe("validation boundaries", () => {
     ).toBe(true);
     expect(
       timelineEntrySchema.safeParse({ ...base, type: "SERVICE", minutes: 30, unitPrice: 0 }).success
-    ).toBe(false);
+    ).toBe(true);
     expect(
       timelineEntrySchema.safeParse({
         ...base,

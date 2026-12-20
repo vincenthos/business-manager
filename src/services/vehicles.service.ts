@@ -417,7 +417,7 @@ export async function addTimelineEntry(
   if (data.type === TimelineEntryType.OIL && data.stockItemId && !(data.quantity > 0)) {
     throw new AppError("Oil quantity must be greater than 0.", 400);
   }
-  if (data.type !== TimelineEntryType.OTHER && !(data.unitPrice > 0)) {
+  if (data.type !== TimelineEntryType.OTHER && data.type !== TimelineEntryType.SERVICE && !(data.unitPrice > 0)) {
     throw new AppError("Only 'Other' entries may have a 0 price.", 400);
   }
 

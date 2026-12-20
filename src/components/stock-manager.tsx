@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState, FormEvent, type ReactNode } from "react";
+import { useState, FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { StockKind, StockQuality } from "@prisma/client";
@@ -185,31 +185,37 @@ export function StockManager({
       {canManage && showForm ? (
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{editingId ? t.stock.editTitle : t.stock.addTitle}</h2>
-        <form id="stock-item-form" onSubmit={onSubmit} className="row">
-          <input name="name" placeholder={t.stock.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required />
-          <input name="tags" placeholder={t.stock.tagsPlaceholder} value={tags} onChange={(e) => setTags(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
-          <select name="kind" aria-label={t.stock.kindLabel} value={kind} onChange={(e) => setKind(e.target.value as StockKind)}>
-            <option value="PART">{t.stock.kindPart}</option>
-            <option value="CONSUMABLE">{t.stock.kindConsumable}</option>
-            <option value="OIL">{t.stock.kindOil}</option>
-          </select>
-          <select name="quality" aria-label={t.stock.qualityLabel} value={quality} onChange={(e) => setQuality(e.target.value as StockQuality)}>
-            <option value="NEW">{t.stock.qualityNew}</option>
-            <option value="USED">{t.stock.qualityUsed}</option>
-          </select>
-          <input name="unit" placeholder={t.stock.unitPlaceholder} value={unit} onChange={(e) => setUnit(e.target.value)} required style={{ width: 130 }} />
-          {editingId ? (
-            <button type="button" aria-label={t.stock.stepDown} disabled={busy} onClick={() => stepQuantity(-1)}>-</button>
-          ) : null}
-          <input name="quantity" type="number" min="0" step={kind === "PART" ? "1" : "0.5"} placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
-          {editingId ? (
-            <button type="button" aria-label={t.stock.stepUp} disabled={busy} onClick={() => stepQuantity(1)}>+</button>
-          ) : null}
-          <input name="minStock" type="number" min="0" step={kind === "PART" ? "1" : "0.5"} placeholder={t.stock.minStockPlaceholder} value={minStock} onChange={(e) => setMinStock(e.target.value)} style={{ width: 110 }} />
-          <input name="price" type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
-          <input name="description" placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
-          <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.stock.update : t.stock.add}</button>
-          <button type="button" onClick={resetForm}>{t.stock.cancel}</button>
+        <form id="stock-item-form" onSubmit={onSubmit} style={{ display: "grid", gap: "0.5rem" }}>
+          <div className="row">
+            <input name="name" placeholder={t.stock.namePlaceholder} value={name} onChange={(e) => setName(e.target.value)} required style={{ flex: 1, minWidth: 200 }} />
+            {editingId ? (
+              <button type="button" aria-label={t.stock.stepDown} disabled={busy} onClick={() => stepQuantity(-1)}>-</button>
+            ) : null}
+            <input name="quantity" type="number" min="0" step={kind === "PART" ? "1" : "0.5"} placeholder={t.stock.qtyPlaceholder} value={quantity} onChange={(e) => setQuantity(e.target.value)} required style={{ width: 90 }} />
+            {editingId ? (
+              <button type="button" aria-label={t.stock.stepUp} disabled={busy} onClick={() => stepQuantity(1)}>+</button>
+            ) : null}
+            <input name="unit" placeholder={t.stock.unitPlaceholder} value={unit} onChange={(e) => setUnit(e.target.value)} required style={{ width: 110 }} />
+            <input name="price" type="number" min="0" step="0.01" placeholder={t.stock.pricePlaceholder} value={price} onChange={(e) => setPrice(e.target.value)} required style={{ width: 130 }} />
+          </div>
+          <div className="row">
+            <input name="description" placeholder={t.stock.descriptionPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
+            <select name="kind" aria-label={t.stock.kindLabel} value={kind} onChange={(e) => setKind(e.target.value as StockKind)}>
+              <option value="PART">{t.stock.kindPart}</option>
+              <option value="CONSUMABLE">{t.stock.kindConsumable}</option>
+              <option value="OIL">{t.stock.kindOil}</option>
+            </select>
+            <input name="tags" placeholder={t.stock.tagsPlaceholder} value={tags} onChange={(e) => setTags(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+          </div>
+          <div className="row">
+            <select name="quality" aria-label={t.stock.qualityLabel} value={quality} onChange={(e) => setQuality(e.target.value as StockQuality)}>
+              <option value="NEW">{t.stock.qualityNew}</option>
+              <option value="USED">{t.stock.qualityUsed}</option>
+            </select>
+            <input name="minStock" type="number" min="0" step={kind === "PART" ? "1" : "0.5"} placeholder={t.stock.minStockPlaceholder} value={minStock} onChange={(e) => setMinStock(e.target.value)} style={{ width: 130 }} />
+            <button type="submit" className="btn-primary" disabled={busy}>{editingId ? t.stock.update : t.stock.add}</button>
+            <button type="button" onClick={resetForm}>{t.stock.cancel}</button>
+          </div>
         </form>
       </section>
       ) : null}
@@ -221,78 +227,71 @@ export function StockManager({
             {t.stock.deleteSelected(selected.size)}
           </button> : null}
         </div>
-        <table className="stock-table">
+        <table>
           <thead>
             <tr>
               <th style={{ width: 32 }}></th>
               <th>{t.stock.headers.name}</th>
+              <th>{t.stock.kindLabel}</th>
               <th>{t.stock.headers.qty}</th>
-              <th>{t.stock.headers.unit}</th>
               <th>{t.stock.headers.price}</th>
-            </tr>
-            <tr>
-              <th></th>
+              <th>{t.stock.qualityLabel}</th>
               <th>{t.stock.headers.descriptions}</th>
-              <th>{t.stock.headers.type}</th>
-              <th colSpan={2}>{t.stock.headers.tags}</th>
+              <th>{t.stock.headers.tags}</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             {initialItems.length === 0 ? (
-              <tr><td colSpan={5} className="muted">{t.stock.empty}</td></tr>
+              <tr><td colSpan={9} className="muted">{t.stock.empty}</td></tr>
             ) : (
               initialItems.map((item) => (
-                <Fragment key={item.id}>
-                  <tr className="stock-line-1">
-                    <td rowSpan={2}>
-                      <input name="selected"
-                        type="checkbox"
-                        aria-label={t.stock.selectItem(item.name)}
-                        disabled={!canManage}
-                        checked={selected.has(item.id)}
-                        onChange={() => toggleOne(item.id)}
-                      />
-                    </td>
-                    <td><strong>{item.name}</strong></td>
-                    <td>
-                      <div className="row">
-                        <span>{formatQuantity(item.quantity, item.unit)}</span>
-                        {item.quantity === 0 ? (
-                          <span className="badge badge-void">{t.stock.outOfStock}</span>
-                        ) : item.minStock > 0 && item.quantity <= item.minStock ? (
-                          <span className="badge badge-oq">{t.stock.low}</span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td>{item.unit}</td>
-                    <td>{formatRupiah(item.price, "IDR", t.locale)}</td>
-                  </tr>
-                  <tr className="stock-line-2">
-                    <td className="muted">{item.description || "-"}</td>
-                    <td>
-                      <div className="row">
-                        <span className={`badge ${item.kind === "PART" ? "badge-ip" : "badge-oq"}`}>
-                          {item.kind === "PART" ? t.stock.kindPart : item.kind === "OIL" ? t.stock.kindOil : t.stock.kindConsumable}
-                        </span>
-                        <span className={`badge ${item.quality === "USED" ? "badge-oq" : "badge-ip"}`}>
-                          {item.quality === "USED" ? t.stock.qualityUsed : t.stock.qualityNew}
-                        </span>
-                      </div>
-                    </td>
-                    <td colSpan={2}>
-                      <div className="row" style={{ justifyContent: "space-between" }}>
-                        <div className="row">
-                          {item.tags
-                            ? item.tags.split(",").map((tag) => tag.trim()).filter(Boolean).map((tag) => (
-                                <span key={tag} className="badge">{tag}</span>
-                              ))
-                            : <span className="muted">-</span>}
-                        </div>
-                        {canManage ? <button type="button" className="action-btn" disabled={busy} onClick={() => startEdit(item)}>{t.stock.edit}</button> : <span className="muted">{t.stock.readOnly}</span>}
-                      </div>
-                    </td>
-                  </tr>
-                </Fragment>
+                <tr key={item.id}>
+                  <td>
+                    <input name="selected"
+                      type="checkbox"
+                      aria-label={t.stock.selectItem(item.name)}
+                      disabled={!canManage}
+                      checked={selected.has(item.id)}
+                      onChange={() => toggleOne(item.id)}
+                    />
+                  </td>
+                  <td>{item.name}</td>
+                  <td>
+                    <span className={`badge ${item.kind === "PART" ? "badge-ip" : "badge-oq"}`}>
+                      {item.kind === "PART" ? t.stock.kindPart : item.kind === "OIL" ? t.stock.kindOil : t.stock.kindConsumable}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="row">
+                      <span>{formatQuantity(item.quantity, item.unit)}</span>
+                      {item.quantity === 0 ? (
+                        <span className="badge badge-void">{t.stock.outOfStock}</span>
+                      ) : item.minStock > 0 && item.quantity <= item.minStock ? (
+                        <span className="badge badge-oq">{t.stock.low}</span>
+                      ) : null}
+                    </div>
+                  </td>
+                  <td>{formatRupiah(item.price, "IDR", t.locale)}</td>
+                  <td>
+                    <span className={`badge ${item.quality === "USED" ? "badge-oq" : "badge-ip"}`}>
+                      {item.quality === "USED" ? t.stock.qualityUsed : t.stock.qualityNew}
+                    </span>
+                  </td>
+                  <td>{item.description}</td>
+                  <td>
+                    <div className="row">
+                      {item.tags
+                        ? item.tags.split(",").map((tag) => tag.trim()).filter(Boolean).map((tag) => (
+                            <span key={tag} className="badge">{tag}</span>
+                          ))
+                        : "-"}
+                    </div>
+                  </td>
+                  <td>
+                    {canManage ? <button type="button" className="action-btn" disabled={busy} onClick={() => startEdit(item)}>{t.stock.edit}</button> : <span className="muted">{t.stock.readOnly}</span>}
+                  </td>
+                </tr>
               ))
             )}
           </tbody>

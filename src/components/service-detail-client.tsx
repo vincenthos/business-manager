@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ServiceStatus, TimelineEntryType, type Role, type StockKind } from "@prisma/client";
 import {
@@ -52,6 +52,19 @@ const LEGAL_TRANSITIONS: Record<ServiceStatus, ServiceStatus[]> = {
   [ServiceStatus.PU]: [],
 };
 
+// Keeps the owner/vehicle edit form open (with its draft) across re-renders,
+// reloads and Fast Refresh; cleared when the edit is saved or cancelled.
+const OWNER_DRAFT_KEY = "bm_owner_edit_draft";
+
+interface OwnerDraft {
+  ownerName: string;
+  ownerAddress: string;
+  ownerContact: string;
+  brand: string;
+  type: string;
+  color: string;
+}
+
 export function ServiceDetailClient({ record, stockOptions, serviceOptions, role }: ServiceDetailProps) {
   const router = useRouter();
   const { t } = useLocale();
@@ -78,6 +91,34 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
     type: record.type,
     color: record.color,
   });
+
+  // Reopen an in-progress edit after a remount/reload (e.g. Fast Refresh).
+  useEffect(() => {
+    const raw = sessionStorage.getItem(OWNER_DRAFT_KEY);
+    if (!raw) return;
+    try {
+      const draft = JSON.parse(raw) as OwnerDraft;
+      setOwnerName(draft.ownerName);
+      setOwnerAddress(draft.ownerAddress);
+      setOwnerContact(draft.ownerContact);
+      setBrand(draft.brand);
+      setVehicleType(draft.type);
+      setColor(draft.color);
+      setEditingOwner(true);
+    } catch {
+      sessionStorage.removeItem(OWNER_DRAFT_KEY);
+    }
+  }, []);
+
+  // Persist the draft while editing and drop it once the edit ends.
+  useEffect(() => {
+    if (!editingOwner) {
+      sessionStorage.removeItem(OWNER_DRAFT_KEY);
+      return;
+    }
+    const draft: OwnerDraft = { ownerName, ownerAddress, ownerContact, brand, type: vehicleType, color };
+    sessionStorage.setItem(OWNER_DRAFT_KEY, JSON.stringify(draft));
+  }, [editingOwner, ownerName, ownerAddress, ownerContact, brand, vehicleType, color]);
 
   const [entryType, setEntryType] = useState<TimelineEntryType>(TimelineEntryType.SERVICE);
   const [serviceId, setServiceId] = useState("");

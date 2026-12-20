@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ServiceStatus } from "@prisma/client";
 import { requirePageUser } from "@/lib/auth";
-import { listServiceRecords } from "@/services/vehicles.service";
+import { listLookupOptions, listServiceRecords } from "@/services/vehicles.service";
 import { VehiclesManager } from "@/components/vehicles-manager";
 import { getDictionary } from "@/lib/i18n/locale";
 
@@ -20,7 +20,10 @@ export default async function VehiclesPage({
       ? (params.status as ServiceStatus)
       : undefined;
 
-  const result = await listServiceRecords(status, q, { page, pageSize: 25 });
+  const [result, lookup] = await Promise.all([
+    listServiceRecords(status, q, { page, pageSize: 25 }),
+    listLookupOptions(),
+  ]);
   const rows = result.items.map((r) => ({
     id: r.id,
     plate: r.vehicle.plate,
@@ -46,7 +49,7 @@ export default async function VehiclesPage({
 
   return (
     <div>
-      <VehiclesManager initialRecords={rows} role={user.role}>
+      <VehiclesManager initialRecords={rows} role={user.role} lookup={lookup}>
       <form method="GET" className="row" style={{ marginBottom: "1rem" }}>
         <label>
           <span className="muted">{t.common.search} </span>

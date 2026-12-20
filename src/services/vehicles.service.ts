@@ -66,6 +66,40 @@ export async function listServiceRecords(
   return { items, total, page, pageSize };
 }
 
+/** Customer/vehicle options for the New Record form's autocomplete. */
+export async function listLookupOptions() {
+  const [customers, vehicles] = await Promise.all([
+    db.customer.findMany({
+      select: { id: true, name: true, contact: true, address: true },
+      orderBy: { name: "asc" },
+      take: 1000,
+    }),
+    db.vehicle.findMany({
+      select: {
+        plate: true,
+        brand: true,
+        type: true,
+        color: true,
+        customer: { select: { name: true, contact: true, address: true } },
+      },
+      orderBy: { plate: "asc" },
+      take: 1000,
+    }),
+  ]);
+  return {
+    customers,
+    vehicles: vehicles.map((v) => ({
+      plate: v.plate,
+      brand: v.brand,
+      type: v.type,
+      color: v.color,
+      ownerName: v.customer.name,
+      ownerContact: v.customer.contact,
+      ownerAddress: v.customer.address,
+    })),
+  };
+}
+
 /** Counts of service records per status, for the vehicles overview. */
 export async function getServiceStatusCounts(): Promise<Record<ServiceStatus, number>> {
   const grouped = await db.serviceRecord.groupBy({

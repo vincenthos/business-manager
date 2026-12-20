@@ -9,7 +9,7 @@ import {
   createServiceRecordAction,
   deleteServiceRecordAction,
 } from "@/lib/actions/vehicles.actions";
-import { formatDate, formatPlate } from "@/lib/format";
+import { formatDate, formatPlate, normalizePlate } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { useLocale } from "@/lib/i18n/context";
 
@@ -27,13 +27,28 @@ export interface VehicleRecordRow {
   createdAt: string;
 }
 
+export interface LookupData {
+  customers: Array<{ id: string; name: string; contact: string; address: string }>;
+  vehicles: Array<{
+    plate: string;
+    brand: string;
+    type: string;
+    color: string;
+    ownerName: string;
+    ownerContact: string;
+    ownerAddress: string;
+  }>;
+}
+
 export function VehiclesManager({
   initialRecords,
   role,
+  lookup,
   children,
 }: {
   initialRecords: VehicleRecordRow[];
   role: Role;
+  lookup: LookupData;
   children?: ReactNode;
 }) {
   const router = useRouter();
@@ -54,6 +69,34 @@ export function VehiclesManager({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [showForm, setShowForm] = useState(false);
+
+  // Autocomplete from the customer/vehicle database: picking a known name or
+  // plate fills in the rest of the fields.
+  function onOwnerNameChange(value: string) {
+    setOwnerName(value);
+    const match = lookup.customers.find(
+      (c) => c.name.toLowerCase() === value.trim().toLowerCase()
+    );
+    if (match) {
+      setOwnerContact(match.contact);
+      setOwnerAddress(match.address);
+    }
+  }
+
+  function onPlateChange(value: string) {
+    setPlate(value);
+    const key = normalizePlate(value);
+    if (!key) return;
+    const match = lookup.vehicles.find((v) => normalizePlate(v.plate) === key);
+    if (!match) return;
+    setPlate(formatPlate(match.plate));
+    setBrand(match.brand);
+    setType(match.type);
+    setColor(match.color);
+    setOwnerName(match.ownerName);
+    setOwnerContact(match.ownerContact);
+    setOwnerAddress(match.ownerAddress);
+  }
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
@@ -149,16 +192,26 @@ export function VehiclesManager({
         <h2 style={{ marginTop: 0 }}>{t.vehicles.newRecord}</h2>
         <form onSubmit={onCreate} style={{ display: "grid", gap: "0.5rem" }}>
           <div className="row">
-            <input name="ownerName" placeholder={t.vehicles.ownerName} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
+            <input name="ownerName" list="customer-names" placeholder={t.vehicles.ownerName} value={ownerName} onChange={(e) => onOwnerNameChange(e.target.value)} required />
             <input name="ownerContact" placeholder={t.vehicles.contact} value={ownerContact} onChange={(e) => setOwnerContact(e.target.value)} />
             <input name="ownerAddress" placeholder={t.vehicles.address} value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           </div>
           <div className="row">
-            <input name="plate" placeholder={t.vehicles.plate} value={plate} onChange={(e) => setPlate(e.target.value)} required />
+            <input name="plate" list="vehicle-plates" placeholder={t.vehicles.plate} value={plate} onChange={(e) => onPlateChange(e.target.value)} required />
             <input name="brand" placeholder={t.vehicles.brand} value={brand} onChange={(e) => setBrand(e.target.value)} />
             <input name="type" placeholder={t.vehicles.vehicleType} value={type} onChange={(e) => setType(e.target.value)} />
             <input name="color" placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />
           </div>
+          <datalist id="customer-names">
+            {lookup.customers.map((c) => (
+              <option key={c.id} value={c.name}>{c.contact}</option>
+            ))}
+          </datalist>
+          <datalist id="vehicle-plates">
+            {lookup.vehicles.map((v) => (
+              <option key={v.plate} value={formatPlate(v.plate)}>{[v.brand, v.type].filter(Boolean).join(" ")}</option>
+            ))}
+          </datalist>
           <div className="row">
             <textarea name="concern" placeholder={t.vehicles.concern} value={concern} onChange={(e) => setConcern(e.target.value)} rows={2} style={{ flex: 1 }} />
             <button type="submit" className="btn-primary" disabled={busy}>{t.vehicles.createRecord}</button>

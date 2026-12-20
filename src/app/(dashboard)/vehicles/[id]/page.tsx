@@ -11,15 +11,12 @@ import { getDictionary } from "@/lib/i18n/locale";
 
 export default async function ServiceRecordDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ edit?: string }>;
 }) {
   const user = await requirePageUser();
   const t = await getDictionary();
   const { id } = await params;
-  const { edit } = await searchParams;
   const [record, stock, services] = await Promise.all([
     getServiceRecord(id),
     listStockItems(undefined, { page: 1, pageSize: 200 }),
@@ -47,7 +44,6 @@ export default async function ServiceRecordDetailPage({
       <ServiceDetailClient
         key={record.id}
         role={user.role}
-        ownerEditing={edit === "owner"}
         record={{
           id: record.id,
           status: record.status,

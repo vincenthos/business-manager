@@ -585,14 +585,14 @@ button.action-btn-success:hover:not(:disabled) {
   -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
-.marquee-reverse {
-  animation-direction: reverse;
-}
-
 .marquee-track {
   display: inline-flex;
   align-items: center;
   animation: marquee 40s linear infinite;
+}
+
+.marquee-reverse {
+  animation-direction: reverse;
 }
 
 .marquee-item {

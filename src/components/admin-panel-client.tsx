@@ -17,6 +17,7 @@ export interface AdminUserRow {
   username: string;
   role: Role;
   createdAt: string;
+  online: boolean;
 }
 
 export interface ShopSettingsData {
@@ -163,7 +164,15 @@ export function AdminPanelClient({
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
-                <td>{u.username} {u.id === currentUserId ? <span className="muted">{t.admin.you}</span> : null}</td>
+                <td>
+                  <span
+                    className={`online-dot${u.online ? " is-online" : ""}`}
+                    role="img"
+                    aria-label={u.online ? t.admin.online : t.admin.offline}
+                    title={u.online ? t.admin.online : t.admin.offline}
+                  />
+                  {u.username} {u.id === currentUserId ? <span className="muted">{t.admin.you}</span> : null}
+                </td>
                 <td>
                   <select
                     name="role"

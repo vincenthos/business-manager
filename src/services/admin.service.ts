@@ -6,7 +6,17 @@ import { logAudit } from "@/lib/audit";
 
 export async function listUsers() {
   return db.user.findMany({
-    select: { id: true, username: true, role: true, createdAt: true },
+    select: {
+      id: true,
+      username: true,
+      role: true,
+      createdAt: true,
+      sessions: {
+        where: { expiresAt: { gt: new Date() } },
+        select: { id: true },
+        take: 1,
+      },
+    },
     orderBy: { createdAt: "asc" },
   });
 }

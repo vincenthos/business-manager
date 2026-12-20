@@ -23,6 +23,7 @@ export default async function AdminPage() {
           username: u.username,
           role: u.role,
           createdAt: u.createdAt.toISOString(),
+          online: u.sessions.length > 0,
         }))}
         settings={{
           name: settings.name,

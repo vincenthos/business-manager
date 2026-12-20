@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import type { Actor } from "@/lib/auth";
-import { createStockItem } from "@/services/stock.service";
+import { createStockItem, listStockItems } from "@/services/stock.service";
 import { createServiceRecord, deleteServiceRecord, addTimelineEntry } from "@/services/vehicles.service";
 import { saveInvoiceDraft, transitionInvoiceStatus } from "@/services/invoice.service";
 import { InvoiceItemType, InvoiceStatus, ServiceStatus, TimelineEntryType } from "@prisma/client";
@@ -240,6 +240,36 @@ describe.skipIf(!enabled)("lifecycle integrity (integration)", () => {
       await db.stockMovement.deleteMany({ where: { stockItemId: consumable.id } }).catch(() => {});
       await db.invoice.deleteMany({ where: { id: consumableInvoiceId } }).catch(() => {});
       await db.stockItem.deleteMany({ where: { id: consumable.id } }).catch(() => {});
+    }
+  });
+  it("stock search matches tags and requires every term", async () => {
+    const item = await createStockItem(
+      {
+        name: "Brake Pad Avanza",
+        kind: "PART" as const,
+        quality: "NEW" as const,
+        tags: "Toyota, Avanza, Toyota",
+        unit: "pcs",
+        quantity: 3,
+        minStock: 0,
+        price: 1000,
+        description: "",
+      },
+      actor
+    );
+    try {
+      const byBrand = await listStockItems("Toyota");
+      expect(byBrand.items.some((i) => i.id === item.id)).toBe(true);
+      const byModel = await listStockItems("avanza");
+      expect(byModel.items.some((i) => i.id === item.id)).toBe(true);
+      const byBoth = await listStockItems("toyota avanza");
+      expect(byBoth.items.some((i) => i.id === item.id)).toBe(true);
+      const byWrong = await listStockItems("toyota honda");
+      expect(byWrong.items.some((i) => i.id === item.id)).toBe(false);
+      // tags are normalized (trimmed + de-duplicated) on save
+      expect(item.tags).toBe("Toyota, Avanza");
+    } finally {
+      await db.stockItem.delete({ where: { id: item.id } }).catch(() => {});
     }
   });
 });

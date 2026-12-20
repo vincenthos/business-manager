@@ -4,6 +4,19 @@ import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
 import { assertCan, type Actor } from "@/lib/auth";
 
+/** Trim, drop empties and de-duplicate (case-insensitive) comma separated tags. */
+export function normalizeTags(tags: string): string {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of tags.split(",")) {
+    const tag = raw.trim();
+    if (!tag || seen.has(tag.toLowerCase())) continue;
+    seen.add(tag.toLowerCase());
+    out.push(tag);
+  }
+  return out.join(", ");
+}
+
 export interface PageParams {
   page?: number;
   pageSize?: number;
@@ -30,14 +43,20 @@ export async function listStockItems(
   const q = search?.trim();
   const { page, pageSize, skip } = normalizePage(params, 50);
   const kindWhere = params?.kind ? { kind: params.kind } : {};
+  // Every word of the query must match the name, a tag (e.g. "Toyota" or
+  // "Avanza") or the description - so "toyota avanza" narrows instead of widening.
+  const terms = q ? q.split(/\s+/).filter(Boolean) : [];
   const where = {
     ...kindWhere,
-    ...(q
+    ...(terms.length
       ? {
-          OR: [
-            { name: { contains: q, mode: "insensitive" as const } },
-            { category: { contains: q, mode: "insensitive" as const } },
-          ],
+          AND: terms.map((term) => ({
+            OR: [
+              { name: { contains: term, mode: "insensitive" as const } },
+              { tags: { contains: term, mode: "insensitive" as const } },
+              { description: { contains: term, mode: "insensitive" as const } },
+            ],
+          })),
         }
       : {}),
   };
@@ -125,7 +144,7 @@ export async function createStockItem(
         name: data.name,
         kind: data.kind,
         quality: data.quality,
-        tags: data.tags,
+        tags: normalizeTags(data.tags),
         unit: data.unit,
         quantity: data.quantity,
         minStock: data.minStock,
@@ -253,7 +272,7 @@ export async function updateStockItem(
         name: data.name,
         kind: data.kind,
         quality: data.quality,
-        tags: data.tags,
+        tags: normalizeTags(data.tags),
         unit: data.unit,
         quantity: data.quantity,
         minStock: data.minStock,

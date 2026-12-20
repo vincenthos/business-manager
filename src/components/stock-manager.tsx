@@ -205,7 +205,12 @@ export function StockManager({
               <option value="CONSUMABLE">{t.stock.kindConsumable}</option>
               <option value="OIL">{t.stock.kindOil}</option>
             </select>
-            <input name="tags" placeholder={t.stock.tagsPlaceholder} value={tags} onChange={(e) => setTags(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+            <input name="tags" list="stock-tags" placeholder={t.stock.tagsPlaceholder} value={tags} onChange={(e) => setTags(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
+            <datalist id="stock-tags">
+              {Array.from(new Set(initialItems.flatMap((i) => i.tags.split(",").map((tag) => tag.trim()).filter(Boolean)))).sort().map((tag) => (
+                <option key={tag} value={tag} />
+              ))}
+            </datalist>
           </div>
           <div className="row">
             <select name="quality" aria-label={t.stock.qualityLabel} value={quality} onChange={(e) => setQuality(e.target.value as StockQuality)}>

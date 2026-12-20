@@ -199,7 +199,7 @@ export function VehiclesManager({
             <input name="ownerAddress" placeholder={t.vehicles.address} value={ownerAddress} onChange={(e) => setOwnerAddress(e.target.value)} style={{ flex: 1, minWidth: 180 }} />
           </div>
           <div className="row">
-            <input name="plate" list="vehicle-plates" placeholder={t.vehicles.plate} value={plate} onChange={(e) => onPlateChange(e.target.value)} required />
+            <input name="plate" list="vehicle-plates" placeholder={t.vehicles.plate} value={plate} onChange={(e) => onPlateChange(e.target.value)} required pattern="[A-Za-z]+[0-9]+[A-Za-z]+" title={t.vehicles.plateHint} />
             <input name="brand" placeholder={t.vehicles.brand} value={brand} onChange={(e) => setBrand(e.target.value)} />
             <input name="type" placeholder={t.vehicles.vehicleType} value={type} onChange={(e) => setType(e.target.value)} />
             <input name="color" placeholder={t.vehicles.color} value={color} onChange={(e) => setColor(e.target.value)} />

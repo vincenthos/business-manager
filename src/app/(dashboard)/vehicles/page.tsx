@@ -60,7 +60,7 @@ export default async function VehiclesPage({
           <select name="status" defaultValue={status ?? ""}>
             <option value="">{t.common.all}</option>
             {Object.values(ServiceStatus).map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{t.status.service[s]} ({s})</option>
             ))}
           </select>
         </label>

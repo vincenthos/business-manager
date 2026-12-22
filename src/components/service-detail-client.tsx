@@ -213,7 +213,7 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
       </section>
 
       <section className="section">
-        <h2 style={{ marginTop: 0 }}>Service Details</h2>
+        <h2 style={{ marginTop: 0 }}>{t.vehicleDetail.details}</h2>
         <form onSubmit={onSaveDetails} style={{ display: "grid", gap: "0.5rem" }}>
           <label className="row">
             <span>{t.vehicleDetail.statusLabel}</span>
@@ -264,7 +264,7 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
                 })
                 .map((s) => (
                   <option key={s.id} value={s.id} disabled={s.quantity === 0}>
-                    {s.name} (avail: {formatQuantity(s.quantity, s.unit)}){s.quantity === 0 ? t.vehicleDetail.outOfStock : ""}
+                    {s.name} ({t.vehicleDetail.availableShort}: {formatQuantity(s.quantity, s.unit)}){s.quantity === 0 ? t.vehicleDetail.outOfStock : ""}
                   </option>
                 ))}
             </select>
@@ -323,7 +323,7 @@ export function ServiceDetailClient({ record, stockOptions, serviceOptions, role
                     {entry.description}
                     {entry.stockItemName ? <div className="muted">{t.vehicleDetail.stockPrefix}{entry.stockItemName}</div> : null}
                   </td>
-                  <td>{entry.type === TimelineEntryType.SERVICE ? (entry.minutes ? t.vehicleDetail.minutes(entry.minutes) : "-") : entry.type === TimelineEntryType.CONSUMABLE || entry.type === TimelineEntryType.OIL ? formatQuantity(entry.quantity, entry.stockItemUnit) : entry.type === TimelineEntryType.OTHER ? "-" : entry.quantity}</td>
+                  <td>{entry.type === TimelineEntryType.SERVICE ? (entry.minutes ? t.vehicleDetail.minutes(entry.minutes) : "-") : entry.type === TimelineEntryType.CONSUMABLE || entry.type === TimelineEntryType.OIL || entry.type === TimelineEntryType.PART ? formatQuantity(entry.quantity, entry.stockItemUnit) : entry.type === TimelineEntryType.OTHER ? "-" : entry.quantity}</td>
                   <td>{formatRupiah(entry.unitPrice, "IDR", t.locale)}</td>
                   <td>{canWriteTimeline ? <button type="button" className="action-btn action-btn-danger" disabled={busy} onClick={() => onDeleteEntry(entry.id)}>{t.vehicles.delete}</button> : null}</td>
                 </tr>

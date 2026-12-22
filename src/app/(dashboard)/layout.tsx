@@ -24,7 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="shell-header no-print">
         <div className="shell-header-left" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <HeaderBackButton />
-          <LanguageToggle />
+          <LanguageToggle homeOnly />
         </div>
         <nav className="shell-nav shell-header-center">
           <div className="row" style={{ gap: "0.5rem", alignItems: "center" }}>

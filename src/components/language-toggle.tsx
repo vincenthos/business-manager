@@ -11,7 +11,9 @@ export function LanguageToggle({ homeOnly = false }: { homeOnly?: boolean }) {
   const pathname = usePathname();
   const { locale } = useLocale();
 
-  if (homeOnly && pathname !== "/") return null;
+  // With homeOnly, the toggle shows only on the landing page and the
+  // dashboard home, not on every page of the staff app.
+  if (homeOnly && pathname !== "/" && pathname !== "/dashboard") return null;
 
   function switchTo(next: Locale) {
     if (next === locale) return;

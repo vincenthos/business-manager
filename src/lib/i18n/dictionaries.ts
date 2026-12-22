@@ -239,6 +239,8 @@ const en = {
   pricing: {
     title: "Services",
     newPriceBtn: "New Service",
+    searchPlaceholder: "Service name or description",
+    inactiveLabel: "Inactive",
     addTitle: "Add Service",
     editTitle: "Edit Service",
     namePlaceholder: "Service name",
@@ -643,6 +645,8 @@ const id: Dictionary = {
   pricing: {
     title: "Layanan",
     newPriceBtn: "Layanan Baru",
+    searchPlaceholder: "Nama atau deskripsi layanan",
+    inactiveLabel: "Tidak aktif",
     addTitle: "Tambah Layanan",
     editTitle: "Ubah Layanan",
     namePlaceholder: "Nama layanan",

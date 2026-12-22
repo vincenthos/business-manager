@@ -3,9 +3,24 @@ import { AppError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
 import { assertCan, type Actor } from "@/lib/auth";
 
-export async function listStandardPrices(includeInactive = true) {
+export async function listStandardPrices(
+  includeInactive = true,
+  options?: { search?: string; active?: boolean }
+) {
+  const q = options?.search?.trim();
   return db.standardPrice.findMany({
-    where: includeInactive ? undefined : { active: true },
+    where: {
+      ...(includeInactive ? {} : { active: true }),
+      ...(options?.active !== undefined ? { active: options.active } : {}),
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" as const } },
+              { description: { contains: q, mode: "insensitive" as const } },
+            ],
+          }
+        : {}),
+    },
     orderBy: { name: "asc" },
     take: 500,
   });

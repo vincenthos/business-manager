@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   createPriceAction,
@@ -21,9 +21,11 @@ export interface PriceRow {
 export function PricingManager({
   initialPrices,
   canManage,
+  children,
 }: {
   initialPrices: PriceRow[];
   canManage: boolean;
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const { t } = useLocale();
@@ -99,6 +101,7 @@ export function PricingManager({
         ) : null}
       </div>
 
+      {children}
       {canManage && showForm ? (
         <section className="section">
           <h2 style={{ marginTop: 0 }}>{editingId ? t.pricing.editTitle : t.pricing.addTitle}</h2>

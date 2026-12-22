@@ -196,9 +196,13 @@ export function InvoiceEditor({ initial }: { initial: InvoiceFormInitial }) {
                     value={item.type}
                     onChange={(e) => updateItem(item.keyId, { type: e.target.value as InvoiceItemType })}
                   >
-                    {Object.values(InvoiceItemType).map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
+                    {Object.values(InvoiceItemType)
+                      // LABOR was replaced by SERVICE; keep it visible only for
+                      // legacy items that already use it.
+                      .filter((type) => type !== InvoiceItemType.LABOR || item.type === InvoiceItemType.LABOR)
+                      .map((type) => (
+                        <option key={type} value={type}>{type}</option>
+                      ))}
                   </select>
                 </td>
                 <td>

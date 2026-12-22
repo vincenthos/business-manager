@@ -30,17 +30,11 @@ export function StockManager({
   initialItems,
   canManage,
   canCreate,
-  kindFilter,
-  searchQuery,
-  counts,
   children,
 }: {
   initialItems: StockRow[];
   canManage: boolean;
   canCreate: boolean;
-  kindFilter: StockKindFilter;
-  searchQuery: string;
-  counts: { all: number; part: number; consumable: number; oil: number };
   children?: ReactNode;
 }) {
   const router = useRouter();
@@ -156,24 +150,6 @@ export function StockManager({
 
       {error ? <p className="error" role="alert">{error}</p> : null}
 
-      <div className="row" style={{ marginBottom: "1rem" }}>
-        <select
-          aria-label={t.stock.kindLabel}
-          value={kindFilter}
-          onChange={(e) => {
-            const value = e.target.value;
-            const sp = new URLSearchParams();
-            if (searchQuery) sp.set("q", searchQuery);
-            if (value !== "ALL") sp.set("kind", value);
-            router.push(`/stock${sp.toString() ? `?${sp.toString()}` : ""}`);
-          }}
-        >
-          <option value="ALL">{t.stock.tabs.all} ({counts.all})</option>
-          <option value="PART">{t.stock.tabs.spareParts} ({counts.part})</option>
-          <option value="CONSUMABLE">{t.stock.tabs.consumables} ({counts.consumable})</option>
-          <option value="OIL">{t.stock.tabs.oil} ({counts.oil})</option>
-        </select>
-      </div>
 
       {(canCreate || canManage) && showForm ? (
       <section className="section">

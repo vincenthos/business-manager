@@ -54,9 +54,6 @@ export default async function StockPage({
         initialItems={rows}
         canManage={can(user.role, "stock:manage")}
         canCreate={can(user.role, "stock:create")}
-        kindFilter={kind ?? "ALL"}
-        searchQuery={q ?? ""}
-        counts={{ all: summary.totalItems, part: summary.partCount, consumable: summary.consumableCount, oil: summary.oilCount }}
       >
       <div className="grid-cards" style={{ marginBottom: "1.25rem" }}>
         <div className="section" style={{ margin: 0 }}>
@@ -82,7 +79,12 @@ export default async function StockPage({
           <span className="muted">{t.stock.searchLabel} </span>
           <input type="search" name="q" defaultValue={q ?? ""} placeholder={t.stock.searchPlaceholder} />
         </label>
-        {kind ? <input type="hidden" name="kind" value={kind} /> : null}
+        <select name="kind" aria-label={t.stock.kindLabel} defaultValue={kind ?? ""}>
+          <option value="">{t.stock.tabs.all} ({summary.totalItems})</option>
+          <option value="PART">{t.stock.tabs.spareParts} ({summary.partCount})</option>
+          <option value="CONSUMABLE">{t.stock.tabs.consumables} ({summary.consumableCount})</option>
+          <option value="OIL">{t.stock.tabs.oil} ({summary.oilCount})</option>
+        </select>
         <button type="submit">{t.common.search}</button>
       </form>
       </StockManager>

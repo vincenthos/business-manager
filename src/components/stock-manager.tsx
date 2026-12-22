@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, FormEvent, type ReactNode } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { StockKind, StockQuality } from "@prisma/client";
 import {
@@ -157,31 +156,23 @@ export function StockManager({
 
       {error ? <p className="error" role="alert">{error}</p> : null}
 
-      <div className="row" style={{ marginBottom: "1rem" }} role="group" aria-label={t.stock.kindLabel}>
-        <Link
-          href={`/stock?${searchQuery ? `q=${encodeURIComponent(searchQuery)}&` : ""}kind=PART`}
-          className={`button-link${kindFilter === "PART" ? " btn-primary" : ""}`}
+      <div className="row" style={{ marginBottom: "1rem" }}>
+        <select
+          aria-label={t.stock.kindLabel}
+          value={kindFilter}
+          onChange={(e) => {
+            const value = e.target.value;
+            const sp = new URLSearchParams();
+            if (searchQuery) sp.set("q", searchQuery);
+            if (value !== "ALL") sp.set("kind", value);
+            router.push(`/stock${sp.toString() ? `?${sp.toString()}` : ""}`);
+          }}
         >
-          {t.stock.tabs.spareParts} ({counts.part})
-        </Link>
-        <Link
-          href={`/stock?${searchQuery ? `q=${encodeURIComponent(searchQuery)}&` : ""}kind=CONSUMABLE`}
-          className={`button-link${kindFilter === "CONSUMABLE" ? " btn-primary" : ""}`}
-        >
-          {t.stock.tabs.consumables} ({counts.consumable})
-        </Link>
-        <Link
-          href={`/stock?${searchQuery ? `q=${encodeURIComponent(searchQuery)}&` : ""}kind=OIL`}
-          className={`button-link${kindFilter === "OIL" ? " btn-primary" : ""}`}
-        >
-          {t.stock.tabs.oil} ({counts.oil})
-        </Link>
-        <Link
-          href={`/stock${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ""}`}
-          className={`button-link${kindFilter === "ALL" ? " btn-primary" : ""}`}
-        >
-          {t.stock.tabs.all} ({counts.all})
-        </Link>
+          <option value="ALL">{t.stock.tabs.all} ({counts.all})</option>
+          <option value="PART">{t.stock.tabs.spareParts} ({counts.part})</option>
+          <option value="CONSUMABLE">{t.stock.tabs.consumables} ({counts.consumable})</option>
+          <option value="OIL">{t.stock.tabs.oil} ({counts.oil})</option>
+        </select>
       </div>
 
       {(canCreate || canManage) && showForm ? (

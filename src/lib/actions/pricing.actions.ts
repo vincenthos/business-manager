@@ -31,7 +31,7 @@ export async function createPriceAction(input: unknown): Promise<ActionResult> {
     const parsed = standardPriceSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     await createStandardPrice(parsed.data, actor);
-    revalidatePath("/pricing");
+    revalidatePath("/services");
     return { ok: true };
   } catch (err) {
     return fail(err);
@@ -44,7 +44,7 @@ export async function updatePriceAction(id: string, input: unknown): Promise<Act
     const parsed = standardPriceSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     await updateStandardPrice(id, parsed.data, actor);
-    revalidatePath("/pricing");
+    revalidatePath("/services");
     return { ok: true };
   } catch (err) {
     return fail(err);
@@ -55,7 +55,7 @@ export async function deletePriceAction(id: string): Promise<ActionResult> {
   try {
     const actor = await requirePermission("pricing:manage");
     await deleteStandardPrice(id, actor);
-    revalidatePath("/pricing");
+    revalidatePath("/services");
     return { ok: true };
   } catch (err) {
     return fail(err);

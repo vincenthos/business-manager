@@ -78,7 +78,7 @@ export default async function DashboardPage() {
           <h3>{t.dashboard.stockTitle}</h3>
           <p className="muted">{t.dashboard.stockDesc}</p>
         </Link>
-        <Link href="/pricing" className="card">
+        <Link href="/services" className="card">
           <h3>{t.dashboard.pricingTitle}</h3>
           <p className="muted">{t.dashboard.pricingDesc}</p>
         </Link>

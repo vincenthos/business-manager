@@ -39,7 +39,7 @@ function fail<T>(err: unknown): ActionResult<T> {
 
 export async function createStockAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   try {
-    const actor = await requirePermission("stock:manage");
+    const actor = await requirePermission("stock:create");
     const parsed = stockItemSchema.safeParse(input);
     if (!parsed.success) return validationActionError(parsed.error);
     const item = await createStockItem(parsed.data, actor);

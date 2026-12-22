@@ -30,6 +30,7 @@ export type StockKindFilter = StockKind | "ALL";
 export function StockManager({
   initialItems,
   canManage,
+  canCreate,
   kindFilter,
   searchQuery,
   counts,
@@ -37,6 +38,7 @@ export function StockManager({
 }: {
   initialItems: StockRow[];
   canManage: boolean;
+  canCreate: boolean;
   kindFilter: StockKindFilter;
   searchQuery: string;
   counts: { all: number; part: number; consumable: number; oil: number };
@@ -144,7 +146,7 @@ export function StockManager({
     <div>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "1rem" }}>
         <h1 style={{ margin: 0 }}>{t.stock.title}</h1>
-        {canManage ? (
+        {canCreate ? (
           <button type="button" className="btn-primary" disabled={busy} onClick={() => setShowForm((v) => !v)}>
             + {t.stock.newItemBtn}
           </button>
@@ -182,7 +184,7 @@ export function StockManager({
         </Link>
       </div>
 
-      {canManage && showForm ? (
+      {(canCreate || canManage) && showForm ? (
       <section className="section">
         <h2 style={{ marginTop: 0 }}>{editingId ? t.stock.editTitle : t.stock.addTitle}</h2>
         <form id="stock-item-form" onSubmit={onSubmit} style={{ display: "grid", gap: "0.5rem" }}>

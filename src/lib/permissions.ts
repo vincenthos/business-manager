@@ -10,6 +10,7 @@ export type Permission =
   | "audit:view"
   | "pricing:manage"
   | "stock:manage"
+  | "stock:create"
   | "finance:manage"
   | "invoice:manage"
   | "record:create"
@@ -25,6 +26,7 @@ export const ALL_PERMISSIONS: readonly Permission[] = [
   "audit:view",
   "pricing:manage",
   "stock:manage",
+  "stock:create",
   "finance:manage",
   "invoice:manage",
   "record:create",
@@ -41,6 +43,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   MANAGER: [
     "pricing:manage",
     "stock:manage",
+    "stock:create",
     "finance:manage",
     "invoice:manage",
     "record:create",
@@ -50,7 +53,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "record:workflow",
     "timeline:write",
   ],
-  OPERATOR: ["record:create", "record:details", "record:workflow", "invoice:manage"],
+  OPERATOR: ["record:create", "record:details", "record:workflow", "invoice:manage", "stock:create"],
   MECHANIC: ["record:workflow", "timeline:write"],
 };
 

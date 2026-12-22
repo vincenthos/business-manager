@@ -53,6 +53,7 @@ export default async function StockPage({
       <StockManager
         initialItems={rows}
         canManage={can(user.role, "stock:manage")}
+        canCreate={can(user.role, "stock:create")}
         kindFilter={kind ?? "ALL"}
         searchQuery={q ?? ""}
         counts={{ all: summary.totalItems, part: summary.partCount, consumable: summary.consumableCount, oil: summary.oilCount }}

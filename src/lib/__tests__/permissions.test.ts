@@ -26,6 +26,12 @@ describe("role permission matrix", () => {
     expect(can(Role.MANAGER, "timeline:write")).toBe(true);
   });
 
+  it("lets operators add stock items without managing or deleting them", () => {
+    expect(can(Role.OPERATOR, "stock:create")).toBe(true);
+    expect(can(Role.OPERATOR, "stock:manage")).toBe(false);
+    expect(can(Role.MECHANIC, "stock:create")).toBe(false);
+  });
+
   it("lets operators manage invoices and records but not admin areas", () => {
     expect(can(Role.OPERATOR, "invoice:manage")).toBe(true);
     expect(can(Role.OPERATOR, "record:create")).toBe(true);

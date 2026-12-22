@@ -183,13 +183,22 @@ export async function deleteCustomer(id: string, actor: Actor) {
   await db.$transaction(async (tx) => {
     const customer = await tx.customer.findUnique({
       where: { id },
-      include: { _count: { select: { vehicles: true } } },
+      include: {
+        vehicles: { select: { id: true, _count: { select: { serviceRecords: true } } } },
+      },
     });
     if (!customer) throw new AppError("Customer not found.", 404);
-    if (customer._count.vehicles > 0) {
-      throw new AppError("This customer still has vehicles and service records. Remove those first.", 400);
+
+    const historyCount = customer.vehicles.reduce((sum, v) => sum + v._count.serviceRecords, 0);
+    if (historyCount > 0) {
+      throw new AppError(
+        "This customer has service history (records/invoices). Remove those first.",
+        400
+      );
     }
 
+    // No history: vehicles registered without any service records can go too.
+    await tx.vehicle.deleteMany({ where: { customerId: id } });
     await tx.customer.delete({ where: { id } });
     await logAudit(
       {
